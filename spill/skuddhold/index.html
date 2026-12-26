@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Skuddhold</title>
+<meta name="claude:search" content="Skuddhold is a sniper game in Norwegian, set in a snowy fjord village at dusk. Players scope in, hold their breath, correct for wind and bullet drop, and clear six missions: range practice, guards, finding one person in a crowd, hostages, moving snowmobiles and a sniper duel. Illustrated flat landscape with a round rifle scope. Also known as: snikskytterspill, skarpskytter, sniper shooter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#2a1730;--snow:#fbf3f6;--red:#d93a2b;--plum:#3a2042}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--plum);color:var(--snow);font:16px/1.5 Barlow,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+canvas.play{cursor:none}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.02;margin:0}
+h1{font-size:clamp(46px,9vw,92px)}
+h2{font-size:clamp(32px,5vw,44px)}
+p{margin:0;max-width:62ch}
+button{font:600 16px/1.2 Barlow,"Segoe UI",sans-serif;color:var(--ink);background:var(--snow);border:0;border-radius:6px;min-height:46px;padding:10px 20px;cursor:pointer}
+button:hover{background:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.go{background:var(--red);color:#fff}button.go:hover{background:#ee4a39}
+button.ghost{background:#2a1730b8;color:var(--snow)}button.ghost:hover{background:#2a1730}
+[hidden]{display:none!important}
+.view{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:clamp(16px,4vw,44px)}
+#menu{justify-content:space-between;gap:24px}
+#menu header{display:grid;gap:8px;color:var(--ink);justify-items:start}
+#menu header p{font-weight:500;font-size:18px;max-width:34ch}
+#list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#list button{text-align:left;display:grid;gap:6px;align-content:start;min-height:116px;padding:14px;background:#2a1730e6;color:var(--snow)}
+#list button:hover{background:var(--red)}
+#list b{font:700 23px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+#list span{font-size:14px;line-height:1.3}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stars{display:inline-flex;gap:4px}.stars i{width:16px;height:16px;border-radius:50%;border:2px solid currentColor}.stars i.on{background:currentColor}
+.seg{display:inline-flex;background:#2a1730e6;border-radius:6px;padding:3px}
+.seg button{background:none;color:var(--snow);min-height:44px;padding:8px 16px}
+.seg button[aria-pressed=true]{background:var(--snow);color:var(--ink)}
+.foot{display:grid;gap:12px}
+#panel{align-items:center;background:#2a173099}
+#card{margin:auto;width:min(560px,100%);background:var(--snow);color:var(--ink);border-radius:10px;padding:clamp(20px,4vw,34px);display:grid;gap:16px}
+#card button:not(.go){background:#e6d6de}
+#card button:focus-visible{outline-color:var(--ink)}
+#card ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#card li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #d9c5d0;padding-top:8px}
+#card li b{text-align:right}
+#card .stars{color:var(--red)}#card .stars i{width:30px;height:30px;border-width:3px}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 1px 4px #2a1730,0 0 2px #2a1730}
+#hud .top,#hud .bot{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#hud .bot{align-items:flex-end}
+#goal{font-weight:600;max-width:30ch;line-height:1.3}
+.num{font-size:30px}.lab{font-size:14px;line-height:1.2}
+#hud .top button{pointer-events:auto;min-height:44px;padding:8px 14px;text-shadow:none}
+.bar{width:130px;height:8px;border-radius:4px;background:#2a1730b0;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--snow)}
+#hp i{background:#ff7566}
+#ammo{display:flex;gap:4px;margin-bottom:6px}
+#ammo i{width:8px;height:26px;border-radius:4px 4px 1px 1px;background:linear-gradient(#c9763f 35%,#f2d28b 35%)}#ammo i.off{opacity:.22}
+.stat{display:flex;gap:18px;align-items:flex-end}
+#hud .top>div:first-child,#hud .bot>div{background:#2a1730c4;border-radius:6px;padding:8px 14px}
+#hud .top .lab{background:#2a1730c4;border-radius:4px;padding:3px 8px}
+#msg{position:fixed;left:50%;top:15%;transform:translateX(-50%);font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;width:max-content;max-width:90vw;padding:8px 18px;border-radius:6px;background:#2a1730e0;pointer-events:none;opacity:0;transition:opacity .2s}
+#touch{position:fixed;inset:auto 14px 92px 14px;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#touch div{display:grid;gap:10px}
+#touch button{pointer-events:auto;min-width:76px;min-height:56px;touch-action:none;background:#2a1730c9;color:var(--snow)}
+#touch #tFire{background:var(--red);min-width:88px;min-height:88px;border-radius:50%}
+body.touch #touch.on{display:flex}
+@media(max-width:900px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}#list button{min-height:92px;padding:11px}.bar{width:84px}.num{font-size:25px}.stat{gap:12px}#goal{font-size:15px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Spillbane"></canvas>
+
+<section id="menu" class="view">
+  <header><h1>Skuddhold</h1><p>Seks oppdrag i en vinterfjord. Les vinden, hold pusten, og få skuddet til å telle.</p></header>
+  <div class="foot">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Vanskelighetsgrad"><button id="easy">Rekrutt</button><button id="hard">Veteran</button></div>
+      <button id="mute" class="ghost">Lyd på</button>
+      <span id="diffText" style="background:#2a1730e6;padding:11px 14px;border-radius:6px"></span>
+    </div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div><div id="goal"></div><div id="left" class="num"></div></div>
+    <div style="display:grid;gap:8px;justify-items:end"><button id="pause" class="ghost">Pause</button><div class="lab">Helse</div><div class="bar" id="hp"><i></i></div></div>
+  </div>
+  <div class="bot">
+    <div><div id="ammo"></div><div class="lab" id="ammoText"></div></div>
+    <div class="stat">
+      <div><div class="lab">Pust</div><div class="bar" id="breath" style="margin:12px 0 9px"><i></i></div></div>
+      <div><div class="lab">Vind</div><div class="num" id="wind"></div></div>
+      <div><div class="lab">Avstand</div><div class="num" id="dist"></div></div>
+    </div>
+  </div>
+</div>
+<div id="msg" role="status"></div>
+<div id="touch">
+  <div><button id="tBreath">Pust</button><button id="tZoom">Zoom</button><button id="tLoad">Lad</button></div>
+  <div style="justify-items:end"><button id="tScope">Sikte</button><button id="tFire">Skyt</button></div>
+</div>
+<section id="panel" class="view" hidden><div id="card"></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
+const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf=(n,d=0)=>n.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// ---------- Verden: x og y i verdensenheter, d er avstand i meter, e er høyde over bakken i meter ----------
+const WW=3200,WH=1300,HOR=560,F=6000,EYE=25,MIL=6; // MIL = verdensenheter per strek
+const sc=d=>F/d, gy=(d,e=0)=>HOR+(EYE-e)*F/d;
+// Ballistikk i streker. Innskutt på 200 m.
+const VEL=750,dropMil=d=>4.9*1000/(VEL*VEL)*(d-200),driftMil=(d,w)=>w*d*.0006;
+
+const PAL={
+ kveld:{sky:['#7d5a9c','#f3a6a0','#ffd9b8'],m:['#c99bb8','#a076a3','#74507f'],cap:'#f9dfe2',sea:['#e8a6a8','#8c6a9c'],snow:['#efd5e0','#cdb3d3'],sh:'#a98bb9',sun:'#fff0d0',light:1},
+ morgen:{sky:['#6fa3cf','#c5dcea','#ffe9d6'],m:['#b4cbdd','#86a5c2','#587a9d'],cap:'#ffffff',sea:['#b5d2e0','#4f7f9f'],snow:['#ffffff','#d5e2ee'],sh:'#a4bbd2',sun:'#fffbe8',light:.3},
+ natt:{sky:['#1c1440','#3b2a68','#7a5490'],m:['#5d4884','#43326a','#2c2050'],cap:'#a594cc',sea:['#6d5290','#2c2152'],snow:['#a698c8','#7a6aa6'],sh:'#5d4d8c',moon:1,aurora:1,light:1},
+ storm:{sky:['#7e8598','#aab0be','#d3d3da'],m:['#b3b7c3','#959aab','#717789'],cap:'#dfe1e8',sea:['#a3a9b8','#626a80'],snow:['#e6e7ee','#bfc3d1'],sh:'#9aa0b4',light:1}
+};
+let pal=PAL.kveld;
+let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// Fjell: ferdige punktrekker
+const ranges=[[330,150,190],[420,120,150],[490,70,110]].map(([base,amp,step],k)=>{
+  const p=[];let up=k%2;for(let x=-700;x<WW+800;x+=step*(.7+sr()*.6)){p.push([x,base+(up?-1:.35)*amp*(.45+sr()*.75)]);up=!up}
+  return p});
+// Kulisser
+const P=[];
+const add=(t,x,d,o={})=>P.push({t,x,d,...o});
+[[430,640],[600,560],[1090,700],[1290,610],[1480,690],[2060,640],[2260,560],[2470,690],[140,470],[3010,520]].forEach(([x,d],i)=>add('hus',x,d,{w:11,h:4.4,c:['#b8332b','#a62c2a','#e0b04a','#b8332b','#f1e6e2','#a62c2a','#b8332b','#5b7a8c','#b8332b','#a62c2a'][i]}));
+add('kirke',860,820);add('fyr',2790,930);add('lager',1760,540,{w:26,h:8});
+add('taarn',330,400);add('taarn',2600,400);
+[[1180,430],[1235,428],[1920,440],[2110,380],[760,420],[1500,360]].forEach(([x,d])=>add('kasser',x,d));
+[[-60,900],[1100,980],[2100,960]].forEach(([x,d],i)=>add('sjark',x+200,d+150,{c:['#fff','#d93a2b','#3e6f8e'][i]}));
+for(let i=0;i<46;i++){const d=290+sr()*520,x=sr()*WW,bad=P.some(p=>/hus|lager|kirke|taarn/.test(p.t)&&Math.abs(p.x-x)<150&&p.d>d-140&&p.d<d+400);if(!bad)add('gran',x,d,{h:7+sr()*6})}
+for(let i=0;i<9;i++)add('lykt',260+i*340,470);
+[[-30,232],[95,250],[3090,228],[3210,245]].forEach(([x,d])=>add('gran',x,d,{h:15}));
+// Rekkverk som dekker skyttere: x, avstand, høyde
+const SPOTS=[{x:1650,d:540,e:8},{x:1760,d:540,e:8},{x:1870,d:540,e:8},{x:330,d:400,e:9},{x:2600,d:400,e:9},{x:860,d:820,e:13},{x:2790,d:930,e:15},{x:1205,d:430,e:0},{x:2110,d:380,e:0},{x:760,d:420,e:0},{x:1500,d:360,e:0}];
+add('vern',1760,537,{e:8,w:26,h:1,c:'#6a4a63'});add('vern',330,397,{e:9,w:4.4,h:1,c:'#7a4b3c'});add('vern',2600,397,{e:9,w:4.4,h:1,c:'#7a4b3c'});add('vern',860,817,{e:13,w:4.6,h:1,c:'#e9dbe3'});add('vern',2790,927,{e:15,w:4.6,h:1,c:'#b8332b'});
+// Det som stopper kuler
+const WALL=P.flatMap(p=>{const s=sc(p.d),r=(w,h,e=0)=>({d:p.d,x0:p.x-w/2*s,x1:p.x+w/2*s,y0:gy(p.d,e+h),y1:gy(p.d,e)});
+  return p.t=='hus'||p.t=='lager'?[r(p.w,p.h)]:p.t=='kirke'?[r(4.6,13)]:p.t=='fyr'?[r(4,15)]:p.t=='kasser'?[r(3.4,1.05)]:p.t=='vern'?[r(p.w,p.h,p.e)]:[]});
+
+// ---------- Tegning ----------
+const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const poly=(c,...a)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.fill()};
+const disc=(c,x,y,r,ry=r)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,ry,0,0,TAU);g.fill()};
+const glow=()=>pal.light>.5?'#ffd98a':'#8fb0c4';
+const DRAW={
+ hus(p){const w=p.w,h=p.h,a=w/2;
+  poly(pal.sh,-a,0,a,0,a+4,1.2,-a+3,1.2);
+  box(p.c,-a,-h,w,h);poly(p.c,-a,-h,0,-h-3.4,a,-h);
+  poly('#2a173038',a*.15,0,a*.15,-h-2.9,a,-h,a,0);
+  g.fillStyle='#2a17301c';for(let x=-a+.7;x<a;x+=.7)g.fillRect(x,-h,.07,h);
+  poly(pal.snow[0],-a-.7,-h+.2,0,-h-4.3,a+.7,-h+.2,a+.7,-h-.5,0,-h-5,-a-.7,-h-.5);
+  box('#fbf3f6',-3.9,-3.2,1.9,1.9);box('#fbf3f6',1.9,-3.2,1.9,1.9);box('#fbf3f6',-.65,-h-1.7,1.3,1.3);
+  for(const[x,y,q]of[[-3.7,-3,1.5],[2.1,-3,1.5],[-.5,-h-1.55,1]]){box(glow(),x,y,q,q);box('#fbf3f6',x+q/2-.06,y,.12,q);box('#fbf3f6',x,y+q/2-.06,q,.12)}
+  box('#fbf3f6',-.95,-2.6,1.9,2.6);box('#4b2a3e',-.75,-2.4,1.5,2.4);disc('#f2d28b',.45,-1.2,.09);
+  poly(pal.snow[0],-a-.3,.25,-a+1.8,-.45,-1.2,.1,1.3,.15,a-1.5,-.5,a+.4,.25)},
+ kirke(p){poly(pal.sh,-3,0,14,0,17,1.5,0,1.5);
+  box('#f1e6e2',1,-7,12,7);poly(pal.snow[0],.4,-7,3,-12,11.5,-12,13.6,-7);box('#d6c1ce',1,-7,12,.5);
+  for(const x of[3.8,6.8,9.8]){box(glow(),x,-5,1.1,2.6);disc(glow(),x+.55,-5,.55)}
+  box('#fbf3f6',-2.3,-13,4.6,13);box('#d6c1ce',.9,-13,1.4,13);box('#4b2a3e',-.8,-2.8,1.6,2.8);disc('#4b2a3e',0,-2.8,.8);
+  disc('#4b2a3e',0,-9.6,1);disc('#fbf3f6',0,-9.6,.8);box('#4b2a3e',-.05,-10.2,.1,.6);box('#4b2a3e',0,-9.65,.4,.1);
+  box('#4b2a3e',-1.9,-16,3.8,3);box('#fbf3f6',-2.3,-16,.5,3);box('#fbf3f6',1.8,-16,.5,3);
+  poly('#574263',-2.8,-16,0,-25,2.8,-16);poly('#fbf3f655',-2.8,-16,0,-25,-.6,-16);box('#f2d28b',-.08,-27,.16,2);box('#f2d28b',-.5,-26.4,1,.16)},
+ fyr(p){disc('#5d4668',0,1,11,2.6);disc(pal.snow[0],-1,.2,8,1.2);
+  poly('#fbf3f6',-2.6,0,-1.9,-15,1.9,-15,2.6,0);poly('#d93a2b',-2.4,-4,-2.2,-8,2.2,-8,2.4,-4);poly('#2a173026',.8,0,.7,-15,1.9,-15,2.6,0);
+  box('#4b2a3e',-1.4,-18.4,2.8,3.4);box('#ffe9b0',-1.1,-18.1,2.2,2.6);poly('#b8332b',-1.9,-18.3,0,-20.6,1.9,-18.3)},
+ lager(p){const a=p.w/2,h=p.h;poly(pal.sh,-a,0,a,0,a+5,1.3,-a+4,1.3);box('#7d5872',-a,-h,p.w,h);box('#2a173030',a*.35,-h,a*.65,h);
+  g.fillStyle='#2a17301e';for(let x=-a+1;x<a;x+=1)g.fillRect(x,-h,.12,h);
+  for(const x of[-9,-1.8,5.4]){box('#4b2a3e',x-.2,-4.7,4,4.7);box('#a8788f',x,-4.5,3.6,4.5);g.fillStyle='#2a173030';for(let y=-4;y<0;y+=.8)g.fillRect(x,y,3.6,.1)}
+  for(let x=-11;x<11;x+=3)box(glow(),x,-6.8,1.7,1);
+  box('#fbf3f6',-3.6,-7.1,7.2,1.7);g.fillStyle='#b8332b';g.font='700 1.35px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillText('FISKEMOTTAK',0,-5.8)},
+ taarn(p){poly(pal.sh,-2,0,2,0,7,1.4,3,1.4);g.strokeStyle='#5b3a36';g.lineWidth=.28;g.beginPath();for(const[a,b,c,d]of[[-2,0,-1.7,9],[2,0,1.7,9],[-2,0,1.8,4.5],[2,0,-1.8,4.5],[-1.9,4.5,1.7,9],[1.9,4.5,-1.7,9]]){g.moveTo(a,-b);g.lineTo(c,-d)}g.stroke();
+  box('#5b3a36',-2.3,-9,4.6,.4);box('#5b3a36',-2.1,-12.2,.22,3.4);box('#5b3a36',1.9,-12.2,.22,3.4);poly('#7a4b3c',-2.9,-12,0,-13.8,2.9,-12);poly(pal.snow[0],-3,-12.1,0,-14.4,3,-12.1,0,-13.7)},
+ vern(p){const a=p.w/2;box(p.c,-a,-p.h,p.w,p.h);box('#2a173030',a*.3,-p.h,a*.7,p.h);box(pal.snow[0],-a-.1,-p.h-.14,p.w+.2,.24)},
+ kasser(){poly(pal.sh,-1.7,0,1.7,0,3,.5,0,.5);for(const x of[-1.7,-.55,.6]){box('#a86f45',x,-1.05,1.1,1.05);box('#7d4d33',x+.75,-1.05,.35,1.05);box('#5b3a36',x,-.6,1.1,.09)}box(pal.snow[0],-1.75,-1.17,3.5,.2)},
+ sjark(p){poly(p.c,-6,-2.2,-5,0,5,0,7,-3,3,-2.2);poly('#2a173033',-5.3,-.8,-5,0,5,0,5.6,-.8);box('#fbf3f6',-3.4,-5,3.6,2.9);box('#4b2a3e',-3,-4.6,2.8,1);box('#4b2a3e',1.6,-8,.2,6);poly(pal.sea[1],-7,0,8,0,5,.8,-5,.8)},
+ gran(p){const h=p.h;poly(pal.sh,-.5,0,.5,0,h*.4,h*.13,h*.25,h*.16);box('#4b2f35',-.22,-1.2,.44,1.2);
+  for(let i=0;i<4;i++){const y=-1-h*.21*i,w=h*.24*(1-i*.21),t=y-h*.33;poly('#37504f',-w,y,0,t,w,y,0,y+.35);poly('#263a40',0,t,w,y,0,y+.35);poly(pal.snow[0],-w*.78,y-h*.06,0,t,w*.3,y-h*.22,-w*.05,y-h*.15,-w*.35,y-h*.05)}},
+ lykt(){box('#4b2a3e',-.08,-4,.16,4);box('#4b2a3e',-.35,-4.7,.7,.7);box(glow(),-.25,-4.6,.5,.5);if(pal.light>.5){disc('#ffd98a30',0,-4.3,1.5);disc('#ffd98a30',0,0,2.4,.5)}}
+};
+// Figurer
+function person(a){
+  const t=a.walk||0,mv=Math.abs(a.vx||0)>.1&&!a.dead,s=mv?Math.sin(t*4)*.26:0,L=a.look;
+  if(a.dead){g.rotate(a.dir*Math.min(1,a.fall)*1.5);g.translate(0,Math.min(1,a.fall)*.05)}
+  g.scale(a.dir,1);
+  g.lineCap='round';g.lineWidth=.19;
+  g.strokeStyle=L.leg;g.beginPath();g.moveTo(-.07,-.85);g.lineTo(-.09-s,-.06);g.stroke();
+  g.strokeStyle='#241628';g.beginPath();g.moveTo(.07,-.85);g.lineTo(.09+s,-.06);g.stroke();
+  box('#241628',-.19-s,-.1,.28,.1);box('#241628',0+s,-.1,.28,.1);
+  if(L.sekk)box(L.sekk,-.42,-1.42,.24,.55);
+  poly(L.coat,-.2,-1.5,.2,-1.5,.27,-.7,-.27,-.7);poly('#2a173040',.04,-1.5,.2,-1.5,.27,-.7,.08,-.7);
+  box('#2a173066',-.25,-.98,.5,.07);
+  g.strokeStyle=L.coat;g.lineWidth=.15;g.beginPath();
+  if(L.gun&&(a.aim||a.kind=='skytter')){g.moveTo(-.1,-1.38);g.lineTo(.18,-1.3);g.stroke();box('#241628',-.05,-1.5,.95,.08);box('#241628',.05,-1.6,.3,.07)}
+  else if(L.gun){g.moveTo(-.1,-1.38);g.lineTo(.2,-1.08);g.stroke();g.save();g.translate(.05,-1.12);g.rotate(.5);box('#241628',-.35,-.05,.85,.09);g.restore()}
+  else if(a.hands){g.moveTo(-.17,-1.42);g.lineTo(-.34,-1.75);g.moveTo(.17,-1.42);g.lineTo(.34,-1.75);g.stroke();disc('#eab69c',-.34,-1.8,.07);disc('#eab69c',.34,-1.8,.07)}
+  else{g.moveTo(-.02,-1.38);g.lineTo(.05-s,-.88);g.stroke();disc('#eab69c',.05-s,-.84,.07)}
+  if(L.koffert){box('#6b3f24',-.05-s,-.8,.44,.32);box('#f2d28b',.13-s,-.72,.08,.05)}
+  disc('#eab69c',.02,-1.66,.15);disc('#c98a78',-.04,-1.66,.12,.13);disc('#eab69c',.06,-1.66,.11,.13);disc('#241628',.11,-1.68,.02);
+  if(L.scarf){box(L.scarf,-.17,-1.56,.35,.11);poly(L.scarf,-.15,-1.5,-.03,-1.5,-.07,-1.12,-.21,-1.14)}
+  if(L.hat){g.fillStyle=L.hat;g.beginPath();g.arc(.02,-1.71,.165,Math.PI,TAU);g.fill();box(L.hat,-.16,-1.74,.36,.07);if(L.dusk)disc('#fbf3f6',.02,-1.9,.06)}
+  else{g.fillStyle='#5b3a2c';g.beginPath();g.arc(.01,-1.7,.155,Math.PI*.95,TAU);g.fill()}
+  if(a.flash>0){disc('#fff2c0',1,-1.46,.24);disc('#ffb25e',1,-1.46,.13)}
+}
+function actor(a){
+  if(a.kind=='plate'){g.strokeStyle='#4b2a3e';g.lineWidth=.1;g.beginPath();g.moveTo(-.8,0);g.lineTo(-.6,-2.2);g.lineTo(.6,-2.2);g.lineTo(.8,0);g.stroke();
+    g.save();g.translate(0,-2.2);g.rotate(Math.sin(a.swing*9)*.5*Math.exp(-a.swing*1.2)*(a.dead?1:0));box('#4b2a3e',-.3,0,.05,.5);box('#4b2a3e',.25,0,.05,.5);
+    disc(a.dead?'#8d7a93':'#d93a2b',0,.9,.45);disc(a.dead?'#a596aa':'#fbf3f6',0,.9,.3);disc(a.dead?'#8d7a93':'#d93a2b',0,.9,.14);g.restore();return}
+  if(a.kind=='scooter'){const f=a.dead?Math.min(1,a.fall):0;g.save();g.scale(a.dir,1);
+    disc(pal.sh,0,.05,1.7,.16);
+    if(!a.dead){for(let i=0;i<4;i++)disc('#ffffff70',-1.6-i*.5,-.25-Math.sin(a.walk*9+i)*.15,.3+i*.06)}
+    poly('#241628',-1.5,-.1,-1.4,-.42,.7,-.42,.9,-.1);poly('#3e6f8e',-1.45,-.42,-1.2,-.85,.1,-.8,.5,-1.1,1.25,-.5,.8,-.36);poly('#9cc3d6',.3,-1.05,.55,-1.5,.72,-1.05);g.strokeStyle='#241628';g.lineWidth=.09;g.beginPath();g.moveTo(.8,-.4);g.lineTo(1,-.08);g.moveTo(.5,-.05);g.lineTo(1.5,-.05);g.lineTo(1.7,-.22);g.stroke();
+    if(!a.dead)disc('#ffe9b0',1.1,-.6,.1);
+    g.translate(-.45-f*1.3,-.75+f*.75);g.rotate(-f*1.6);poly('#32263c',-.25,0,-.12,-.72,.16,-.72,.22,0);g.strokeStyle='#32263c';g.lineWidth=.15;g.lineCap='round';g.beginPath();g.moveTo(0,-.6);g.lineTo(.6,-.4);g.moveTo(0,0);g.lineTo(.45,.15);g.lineTo(.4,.5);g.stroke();
+    disc('#d9482f',.05,-.9,.2);box('#241628',.08,-.97,.17,.12);g.restore();return}
+  if(!a.e&&!a.dead)disc(pal.sh,.25,0,.6,.1);
+  person(a);
+}
+// Synlig utsnitt og kamera
+let W=0,H=0,D=1,cam={x:0,y:0,z:1};
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}
+const zFit=()=>Math.max(W/WW,H/WH),R=()=>Math.min(W,H)*.45,scale=()=>Math.min(W,H)/800;
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:rnd(.6,2.2)}));
+
+function backdrop(time){
+  let gr=g.createLinearGradient(0,-300,0,HOR);gr.addColorStop(0,pal.sky[0]);gr.addColorStop(.72,pal.sky[1]);gr.addColorStop(1,pal.sky[2]);g.fillStyle=gr;g.fillRect(-700,-700,WW+1400,HOR+710);
+  if(pal.moon){disc('#fbf3f618',2350,130,95);disc('#fbf3f6',2350,130,52);disc('#e0d3e6',2366,120,11);disc('#e0d3e6',2335,146,8);
+    seed=99;for(let i=0;i<90;i++)disc('#ffffffb0',sr()*WW,sr()*330,1+sr()*1.4)}
+  else if(pal.sun){disc(pal.sun+'44',2200,430,150);disc(pal.sun,2200,430,78)}
+  if(pal.aurora)for(let k=0;k<3;k++){gr=g.createLinearGradient(0,20+k*50,0,330+k*40);gr.addColorStop(0,'#8ef0c800');gr.addColorStop(.75,k==1?'#c08cf055':'#7fe8c066');gr.addColorStop(1,'#8ef0c800');g.fillStyle=gr;g.beginPath();
+    for(let x=-100;x<=WW+100;x+=60)g.lineTo(x,40+k*40+Math.sin(x*.004+k*2+time*.12)*60);for(let x=WW+100;x>=-100;x-=60)g.lineTo(x,290+k*35+Math.sin(x*.004+k*2+time*.12)*70);g.fill()}
+  ranges.forEach((p,k)=>{
+    g.fillStyle=pal.m[k];g.beginPath();g.moveTo(-800,HOR+4);p.forEach(q=>g.lineTo(q[0],q[1]));g.lineTo(WW+900,HOR+4);g.fill();
+    p.forEach((q,i)=>{const a=p[i-1],b=p[i+1];if(!a||!b||q[1]>a[1]||q[1]>b[1])return;
+      const m=(o,t)=>[lerp(q[0],o[0],t),lerp(q[1],o[1],t)],l=m(a,.55),r=m(b,.5),h=r[1]-q[1];
+      poly('#2a173016',q[0],q[1],b[0],b[1],b[0],HOR+4,q[0]-20,HOR+4);
+      poly(pal.cap,q[0],q[1],r[0],r[1],lerp(q[0],r[0],.55),q[1]+h*.8,q[0]+6,q[1]+h*1.25,lerp(q[0],l[0],.5),q[1]+h*.75,l[0],l[1])})});
+  gr=g.createLinearGradient(0,HOR,0,gy(960));gr.addColorStop(0,pal.sea[0]);gr.addColorStop(1,pal.sea[1]);g.fillStyle=gr;g.fillRect(-700,HOR,WW+1400,gy(900)-HOR);
+  g.fillStyle='#ffffff40';for(let i=0;i<60;i++){const y=HOR+6+i*i*.042,x=(i*733)%WW;g.fillRect(x+Math.sin(time*.6+i)*8,y,30+i,1.3)}
+  if(!pal.moon&&pal.sun){g.fillStyle=pal.sun+'88';for(let i=0;i<14;i++)g.fillRect(2200-60+(i*37%50)-i,HOR+5+i*9,90-i*3,2.4)}
+  gr=g.createLinearGradient(0,gy(960),0,WH);gr.addColorStop(0,pal.snow[1]);gr.addColorStop(.35,pal.snow[0]);gr.addColorStop(1,pal.snow[1]);g.fillStyle=gr;
+  g.beginPath();g.moveTo(-700,WH+700);g.lineTo(-700,gy(930));for(let x=-600;x<=WW+700;x+=100)g.lineTo(x,gy(950)+Math.sin(x*.011)*5+Math.sin(x*.004)*6);g.lineTo(WW+700,WH+700);g.fill();
+  g.fillStyle=pal.sh+'40';for(const[x,y,w,h]of[[500,860,420,16],[1500,905,520,20],[2500,880,460,18],[300,1090,560,30],[1350,1130,640,34],[2600,1080,600,30],[900,1230,700,36],[2150,1240,620,36]]){g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x-w*.2,y-h,x+w,y+h*.3);g.quadraticCurveTo(x,y+h*.7,x-w,y);g.fill()}
+  // Vei gjennom bygda
+  g.fillStyle=pal.sh+'60';g.beginPath();g.moveTo(-700,gy(452));g.bezierCurveTo(800,gy(470),1600,gy(425),WW+700,gy(455));g.lineTo(WW+700,gy(425));g.bezierCurveTo(1600,gy(398),800,gy(440),-700,gy(425));g.fill();
+}
+function scene(time){
+  const z=cam.z,x0=cam.x-W/2/z,x1=cam.x+W/2/z;
+  g.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z),D*(H/2-cam.y*z));
+  backdrop(time);
+  const all=[...P,...(S?S.act:[])].sort((a,b)=>b.d-a.d);
+  for(const o of all){const s=sc(o.d),m=16*s;if(o.x+m<x0||o.x-m>x1)continue;
+    g.save();g.translate(o.x,gy(o.d,(o.e||0)-(o.low||0)));g.scale(s,s);if(o.kind&&(o.e||o.low)){g.beginPath();g.rect(-3,-4,6,4+(o.low||0)*-1);g.clip()}o.kind?actor(o):DRAW[o.t](o);g.restore();
+    if(o.kind=='skytter'&&o.glint>0){const r=(calm?10:7+Math.sin(time*30)*3)*Math.min(1,o.glint*4),y=gy(o.d,o.e-(o.low||0)+1.6);poly('#ffffff',o.x-r*2,y,o.x,y-r*.25,o.x+r*2,y,o.x,y+r*.25);poly('#ffffff',o.x,y-r*1.4,o.x+r*.25,y,o.x,y+r*1.4,o.x-r*.25,y)}
+  }
+  if(S){for(const f of S.fx){const k=f.t/f.life,s=sc(f.d);for(let i=0;i<7;i++){const a=i*2.4;disc(f.c,f.x+Math.cos(a)*k*s*.9,f.y-Math.abs(Math.sin(a*1.7))*k*s*1.3+k*k*s*.7,s*.2*(1-k))}}
+    const b=S.shot;if(b){const q=at(b,b.p);if(b.p>25){
+      g.strokeStyle='#ffffff90';g.lineWidth=Math.max(.6,sc(b.p)*.05);g.beginPath();for(let i=0;i<9;i++){const c=at(b,Math.max(20,b.p-i*9));g.lineTo(c.x,c.y)}g.stroke();
+      const r=S.cine?9/z:Math.max(1.1,sc(b.p)*.06);disc('#7d3f22',q.x,q.y,r);disc('#f2b27a',q.x-r*.25,q.y-r*.25,r*.6)}}}
+}
+const at=(b,d)=>({x:b.x+driftMil(d,b.w)*MIL,y:b.y+dropMil(d)*MIL});
+
+function snow(dt){
+  g.setTransform(D,0,0,D,0,0);const w=S?S.wind:1.5,n=S&&S.m.pal=='storm'?110:55;g.fillStyle='#fffffFc0';
+  for(let i=0;i<n;i++){const f=flakes[i];if(!calm){f.x+=(w*.022+.004)*dt*f.r*.7;f.y+=(.05+f.r*.035)*dt}f.x=(f.x+1)%1;f.y%=1;g.beginPath();g.arc(f.x*W,f.y*H,f.r,0,TAU);g.fill()}
+}
+function rifle(k){ // vises når siktet er senket
+  const u=Math.min(H*.0011,W*.0012),x=W*.62+(aim.x/WW-.5)*W*.35,y=H+30+k*320*u;
+  g.save();g.translate(x,y);g.scale(u,u);g.rotate((aim.x/WW-.5)*.3-.12);
+  poly('#241628',-9,-330,9,-330,12,-120,-12,-120);poly('#57445f',-9,-330,-3,-330,-4,-120,-12,-120);box('#241628',-14,-352,28,34);
+  poly('#e9dbe3',-20,-215,20,-215,34,40,-34,40);poly('#c3aebf',4,-215,20,-215,34,40,8,40);
+  for(const j of[-180,-130,-75,-20])poly('#a78fa8',-23,j,25,j-14,26,j-4,-24,j+11);
+  poly('#241628',-24,-145,24,-145,30,20,-30,20);disc('#241628',0,-145,27);disc('#574263',0,-145,21);disc('#8fb0c4',0,-145,17);disc('#ffffff60',-6,-151,6);poly('#574263',-24,-140,-15,-140,-18,20,-30,20);
+  g.restore();
+}
+function reticle(){
+  g.setTransform(D,0,0,D,0,0);const r=R(),cx=W/2,cy=H/2,m=MIL*cam.z;
+  g.fillStyle='#170c1b';g.beginPath();g.rect(0,0,W,H);g.arc(cx,cy,r,0,TAU,true);g.fill();
+  const gr=g.createRadialGradient(cx,cy,r*.8,cx,cy,r);gr.addColorStop(0,'#170c1b00');gr.addColorStop(1,'#170c1bcc');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r,0,TAU);g.fill();
+  g.strokeStyle='#4b3a52';g.lineWidth=5;g.beginPath();g.arc(cx,cy,r+3,0,TAU);g.stroke();
+  g.strokeStyle='#170c1b';g.lineWidth=1.4;g.beginPath();g.moveTo(cx-r,cy);g.lineTo(cx-5,cy);g.moveTo(cx+5,cy);g.lineTo(cx+r,cy);g.moveTo(cx,cy-r);g.lineTo(cx,cy-5);g.moveTo(cx,cy+5);g.lineTo(cx,cy+r);
+  g.font='600 13px Barlow,sans-serif';g.textAlign='left';
+  for(let i=1;i*m<r*.94;i++){const l=i%5?5:10;for(const s of[-1,1]){g.moveTo(cx+s*i*m,cy-l);g.lineTo(cx+s*i*m,cy+l);if(s>0||i<4){g.moveTo(cx-l,cy+s*i*m);g.lineTo(cx+l,cy+s*i*m)}}
+    if(m>22||i%2==0){g.fillStyle='#170c1b';g.fillText(i,cx+14,cy+i*m+4)}}
+  g.stroke();disc('#d93a2b',cx,cy,2);
+  if(easy&&S.rng){const o=hold(S.rng);if(Math.hypot(o.x,o.y)*cam.z<r*.93){g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(cx+o.x*cam.z,cy+o.y*cam.z,8,0,TAU);g.stroke();g.strokeStyle='#d93a2b';g.lineWidth=2.6;g.stroke()}}
+}
+// Hvor målet må stå i siktet for å bli truffet (medregnet fart)
+const hold=a=>({x:driftMil(a.d,S.wind)*MIL-(a.vx||0)*sc(a.d)*a.d/VEL,y:dropMil(a.d)*MIL});
+
+// ---------- Lyd ----------
+let AC,noise,windG,mute=false;
+function audio(){if(AC){AC.resume?.();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),q=b.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1;noise=b;
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter();windG=AC.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=320;f.Q.value=1.5;windG.gain.value=0;s.connect(f).connect(windG).connect(AC.destination);s.start()}catch(e){AC=null}}
+function hiss(v,len,freq,at=0){if(!AC||mute)return;const t=AC.currentTime+at,s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain();s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(90,t+len);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(a).connect(AC.destination);s.start(t,Math.random());s.stop(t+len)}
+function tone(v,len,a,b=a,at=0,type='sine'){if(!AC||mute)return;const t=AC.currentTime+at,o=AC.createOscillator(),n=AC.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(n).connect(AC.destination);o.start(t);o.stop(t+len)}
+const SND={skudd(){hiss(.8,.5,6000);tone(.7,.25,150,38);hiss(.2,1.3,900,.35);hiss(.1,1.2,600,.8)},bolt(){hiss(.13,.05,5000,.35);hiss(.17,.06,3500,.6);tone(.05,.05,900,500,.6,'square')},stal(){tone(.3,1.4,1240,1220);tone(.16,1,2790,2760)},treff(){tone(.35,.16,170,60);hiss(.2,.12,1400)},snø(){hiss(.12,.2,900)},mot(){hiss(.3,.35,2200);tone(.12,.2,1900,500)},au(){tone(.5,.25,110,40);hiss(.4,.25,800)},vinn(){[392,494,587,784].forEach((f,i)=>tone(.14,.5,f,f,i*.12,'triangle'))},tap(){[330,277,220].forEach((f,i)=>tone(.14,.5,f,f,i*.17,'triangle'))}};
+
+// ---------- Oppdrag ----------
+const vakt={coat:'#3a3340',leg:'#2f2836',hat:'#241628',gun:1};
+const fisker=()=>({coat:pick(['#e8b83a','#e0852f']),leg:'#5a6b4a',hat:pick(['#3e6f8e','#7a4b3c',null]),dusk:1});
+const mk=(kind,x,d,o={})=>({kind,x,d,e:0,dir:pick([-1,1]),vx:0,walk:rnd(0,9),fall:0,flash:0,turn:rnd(1,4),look:vakt,...o});
+const guard=(x,d,span=0,o)=>mk('vakt',x,d,{goal:1,span,home:x,cool:rnd(2,5),...o});
+const civ=(x,d,span=60,o)=>mk('sivil',x,d,{span,home:x,look:fisker(),...o});
+const FARGE=[['rødt','#d93a2b'],['blått','#3f7fc4'],['grønt','#4f9a58']],LUE=[['gul','#efc13c'],['hvit','#fbf3f6'],['svart','#241628']];
+const M=[
+ {n:'Innskyting',s:'Fem stålblinker på fjordkanten',pal:'morgen',par:75,wind:()=>pick([-1,1])*rnd(.8,1.6),goal:'Treff alle blinkene',
+  b:'Skyt inn rifla før det blir alvor. Kula faller mer jo lengre den flyr, og vinden skyver den sidelengs. Strekene i siktet viser hvor mye du må rette opp.',
+  make:()=>[[1330,240],[980,330],[2010,450],[1610,590],[2380,780]].map(([x,d])=>mk('plate',x,d,{goal:1,swing:0,dir:1}))},
+ {n:'Vaktskiftet',s:'Fire væpnede vakter, to fiskere',pal:'kveld',par:80,wind:()=>pick([-1,1])*rnd(1,2.5),goal:'Slå ut vaktene',
+  b:'Fire vakter i mørke frakker holder bygda. Faller en vakt mens en annen ser den veien, går alarmen, og da skyter de tilbake. Fiskerne i gult og oransje skal ikke røres.',
+  make:()=>[guard(1000,470,70),guard(2350,430,90),guard(1760,540,75,{e:8}),guard(330,400,0,{e:9}),civ(1420,440),civ(2020,470)]},
+ {n:'Kureren',s:'Finn én person i mengden',pal:'kveld',par:60,wind:()=>pick([-1,1])*rnd(1.5,3),goal:'Finn og stopp kureren',
+  b:()=>`Kureren går blant folk på veien og har <b>${Q.sf[0]} skjerf, ${Q.lu[0]} lue og koffert</b>. Flere ligner, men bare én har alt sammen. Bommer du, stikker kureren.`,
+  pre(){Q={sf:pick(FARGE),lu:pick(LUE)}},
+  make:()=>{const L=(sf,lu,k)=>({coat:pick(['#4d4358','#6a5a4a','#3f5566']),leg:'#2f2836',scarf:sf[1],hat:lu[1],koffert:k}),os=FARGE.filter(f=>f!=Q.sf),ol=LUE.filter(f=>f!=Q.lu);
+   const ls=[L(Q.sf,Q.lu,0),L(Q.sf,ol[0],1),L(os[0],Q.lu,1),L(os[1],Q.lu,1),L(Q.sf,ol[1],1),L(os[0],ol[0],1),L(os[1],ol[1],0)];
+   const xs=[620,900,1180,1470,1760,2060,2340,2620].sort(()=>Math.random()-.5);
+   return[mk('kurer',xs[7],rnd(400,520),{goal:1,span:110,home:xs[7],look:L(Q.sf,Q.lu,1)}),...ls.map((l,i)=>civ(xs[i],rnd(390,540),110,{look:l}))]}},
+ {n:'Gislene',s:'Tre vakter, tre gisler, sterk vind',pal:'storm',par:60,wind:()=>pick([-1,1])*rnd(4,6),goal:'Frigjør gislene',
+  b:'Hver vakt står tett på et gissel med hendene i været. Vinden er sterk, så rett opp før du skyter. Går alarmen, har du tolv sekunder på å ta resten.',
+  make:()=>[[720,450],[1560,480],[2420,410]].flatMap(([x,d])=>{const s=pick([-1,1]);return[guard(x,d,0),civ(x+s*1.5*sc(d),d+2,0,{hands:1,gissel:1})]}),alarm:12},
+ {n:'Konvoien',s:'Fem snøscootere i fart',pal:'morgen',par:80,wind:()=>pick([-1,1])*rnd(1,3),goal:'Stopp scooterne',
+  b:'Fem scootere krysser snøen nedenfor bygda. Sikt foran dem: kula bruker nesten et halvt sekund på vei dit. Slipper to forbi, er oppdraget tapt.',
+  make:()=>[0,1,2,3,4].map(i=>{const r=i%2?-1:1,d=[330,290,350,270,310][i];return mk('scooter',r>0?-80:WW+80,d,{goal:1,dir:r,v:3.6+i*.55,wait:1+i*11})})},
+ {n:'Duellen',s:'Fire skyttere som skyter tilbake',pal:'natt',par:100,wind:()=>pick([-1,1])*rnd(2,4),goal:'Finn og slå ut skytterne',
+  b:'Fire skyttere ligger skjult på tak, i tårn og bak kasser. Et glimt i kikkerten røper dem rett før de skyter. Senk siktet for å gå i dekning.',
+  make:()=>[...SPOTS].sort(()=>Math.random()-.5).slice(0,4).map((s,i)=>mk('skytter',s.x,s.d+(s.e?-1:2),{goal:1,e:s.e,low:1.4,dir:s.x>WW/2?-1:1,look:{coat:'#d8c9d9',leg:'#b9a7bd',hat:'#fbf3f6',gun:1},cool:3+i*2.3,glint:0}))}
+];
+let S=null,Q=null,cur=0,easy=true,state='menu',best={};
+const aim={x:WW*.5,y:850};let zi=1,scoped=false,ease=0,holdB=false,keys={},ptr={x:0,y:0},T=0;
+try{const s=JSON.parse(localStorage.getItem('skuddhold')||'{}');best=s.best||{};easy=s.easy!==false;mute=!!s.mute}catch(e){}
+const save=()=>{try{localStorage.setItem('skuddhold',JSON.stringify({best,easy,mute}))}catch(e){}};
+const stars=n=>`<span class="stars" role="img" aria-label="${n} av 3 merker">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+
+function show(v){state=v;$('menu').hidden=v!='menu';$('panel').hidden=!/brief|pause|slutt/.test(v);$('hud').hidden=!/play|pause/.test(v);cv.className=v=='play'?'play':'';$('touch').className=v=='play'?'on':'';if(v!='play'){holdB=false;keys={};document.exitPointerLock?.()}}
+function menu(){S=null;pal=PAL.kveld;scoped=false;aim.x=WW*.5;aim.y=800;
+  $('list').innerHTML=M.map((m,i)=>`<button data-i="${i}"><b>${m.n}</b><span>${m.s}</span>${stars(best[i]?.st||0)}</button>`).join('');
+  $('easy').setAttribute('aria-pressed',easy);$('hard').setAttribute('aria-pressed',!easy);$('mute').textContent=mute?'Lyd av':'Lyd på';
+  $('diffText').textContent=easy?'Rød ring viser hvor kula treffer':'Ingen ring, mer skjelving, 1,5 ganger poeng';show('menu')}
+function brief(i){cur=i;const m=M[i];m.pre?.();S=null;pal=PAL[m.pal];scoped=false;
+  const t=document.body.classList.contains('touch');
+  $('card').innerHTML=`<h2>${m.n}</h2><p>${typeof m.b=='function'?m.b():m.b}</p><ul>${(t?[['Sikt','Dra på skjermen'],['Opp med kikkerten','Sikte'],['Hold pusten','Hold inne Pust']]:[['Sikt','Mus eller piltaster'],['Opp og ned med kikkerten','Høyreklikk eller F'],['Skyt','Venstreklikk eller Enter'],['Hold pusten','Hold Shift eller mellomrom'],['Zoom','Rullehjul eller Z'],['Lad om','R']]).map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul><div class="row"><button class="go" id="go">Start oppdraget</button><button id="back">Tilbake</button></div>`;
+  $('go').onclick=()=>{lock();start()};$('back').onclick=menu;show('brief');$('go').focus()}
+function start(){const m=M[cur];pal=PAL[m.pal];S={m,act:m.make(),wind:m.wind(),fx:[],shot:null,mag:5,busy:0,load:0,hp:100,breath:1,shots:0,hits:0,pts:0,heads:0,t:0,alarm:0,end:0,gone:0,kick:0,hurt:0,rng:null};
+  scoped=false;ease=0;zi=1;aim.x=WW*.5;aim.y=850;audio();show('play');say(m.goal,2.2)}
+function pause(){if(state!='play')return;$('card').innerHTML=`<h2>Pause</h2><p>${S.m.goal}. ${left()} igjen.</p><div class="row"><button class="go" id="go">Fortsett</button><button id="re">Start på nytt</button><button id="back">Avslutt oppdraget</button></div>`;
+  $('go').onclick=()=>{lock();show('play')};$('re').onclick=()=>{lock();start()};$('back').onclick=menu;show('pause');$('go').focus()}
+const left=()=>S.act.filter(a=>a.goal&&!a.dead&&!a.gone).length;
+function finish(ok,why){if(S.end)return;S.end=ok?1.6:1.3;S.ok=ok;S.why=why}
+function result(){const ok=S.ok,m=S.m,acc=S.shots?S.hits/S.shots:0,a=[ok,ok&&acc>=.7,ok&&S.t<=m.par],st=a.filter(Boolean).length;
+  const pts=ok?Math.round((S.pts+S.hp*2+Math.max(0,m.par-S.t)*5)*(easy?1:1.5)):0,old=best[cur],rec=ok&&(!old||pts>old.p);
+  if(ok){best[cur]={p:Math.max(pts,old?.p||0),st:Math.max(st,old?.st||0)};save()}SND[ok?'vinn':'tap']();
+  $('card').innerHTML=`<h2>${ok?'Oppdrag fullført':'Oppdraget mislyktes'}</h2>${ok?stars(st):`<p>${S.why}</p>`}<ul>
+   ${ok?`<li><span>Poeng${rec?', ny rekord':''}</span><b>${nf(pts)}</b></li>`:''}
+   <li><span>Treffsikkerhet (merke ved 70 %)</span><b>${nf(acc*100)} %</b></li><li><span>Tid (merke under ${m.par} s)</span><b>${nf(S.t)} s</b></li>${m.pal=='morgen'?'':`<li><span>Hodeskudd</span><b>${S.heads}</b></li>`}</ul>
+   <div class="row">${ok&&cur<M.length-1?'<button class="go" id="nx">Neste oppdrag</button><button id="re">Spill igjen</button>':'<button class="go" id="re">Prøv igjen</button>'}<button id="back">Alle oppdrag</button></div>`;
+  if($('nx'))$('nx').onclick=()=>brief(cur+1);$('re').onclick=()=>brief(cur);$('back').onclick=menu;show('slutt');$('card').querySelector('.go').focus()}
+let msgT=0;function say(t,s=1.4){$('msg').textContent=t;$('msg').style.opacity=1;msgT=s}
+
+// ---------- Spillogikk ----------
+function view(){ // siktepunkt med skjelving
+  const k=(easy?.75:1.35)*(S.breath<=0?1.8:holdB?.1:1)*(calm?.6:1)*MIL;S.sw=lerp(S.sw??k,k,.12);
+  return{x:aim.x+(Math.sin(T*1.1)+Math.sin(T*2.3+1)*.4)*S.sw,y:aim.y+(Math.sin(T*1.7+2)*.8+Math.sin(T*.8)*.5)*S.sw-S.kick*MIL}}
+function toggle(){if(state!='play'||S.cine)return;scoped=!scoped}
+function fire(){
+  if(state!='play'||S.end||S.cine)return;if(!scoped){toggle();return}
+  if(ease<.8||S.busy>0||S.load>0||S.shot)return;if(!S.mag)return reload();
+  const v=view();S.shot={x:v.x,y:v.y,w:S.wind,p:0};S.mag--;S.shots++;S.busy=1;SND.skudd();SND.bolt();
+  // Følg kula når skuddet ser ut til å ta det siste målet
+  const goals=S.act.filter(a=>a.goal&&!a.dead&&!a.gone);
+  if(!calm&&goals.length==1&&S.m.goal){const a=goals[0];if(a.d>240&&!a.wait){const q=at(S.shot,a.d),z=zone({...a,x:a.x+(a.vx||0)*sc(a.d)*a.d/VEL},q);if(z&&!blocked(S.shot,a.d))S.cine=1}}
+  S.kick=calm?.6:2.2;if(!S.mag)setTimeout(()=>{if(S&&state=='play'&&!S.mag)reload()},900)}
+function blocked(b,d){return WALL.some(w=>{if(w.d>=d)return false;const q=at(b,w.d);return q.x>w.x0&&q.x<w.x1&&q.y>w.y0&&q.y<w.y1})}
+function reload(){if(!S||state!='play'||S.load>0||S.mag==5)return;S.load=2;SND.bolt()}
+function zone(a,q){const s=sc(a.d),x=(q.x-a.x)/s,y=(gy(a.d,(a.e||0)-(a.low||0))-q.y)/s;
+  if(a.kind=='plate')return Math.hypot(x,y-1.3)<.47?'kropp':0;
+  if(a.kind=='scooter'){const u=x*a.dir;return Math.hypot(u+.4,y-1.65)<.25?'hode':u>-1.45&&u<1.2&&y>.05&&y<1.5?'kropp':0}
+  return Math.hypot(x-a.dir*.02,y-1.69)<.2?'hode':Math.abs(x)<.29&&y>(a.low||0)&&y<1.52?'kropp':0}
+const puff=(x,y,d,c='#ffffff')=>S.fx.push({x,y,d,c,t:0,life:.7});
+function alarm(){if(S.alarm||!S.act.some(a=>a.kind=='vakt'&&!a.dead||a.kind=='kurer'&&!a.dead))return;S.alarm=.01;say(S.m.alarm?'Alarm! Tolv sekunder':S.act[0].kind=='kurer'?'Kureren stikker!':'Alarm! De skyter tilbake',2)}
+function hit(a,z,q){a.dead=true;a.vx=0;a.swing=0;a.aim=0;
+  if(a.kind=='plate')SND.stal();else SND.treff();puff(q.x,q.y,a.d,a.kind=='plate'?'#ffd98a':'#ffffff');
+  if(a.kind=='sivil'){finish(false,a.gissel?'Du traff et gissel.':S.m.pre?'Du traff feil person.':'Du traff en sivil.');say('Sivil truffet');return}
+  S.hits++;S.pts+=100+Math.round(a.d/5)+(z=='hode'?75:0);if(z=='hode')S.heads++;
+  say((z=='hode'?'Hodeskudd, ':'Treff på ')+nf(a.d)+' m');
+  if(a.kind=='vakt'&&S.act.some(b=>b.kind=='vakt'&&!b.dead&&Math.sign(a.x-b.x)==b.dir&&Math.abs(a.x-b.x)<900))alarm();
+  if(!left())finish(true)}
+function bullet(dt){const b=S.shot;if(!b)return;const p=b.p;b.p+=VEL*dt;
+  const c=[...WALL.map(w=>({d:w.d,w})),...S.act.filter(a=>!a.dead&&!a.gone&&!(a.wait>0)).map(a=>({d:a.d,a}))].filter(o=>o.d>p&&o.d<=b.p).sort((m,n)=>m.d-n.d);
+  const miss=(q,d)=>{SND.snø();puff(q.x,q.y,d);S.shot=null;S.act.forEach(a=>{if(!a.dead&&(a.kind=='vakt'||a.kind=='kurer')&&Math.hypot(a.x-q.x,gy(a.d,a.e)-q.y)<170)alarm()});if(!S.alarm)say('Bom')};
+  for(const o of c){const q=at(b,o.d);if(o.a){const z=zone(o.a,q);if(z){S.shot=null;hit(o.a,z,q);return}}else if(q.x>o.w.x0&&q.x<o.w.x1&&q.y>o.w.y0&&q.y<o.w.y1)return miss(q,o.d)}
+  const q=at(b,b.p);if(b.p>200&&q.y>=gy(b.p))return miss(q,b.p);if(b.p>1100){S.shot=null;say('Bom')}}
+function shotAt(chance,dmg){SND.mot();if(ease>.5&&Math.random()<chance){S.hp-=dmg;S.hurt=1;if(!calm)S.kick+=3;SND.au();say('Du er truffet, senk siktet');if(S.hp<=0){S.hp=0;finish(false,'Du ble slått ut. Når siktet er senket, er du i dekning.')}}}
+function think(a,dt){a.flash-=dt;if(a.dead){a.fall+=dt*3;a.swing+=dt;return}
+  a.walk+=dt;
+  if(a.kind=='scooter'){if(a.wait>0){a.wait-=dt;return}a.vx=a.v*a.dir;a.x+=a.vx*sc(a.d)*dt;if(a.x<-120&&a.dir<0||a.x>WW+120&&a.dir>0){a.gone=1;S.gone++;say('En scooter slapp unna');if(S.gone>1)finish(false,'To scootere slapp forbi.');else if(!left())finish(true)}return}
+  if(a.kind=='skytter'){a.cool-=dt;a.glint-=dt;a.low=lerp(a.low,a.cool<4.2?.55:1.4,1-Math.exp(-dt*5));
+    if(a.cool<1.3&&!a.warn){a.warn=1;a.glint=1.3}
+    if(a.cool<=0){a.cool=rnd(7,10);a.warn=0;a.flash=.12;shotAt(easy?.5:.75,easy?20:30)}return}
+  if(a.kind=='kurer'&&S.alarm){a.dir=a.x>WW/2?1:-1;a.vx=3.6*a.dir;a.x+=a.vx*sc(a.d)*dt;a.walk+=dt*2;if(a.x<-40||a.x>WW+40)finish(false,'Kureren slapp unna.');return}
+  if(a.kind=='vakt'&&S.alarm&&!S.m.alarm){a.cool-=dt;a.aim=a.cool<1.2;if(a.cool<=0){a.cool=rnd(2.8,5);a.flash=.1;shotAt(easy?.25:.45,easy?10:18)}if(a.aim){a.vx=0;return}}
+  if(a.hands)return;
+  const fast=S.alarm?2.6:1;a.turn-=dt;
+  if(a.span){if(a.turn<0){a.rest=!a.rest&&!S.alarm;a.turn=a.rest?rnd(1.5,3.5):rnd(3,8);if(!a.rest)a.dir=-a.dir}
+    if(Math.abs(a.x-a.home)>a.span&&Math.sign(a.x-a.home)==a.dir)a.dir=-a.dir;a.vx=a.rest?0:1.15*fast*a.dir;a.x+=a.vx*sc(a.d)*dt}
+  else if(a.turn<0){a.turn=rnd(3,6);a.dir=-a.dir}}
+function step(dt){
+  S.t+=S.end?0:dt;for(const a of S.act)think(a,dt);bullet(dt);
+  S.fx=S.fx.filter(f=>(f.t+=dt)<f.life);
+  if(S.alarm){S.alarm+=dt;if(S.m.alarm&&S.alarm>S.m.alarm&&left()&&!S.shot)finish(false,'Tiden gikk ut for gislene.')}
+  S.busy-=dt;if(S.load>0&&(S.load-=dt)<=0){S.mag=5;SND.bolt()}
+  S.kick*=Math.exp(-dt*5);S.hurt=Math.max(0,S.hurt-dt*2);
+  if(!S.shot&&S.cine)S.cine=0;
+  if(S.end&&(S.end-=dt)<=0)return result();
+  S.rng=null;if(ease>.5){let bd=75;for(const a of S.act)if(!a.dead&&!a.gone&&!(a.wait>0)&&!(a.kind=='skytter'&&a.low>1)){const h=hold(a),v=S.v||aim,m=Math.hypot(a.x-v.x-h.x,gy(a.d,a.e+1.1)-v.y-h.y);if(m<bd){bd=m;S.rng=a}}}}
+let hudKey='';
+function hud(){const d=S.rng?S.rng.d:aim.y>HOR+30?Math.min(990,EYE*F/(aim.y-HOR)):0,w=S.wind,cd=S.m.alarm&&S.alarm?', '+Math.max(0,Math.ceil(S.m.alarm-S.alarm))+' s':'';
+  $('breath').firstChild.style.width=S.breath*100+'%';
+  const k=[left(),S.mag,S.load>0,S.hp,Math.round(d/5),cd,S.breath<=0].join();if(k==hudKey)return;hudKey=k;
+  $('goal').textContent=S.m.goal;$('left').textContent=left()+' igjen'+cd;$('hp').firstChild.style.width=S.hp+'%';
+  $('ammo').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<S.mag?'':'off'}"></i>`).join('');$('ammoText').textContent=S.load>0?'Lader om':'Skudd';
+  $('wind').textContent=(w<0?'← ':'→ ')+nf(Math.abs(w),1);$('dist').textContent=d?nf(Math.round(d/5)*5)+' m':'Langt'}
+
+function clampAim(){aim.x=clamp(aim.x,0,WW);aim.y=clamp(aim.y,60,WH-10)}
+function move(dx,dy){if(!S||S.cine)return;if(scoped){aim.x+=dx/cam.z;aim.y+=dy/cam.z}else{aim.x+=dx*WW/W*.6;aim.y+=dy*WH/H*.6}clampAim()}
+let last=0;
+function frame(now){
+  requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(state!='pause')T+=dt;
+  if((msgT-=dt)<0)$('msg').style.opacity=0;
+  const play=state=='play';
+  if(play){
+    const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0),ky=(keys.ArrowDown||0)-(keys.ArrowUp||0);if(kx||ky)move(kx*260*dt,ky*260*dt);
+    if(scoped&&!document.pointerLockElement&&ptr.mouse){const e=(v,m)=>v<m*.07?-1:v>m*.93?1:0;move(e(ptr.x,W)*420*dt,e(ptr.y,H)*420*dt)}
+    if(holdB&&scoped&&S.breath>0){S.breath-=dt/5;if(S.breath<=0){S.breath=0;holdB=false}}else S.breath=Math.min(1,S.breath+dt/6);
+    let gdt=S.cine?dt*.3:dt;while(gdt>0&&state=='play'){step(Math.min(gdt,1/60));gdt-=1/60}
+  }
+  ease=clamp(ease+(scoped&&S?1:-1)*dt*6,0,1);
+  const zf=zFit(),vw=W/zf,vh=H/zf,wx=vw/2+(aim.x/WW)*(WW-vw),wy=vh/2+(aim.y/WH)*(WH-vh),v=S?view():aim;if(S)S.v=v;
+  const zs=[3,5,8][zi]*scale(),k=ease*ease*(3-2*ease);
+  cam.z=zf*Math.pow(Math.max(zs,zf)/zf,k);cam.x=lerp(wx,v.x,k);cam.y=lerp(wy,v.y,k);
+  const cine=S&&S.cine&&S.shot;
+  if(cine){const q=at(S.shot,Math.max(60,S.shot.p));cam.z=lerp(2.2,6,clamp(S.shot.p/500,0,1))*scale();cam.x=q.x;cam.y=q.y}
+  g.setTransform(D,0,0,D,0,0);g.save();
+  if(k>.95&&!cine){g.beginPath();g.arc(W/2,H/2,R()+2,0,TAU);g.clip()}
+  scene(T);snow(dt);g.restore();g.setTransform(D,0,0,D,0,0);
+  if(S&&(play||state=='pause')){
+    if(cine){box('#170c1b',0,0,W,H*.09);box('#170c1b',0,H*.91,W,H*.09)}
+    else if(k>.6)reticle();
+    else{rifle(k);const x=(aim.x-cam.x)*cam.z+W/2,y=(aim.y-cam.y)*cam.z+H/2;for(const[c,l]of[['#2a1730',5],['#fff',2]]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.arc(x,y,13,0,TAU);g.moveTo(x-20,y);g.lineTo(x-8,y);g.moveTo(x+8,y);g.lineTo(x+20,y);g.moveTo(x,y-20);g.lineTo(x,y-8);g.moveTo(x,y+8);g.lineTo(x,y+20);g.stroke()}}
+    if(S.hurt>0){g.globalAlpha=S.hurt*.4;box('#d93a2b',0,0,W,H);g.globalAlpha=1}
+    hud()}
+  if(windG)windG.gain.value=mute||!play?0:.02+Math.abs(S?S.wind:0)*.014;
+}
+// ---------- Styring ----------
+function lock(){if(document.body.classList.contains('touch'))return;try{cv.requestPointerLock?.()?.catch?.(()=>{})}catch(e){}}
+let was=false;document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(was&&!l)pause();was=l});
+let tid=null;
+addEventListener('pointerdown',e=>document.body.classList.toggle('touch',e.pointerType=='touch'),true);
+cv.addEventListener('pointerdown',e=>{if(state!='play')return;if(e.pointerType=='touch'){if(tid===null){tid=e.pointerId;ptr.x=e.clientX;ptr.y=e.clientY}return}
+  if(e.button==0)fire();else if(e.button==2)toggle()});
+// Andre museknapp mens den første holdes gir ikke pointerdown
+cv.addEventListener('mousedown',e=>{if(e.buttons==3&&state=='play'&&e.button==0)fire()});
+addEventListener('pointermove',e=>{if(e.pointerType=='touch'){if(e.pointerId===tid){move((e.clientX-ptr.x)*1.1,(e.clientY-ptr.y)*1.1);ptr={x:e.clientX,y:e.clientY}}return}
+  ptr={x:e.clientX,y:e.clientY,mouse:1};if(state!='play'||!S||S.cine)return;
+  if(document.pointerLockElement||scoped)move(e.movementX,e.movementY);else{aim.x=e.clientX/W*WW;aim.y=e.clientY/H*WH;clampAim()}});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===tid)tid=null});
+addEventListener('contextmenu',e=>{if(state=='play')e.preventDefault()});
+const zoom=n=>{zi=clamp(n,0,2)};
+cv.addEventListener('wheel',e=>{e.preventDefault();if(state=='play'&&scoped)zoom(zi+(e.deltaY<0?1:-1))},{passive:false});
+addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='p'){if(state=='play'){pause();e.preventDefault()}return}if(state!='play')return;
+  if(/^Arrow|^ $|Enter/.test(e.key))e.preventDefault();keys[e.key]=1;if(e.repeat)return;const k=e.key.toLowerCase();
+  if(k=='f')toggle();if(k=='enter')fire();if(k=='r')reload();if(k=='z')zi=(zi+1)%3;if(k==' '||k=='shift')holdB=S.breath>.1});
+addEventListener('keyup',e=>{delete keys[e.key];if(e.key==' '||e.key=='Shift')holdB=false});
+addEventListener('blur',()=>{keys={};holdB=false;pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const press=(i,f,u)=>{$(i).addEventListener('pointerdown',e=>{e.preventDefault();if(state=='play')f()});if(u)for(const t of['pointerup','pointercancel','pointerleave'])$(i).addEventListener(t,u)};
+press('tFire',fire);press('tScope',toggle);press('tLoad',reload);press('tZoom',()=>zi=(zi+1)%3);press('tBreath',()=>holdB=S.breath>.1,()=>holdB=false);
+$('pause').onclick=pause;$('list').onclick=e=>{const b=e.target.closest('button');if(b){audio();brief(+b.dataset.i)}};
+$('easy').onclick=()=>{easy=true;save();menu()};$('hard').onclick=()=>{easy=false;save();menu()};$('mute').onclick=()=>{mute=!mute;save();menu()};
+addEventListener('resize',size);
+if(matchMedia('(pointer: coarse)').matches)document.body.classList.add('touch');
+size();menu();requestAnimationFrame(frame);
+// Ny versjon av siden: gå tilbake til samme oppdrag
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur:state=='menu'?-1:cur}));hot?.ready?.(d=>{if(d&&d.cur>=0&&M[d.cur])brief(d.cur)});
+/*TEST*/
+}
+</script>
+</body>
+</html>
