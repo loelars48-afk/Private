@@ -32,6 +32,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:
 #body{position:absolute;left:22px;bottom:20px;display:grid;gap:6px;font-size:15px}.bar{width:170px;height:6px;background:#0009;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--snow)}#stam i{background:var(--steel)}
 #bleed{color:#ffb3a0;font-weight:600}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#0f171bcc;padding:8px 16px;border-radius:3px;text-align:center}#prompt i{display:block;height:4px;background:var(--sig);width:0;margin-top:6px}
+#zoom{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:#0f171bcc;padding:4px 14px;border-radius:3px;font-size:15px;white-space:nowrap}
 #sub{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:min(640px,86vw);background:#0f171bcc;padding:8px 16px;border-radius:3px;text-align:center;opacity:0;transition:opacity .25s}
 #seen{position:absolute;left:50%;top:38%;width:0;height:0}#seen i{position:absolute;width:34px;height:7px;margin:-3px -17px;border-radius:4px;background:#fff}
 #scope,#red,#hurt{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#hurt{background:radial-gradient(#8c140000 45%,#5d0c00);opacity:0}#fade{position:fixed;inset:0;background:#05080a;opacity:0;pointer-events:none}
@@ -47,7 +48,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:
 <div id="hud" hidden><canvas id="cmp"></canvas><div id="task"></div>
   <div id="body"><div id="stance"></div><div id="bleed" hidden>Du blør. Trykk H for å forbinde</div><div class="bar" id="hp"><i></i></div><div class="bar" id="stam"><i></i></div><div id="kit"></div></div>
   <div id="gun"><b class="n" id="ammo"></b><div id="mode"></div><div id="wname"></div></div>
-  <div id="seen" hidden><i></i></div><div id="prompt" hidden><span></span><i></i></div><div id="sub" role="status"></div></div>
+  <div id="seen" hidden><i></i></div><div id="zoom" hidden></div><div id="prompt" hidden><span></span><i></i></div><div id="sub" role="status"></div></div>
 <canvas id="map" hidden width="840" height="840" aria-label="Kart"></canvas>
 <div id="fade"></div>
 <main id="menu" hidden><div>
@@ -56,9 +57,11 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:
   <section><div class="set">
     <span>Vanskelighet</span><div class="row" id="diff"><button data-v="0">Rekrutt</button><button data-v="1">Soldat</button><button data-v="2">Veteran</button></div>
     <span>Grafikk</span><div class="row" id="gfx"><button data-v="0">Lav</button><button data-v="1">Middels</button><button data-v="2">Høy</button></div>
+    <span>Høyreklikk</span><div class="row" id="tap"><button data-v="0">Hold for å sikte</button><button data-v="1">Trykk av og på</button></div>
     <label for="sens">Musefølsomhet</label><input type="range" id="sens" min="0.2" max="3" step="0.05">
-    <label for="vol">Lydstyrke</label><input type="range" id="vol" min="0" max="1" step="0.05"></div></section>
-  <section id="keys"><dl><dt>WASD</dt><dd>Gå</dd><dt>Mus</dt><dd>Sikt, skyt, høyre for sikte</dd><dt>Shift</dt><dd>Løp, hold pusten</dd><dt>R / B</dt><dd>Lad om, skuddvelger</dd><dt>C / Z</dt><dd>Huk, ligg</dd><dt>1 2 3</dt><dd>Bytt våpen</dd><dt>Q / E</dt><dd>Len deg ut</dd><dt>T</dt><dd>Lyddemper av og på</dd><dt>Mellomrom</dt><dd>Hopp</dd><dt>G / H</dt><dd>Granat, bandasje</dd><dt>F</dt><dd>Bruk (hold)</dd><dt>M / Esc</dt><dd>Kart, pause</dd></dl></section>
+    <label for="vol">Lydstyrke</label><input type="range" id="vol" min="0" max="1" step="0.05">
+    <span>Lydtest</span><div><button id="test">Spill av et skudd</button><div id="snd" role="status" style="font-size:14px;margin-top:6px"></div></div></div></section>
+  <section id="keys"><dl><dt>WASD</dt><dd>Gå</dd><dt>Mus</dt><dd>Sikt, skyt, høyre for sikte</dd><dt>Shift</dt><dd>Løp, hold pusten</dd><dt>R / B</dt><dd>Lad om, skuddvelger</dd><dt>V</dt><dd>Zoom i siktet (også rullehjul)</dd><dt>X</dt><dd>Sikt uten høyreklikk</dd><dt>C / Z</dt><dd>Huk, ligg</dd><dt>1 2 3</dt><dd>Bytt våpen</dd><dt>Q / E</dt><dd>Len deg ut</dd><dt>T</dt><dd>Lyddemper av og på</dd><dt>Mellomrom</dt><dd>Hopp</dd><dt>G / H</dt><dd>Granat, bandasje</dd><dt>F</dt><dd>Bruk (hold)</dd><dt>M / Esc</dt><dd>Kart, pause</dd></dl></section>
 </div></main>
 <div id="panel" hidden><div id="card"></div></div>
 <div id="load"><h1>Frostlinjen</h1><div id="step">Henter 3D-motoren</div><div class="bar"><i></i></div></div>
