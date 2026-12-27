@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Frostlinjen</title>
+<meta name="claude:search" content="Frostlinjen is a realistic first-person military shooter in Norwegian, played on a PC with mouse and keyboard. One soldier infiltrates a snowy mountain base at low winter sun, sabotages a radar and a fuel depot, steals documents and holds a landing zone for a helicopter. Real bullet travel and drop, wounds, stances, stealth and enemies that take cover and flank. 3D snow landscape. Also known as: militærspill, FPS, tactical shooter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0f171b;--snow:#eef3f6;--sig:#e8502a;--steel:#9fb2bf}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#8fa2b1;color:var(--snow);font:16px/1.5 Saira,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,b.n{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1;margin:0}
+h1{font-size:clamp(48px,8vw,88px)}h2{font-size:clamp(30px,4vw,42px)}p{margin:0;max-width:60ch}
+button{font:600 16px/1.2 Saira,"Segoe UI",sans-serif;min-height:46px;padding:10px 20px;border:0;border-radius:3px;cursor:pointer;background:#ffffff1f;color:var(--snow)}
+button:hover{background:#ffffff38}button.go{background:var(--sig);color:#fff;font-size:18px;padding:14px 28px}button.go:hover{background:#ff6238}button[aria-pressed=true]{background:var(--snow);color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#menu,#panel{position:fixed;inset:0;overflow-y:auto;padding:clamp(18px,4vw,52px)}
+#menu{background:linear-gradient(90deg,#0f171bee 0,#0f171bcc min(560px,60%),#0f171b00 100%)}
+#menu>div{max-width:520px;min-height:100%;display:grid;align-content:space-between;gap:26px}
+#menu section{display:grid;gap:14px}.set{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 14px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--sig);height:30px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}dt{font-weight:600;color:#fff}dd{margin:0;color:#c9d5dd}
+#panel{display:grid;place-items:center;background:#0f171bb8}#card{width:min(560px,100%);background:#0f171bf2;border-radius:4px;padding:clamp(20px,4vw,36px);display:grid;gap:18px}
+#card ul{list-style:none;margin:0;padding:0}#card li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid #ffffff26}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000c}
+#cmp{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(440px,46vw);height:46px}
+#task{position:absolute;top:16px;left:20px;max-width:min(300px,calc(50vw - min(220px,23vw) - 36px));font-size:15px;line-height:1.35}#task div{padding:2px 0}#task .done{opacity:.55;text-decoration:line-through}
+#gun{position:absolute;right:22px;bottom:18px;text-align:right}#gun b.n{font-size:40px}#gun div{font-size:15px}
+#body{position:absolute;left:22px;bottom:20px;display:grid;gap:6px;font-size:15px}.bar{width:170px;height:6px;background:#0009;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--snow)}#stam i{background:var(--steel)}
+#bleed{color:#ffb3a0;font-weight:600}
+#prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:#0f171bcc;padding:8px 16px;border-radius:3px;text-align:center}#prompt i{display:block;height:4px;background:var(--sig);width:0;margin-top:6px}
+#sub{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:min(640px,86vw);background:#0f171bcc;padding:8px 16px;border-radius:3px;text-align:center;opacity:0;transition:opacity .25s}
+#seen{position:absolute;left:50%;top:38%;width:0;height:0}#seen i{position:absolute;width:34px;height:7px;margin:-3px -17px;border-radius:4px;background:#fff}
+#scope,#red,#hurt{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#hurt{background:radial-gradient(#8c140000 45%,#5d0c00);opacity:0}#fade{position:fixed;inset:0;background:#05080a;opacity:0;pointer-events:none}
+#map{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vh,92vw);aspect-ratio:1;border:10px solid #d9d3c0;box-shadow:0 20px 60px #000a}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;background:#0f171b;text-align:center;padding:20px}#load .bar{width:min(320px,80vw);margin:auto}#load i{width:0}
+@media(max-width:640px){#menu{background:#0f171bd9}dl{grid-template-columns:auto minmax(0,1fr)}.set{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Spillbilde"></canvas>
+<svg id="scope" hidden aria-hidden="true"></svg>
+<div id="hurt"></div>
+<div id="hud" hidden><canvas id="cmp"></canvas><div id="task"></div>
+  <div id="body"><div id="stance"></div><div id="bleed" hidden>Du blør. Trykk H for å forbinde</div><div class="bar" id="hp"><i></i></div><div class="bar" id="stam"><i></i></div><div id="kit"></div></div>
+  <div id="gun"><b class="n" id="ammo"></b><div id="mode"></div><div id="wname"></div></div>
+  <div id="seen" hidden><i></i></div><div id="prompt" hidden><span></span><i></i></div><div id="sub" role="status"></div></div>
+<canvas id="map" hidden width="840" height="840" aria-label="Kart"></canvas>
+<div id="fade"></div>
+<main id="menu" hidden><div>
+  <section><h1>Frostlinjen</h1><p>Fienden har bygd en radarbase i fjellet. Du går inn alene ved soloppgang: spreng radaren og drivstofflageret, ta dokumentene i hovedkvarteret, og kom deg til helikopteret.</p>
+  <div class="row"><button class="go" id="start">Start oppdraget</button></div></section>
+  <section><div class="set">
+    <span>Vanskelighet</span><div class="row" id="diff"><button data-v="0">Rekrutt</button><button data-v="1">Soldat</button><button data-v="2">Veteran</button></div>
+    <span>Grafikk</span><div class="row" id="gfx"><button data-v="0">Lav</button><button data-v="1">Middels</button><button data-v="2">Høy</button></div>
+    <label for="sens">Musefølsomhet</label><input type="range" id="sens" min="0.2" max="3" step="0.05">
+    <label for="vol">Lydstyrke</label><input type="range" id="vol" min="0" max="1" step="0.05"></div></section>
+  <section id="keys"><dl><dt>WASD</dt><dd>Gå</dd><dt>Mus</dt><dd>Sikt, skyt, høyre for sikte</dd><dt>Shift</dt><dd>Løp, hold pusten</dd><dt>R / B</dt><dd>Lad om, skuddvelger</dd><dt>C / Z</dt><dd>Huk, ligg</dd><dt>1 2 3</dt><dd>Bytt våpen</dd><dt>Q / E</dt><dd>Len deg ut</dd><dt>T</dt><dd>Lyddemper av og på</dd><dt>Mellomrom</dt><dd>Hopp</dd><dt>G / H</dt><dd>Granat, bandasje</dd><dt>F</dt><dd>Bruk (hold)</dd><dt>M / Esc</dt><dd>Kart, pause</dd></dl></section>
+</div></main>
+<div id="panel" hidden><div id="card"></div></div>
+<div id="load"><h1>Frostlinjen</h1><div id="step">Henter 3D-motoren</div><div class="bar"><i></i></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="verden.js"></script>
+<script src="soldat.js"></script>
+<script src="fiender.js"></script>
+<script src="spill.js"></script>
+</body>
+</html>
