@@ -21,7 +21,7 @@ python3 -m http.server 8000
 | C | bytt kamera (bak, panser, førersete, lavt) |
 | Dra med musa | se rundt |
 | R | tilbake på veien |
-| M / F / Esc | lyd / bildefrekvens / meny |
+| M / N / F / Esc | lyd / bytt musikk / bildefrekvens / meny |
 
 **Mobil og nettbrett:** trykk på pilene nede til venstre for å svinge (eller dra i feltet), og hold inne Gass nede til høyre. Brems i ro gir rygging. Knappen «Gå ut» vises når bilen står stille, og til fots styrer du med sirkelen nede til venstre. Knappene kommer fram av seg selv på berøringsskjerm, og «Auto» starter på «Lav». Liggende format gir best oversikt.
 
@@ -40,6 +40,10 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 - **Bildefrekvens: Vis** i menyen viser også tid på skjermkort (bare Chrome og Edge) og prosessor, og navnet på skjermkortet.
 - **Bakken** er delt i ruter, og de som er utenfor bildet hoppes over. Den tegnes etter husene, og himmel og fjord til slutt, så skjult flate ikke regnes ut. Støyen i snøen slås opp i lag 2 av `uNF` (`#define STOYT`) i stedet for å regnes ut. `vn` gjentar seg derfor hver 1024. rute, både i GLSL og JavaScript.
 - **Stolpene** til gatelysene tegnes bare foran kameraet og innen 600 meter. Lyset er med hele veien.
+
+## Musikk
+
+`js/musikk.js` spiller tre låter laget for spillet: «Nattkjøring», «Stille snø» og «Byliv». De er skrevet som noter i `LAATER` og spilles av i nettleseren, så det er ingen lydfiler og ingen rettigheter å avklare. Lagene følger kjøringen: trommer og bass kommer inn med farten. Til fots dempes musikken med avstanden til bilen, og inne på Pizzabakeren er den svak og dempet. `miks` er styrken på hvert lag, og `STYRKE` er valgene i menyen. Noter planlegges ett sekund på forhånd, så musikken går jevnt selv om bildet hakker.
 
 ## Poeng og oppdrag
 
@@ -72,7 +76,7 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
 - `data/`, `tex/`, `modell/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
 - `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`.
