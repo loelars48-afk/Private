@@ -21,6 +21,7 @@
   <div id="styre" class="mob" aria-label="Styring: dra sideveis"><span id="ratt"></span></div>
   <div id="pedaler" class="mob"><button id="pHaand" type="button">Håndbrekk</button><button id="pBrems" type="button">Brems</button><button id="pGass" type="button">Gass</button></div>
   <button id="handling" type="button" hidden><b id="hT"></b><kbd>E</kbd></button>
+  <p id="naa" aria-live="off"></p>
   <p id="poeng"><b id="pS">0</b><span>poeng</span></p>
   <p id="skrens" aria-hidden="true"><b id="sP"></b><span id="sX"></span></p>
   <p id="melding" role="status"></p>
@@ -29,7 +30,7 @@
 </div>
 <main id="start">
   <h1>Mo i Rana</h1>
-  <p id="under">En vinterkveld i sentrum. Hent pizza, kjør drosje og skrens for å få poeng.</p>
+  <p id="under">En vinterkveld i sentrum. Kjør ærend, hent pizza og finn det Havmannen har mistet.</p>
   <button id="kjor" type="button" disabled><span id="fyll"></span><b id="kjorT">Laster byen</b></button>
   <dl id="grep" class="mob">
     <div><dt>Styr</dt><dd>trykk på pilene nede til venstre</dd></div>
@@ -48,14 +49,14 @@
     <div><dt>N</dt><dd>bytt musikk</dd></div>
     <div><dt>Esc</dt><dd>meny</dd></div>
   </dl>
-  <p class="utg">Versjon 11</p>
+  <p class="utg">Versjon 12</p>
 </main>
 <section id="meny" hidden aria-label="Meny">
   <h2>Pause</h2>
   <button id="fortsett" type="button">Kjør videre</button>
   <fieldset><legend>Grafikk</legend><div class="valg" id="vKval"></div><p class="om" id="kS"></p></fieldset>
   <fieldset><legend>Lyd</legend><div class="valg"><span class="valg" id="vLyd"></span><button id="bTut" type="button">Test lyd</button></div><p id="lydS" role="status"></p><div class="valg" id="lydV" hidden><button id="lydJa" type="button">Ja</button><button id="lydNei" type="button">Nei, prøv en annen måte</button></div></fieldset>
-  <fieldset><legend>Musikk</legend><div class="valg" id="vMus"></div></fieldset>
+  <fieldset><legend>Musikk</legend><div class="valg" id="vMus"></div><p class="hint" id="mNaa"></p></fieldset>
   <fieldset><legend>Musikkstyrke</legend><div class="valg" id="vMS"></div></fieldset>
   <fieldset><legend>Oppdrag</legend><div class="valg" id="vOppdrag"></div><p class="om" id="oS"></p></fieldset>
   <fieldset><legend>Trafikk</legend><div class="valg" id="vTrafikk"></div></fieldset>
@@ -69,7 +70,7 @@
   <fieldset><legend>Start fra</legend><div class="valg" id="vSted"></div></fieldset>
   <fieldset><legend>Bildefrekvens</legend><div class="valg" id="vFps"></div></fieldset>
   <button id="bFull" type="button" hidden>Fullskjerm</button>
-  <p id="kilder">Kart: © OpenStreetMap-bidragsytere og Overture Maps. Høyder og bygninger: © Kartverket (laserdata). Materialer, himmel og gran: Poly Haven (CC0). Bil: «Ferrari 458 Italia» av vicent091036 (Sketchfab), via three.js, tilpasset. Uoffisielt; ikke tilknyttet Ferrari. Andre biler: småbil, pickup og buss fra Gazebo Models av Nathan Koenig (CC BY 3.0) og Prius fra car_demo av Open Source Robotics Foundation (Apache 2.0), tilpasset. Havmannen er en forenklet tolkning av Antony Gormleys skulptur. Fasadene er tolkninger, ikke kopier av virkelige bygg.</p>
+  <p id="kilder">Kart: © OpenStreetMap-bidragsytere og Overture Maps. Høyder og bygninger: © Kartverket (laserdata). Materialer, himmel og gran: Poly Haven (CC0). Bil: «Ferrari 458 Italia» av vicent091036 (Sketchfab), via three.js, tilpasset. Uoffisielt; ikke tilknyttet Ferrari. Andre biler: småbil, pickup og buss fra Gazebo Models av Nathan Koenig (CC BY 3.0) og Prius fra car_demo av Open Source Robotics Foundation (Apache 2.0), tilpasset. Musikk: «Chillwave Nightdrive» (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) og «Into the Night» (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) av Bogart VGM, «Newer Wave» og «Backbay Lounge» av Kevin MacLeod, incompetech.com (CC BY 4.0), «Midnight Cruiser» av Zane Little Music (CC0) og «Chill Lofi Inspired» av omfgdude (CC0). Styrken er jevnet ut, og noen er klippet i start eller slutt. Fjellene: inneholder endrede Copernicus Sentinel-data fra 2019. Havmannen er en forenklet tolkning av Antony Gormleys skulptur. Rundt 25 kjente bygg er formet etter foto på Wikimedia Commons av blant andre Magne Tor Ingvald Aga, Sandivas, Ranværing og Wolfmann (CC BY-SA). Bildene er brukt som forelegg og er ikke med i spillet. Resten av fasadene er tolkninger.</p>
 </section>
 <script type="module" src="js/hoved.js"></script>
 </body>

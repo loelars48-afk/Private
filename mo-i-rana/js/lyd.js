@@ -5,10 +5,12 @@ import { Musikk } from './musikk.js';
 function stillhet() { const n = 22050, b = new Uint8Array(44 + n * 2), d = new DataView(b.buffer), t = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0)); t(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 44100, true); d.setUint32(28, 88200, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); t(36, 'data'); d.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, (Math.random() * 3 | 0) - 1, true); let q = ''; for (let i = 0; i < b.length; i += 8192) q += String.fromCharCode(...b.subarray(i, i + 8192)); const a = new Audio('data:audio/wav;base64,' + btoa(q)); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); a.disableRemotePlayback = true; return a; }
 export class Lyd {
   /** ctx kan gis inn for å måle lyden uten høyttaler. */
-  constructor(ctx, styrke = .7, liten = false) {
+  constructor(ctx, styrke = .7) {
     // På iPhone dempes nettlyd av lydløs-bryteren med mindre siden regnes som avspilling
     if (!ctx) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } try { this.stille = stillhet(); } catch { } }
-    const c = this.c = ctx || new (window.AudioContext || window.webkitAudioContext)(), M = this.m = c.createGain(); this.styrke = styrke; M.gain.value = styrke; const kp = c.createDynamicsCompressor(); kp.threshold.value = -16; kp.ratio.value = 5; M.connect(kp).connect(c.destination); this.kp = kp;
+    const c = this.c = ctx || new (window.AudioContext || window.webkitAudioContext)(), M = this.m = c.createGain(); this.styrke = styrke; M.gain.value = styrke; const kp = c.createDynamicsCompressor(); kp.threshold.value = -16; kp.ratio.value = 5; M.connect(kp); this.kp = kp;
+    // begrenser til slutt, så motor og musikk sammen aldri skurrer. Musikken går utenom motorens kompressor
+    const ut = this.sum = c.createDynamicsCompressor(); ut.threshold.value = -7; ut.knee.value = 4; ut.ratio.value = 18; ut.attack.value = .002; ut.release.value = .16; kp.connect(ut).connect(c.destination); this.duk = 1;
     const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); let p = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; p = .97 * p + .03 * w; d[i] = w * .5 + p * 3; } this.b = b;
     const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (type, f, q, v = 0) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.gain.value = v; return x; };
     const st = (type, f, q, ut = M) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; const x = F(type, f, q), g = G(0); s.connect(x).connect(g).connect(ut); s.start(0, Math.random()); return { F: x, g }; };
@@ -19,7 +21,7 @@ export class Lyd {
     inn.connect(vri).connect(F('highpass', 55, .6)).connect(F('peaking', 520, .9, 6)).connect(F('peaking', 1500, 1.0, 6)).connect(this.mf).connect(this.mg).connect(M);
     this.o = [[1, .8], [1.004, .35]].map(([kk, g]) => { const o = c.createOscillator(); o.setPeriodicWave(w); o.connect(G(g)).connect(inn); o.start(); return { o, k: kk }; });
     // innsug: støy som pulserer i takt med tenningen
-    const puls = G(.5), lfo = this.lfo = c.createOscillator(), dyb = G(.5); lfo.connect(dyb).connect(puls.gain); lfo.start(); puls.connect(M); this.sug = st('bandpass', 900, .9, puls); this.t = 950; this.musikk = new Musikk(c, kp, b, liten);
+    const puls = G(.5), lfo = this.lfo = c.createOscillator(), dyb = G(.5); lfo.connect(dyb).connect(puls.gain); lfo.start(); puls.connect(M); this.sug = st('bandpass', 900, .9, puls); this.t = 950; this.musikk = new Musikk(c, ut, ctx ? null : stillhet());
   }
   /** ute er 1 i bilen og lavere jo lenger unna den spilleren går til fots. */
   oppdater(f, dt, hum = 0, ute = 1) {
@@ -30,9 +32,9 @@ export class Lyd {
     if (f.stot > .06) { const g = c.createGain(), b = c.createBufferSource(), F = c.createBiquadFilter(); b.buffer = this.b; F.type = 'lowpass'; F.frequency.value = 500 + f.stot * 900; g.gain.setValueAtTime(Math.min(1, f.stot * 1.6), t); g.gain.exponentialRampToValueAtTime(.001, t + .28); b.connect(F).connect(g).connect(this.m); b.start(t, Math.random()); b.stop(t + .3); }
   }
   /** Nettleseren kan sette lyden på vent, for eksempel etter en telefonsamtale eller et appbytte. */
-  vekk() { if (this.c.state !== 'running') this.c.resume?.().catch?.(() => { }); if (this.media && this.ut?.paused) this.ut.play().then(() => this.medie = 'ja', e => this.medie = e.name); if (this.stille?.paused && !this.taus) this.stille.play().then(() => this.medie = 'ja', e => this.medie = e.name); }
+  vekk() { this.musikk?.vekk(); if (this.c.state !== 'running') this.c.resume?.().catch?.(() => { }); if (this.media && this.ut?.paused) this.ut.play().then(() => this.medie = 'ja', e => this.medie = e.name); if (this.stille?.paused && !this.taus) this.stille.play().then(() => this.medie = 'ja', e => this.medie = e.name); }
   /** Reserveløsning for iPhone: send lyden gjennom en medieavspiller i stedet for rett til høyttaleren. */
-  bytt(media) { this.media = media; this.kp.disconnect(); if (!media) { this.kp.connect(this.c.destination); this.ut?.pause(); return; } if (!this.ut) { this.str = this.c.createMediaStreamDestination(); this.ut = new Audio(); this.ut.setAttribute('playsinline', ''); this.ut.srcObject = this.str.stream; } this.kp.connect(this.str); this.vekk(); }
+  bytt(media) { this.media = media; this.sum.disconnect(); if (!media) { this.sum.connect(this.c.destination); this.ut?.pause(); return; } if (!this.ut) { this.str = this.c.createMediaStreamDestination(); this.ut = new Audio(); this.ut.setAttribute('playsinline', ''); this.ut.srcObject = this.str.stream; } this.sum.connect(this.str); this.vekk(); }
   /** Bilhorn som prøvelyd. Går utenom demping, så den høres også med menyen åpen. */
   tut() { this.vekk(); if (this.av && this.stille) { this.stille.play().then(() => { this.medie = 'ja'; setTimeout(() => this.av && this.stille.pause(), 1500); }, e => this.medie = e.name); } const c = this.c, t = c.currentTime + .05, g = c.createGain(), F = c.createBiquadFilter(); F.type = 'lowpass'; F.frequency.value = 3200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.42, t + .03); g.gain.setValueAtTime(.42, t + .75); g.gain.linearRampToValueAtTime(0, t + .85); for (const f of [415, 523]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(F); o.start(t); o.stop(t + .9); } F.connect(g).connect(this.kp); }
   /** En annen bil tuter. Svakere og mørkere jo lenger unna den er. */
@@ -45,5 +47,7 @@ export class Lyd {
   pling(n) { if (this.av) return; const c = this.c, t0 = c.currentTime + .02; [[880, 1175], [784, 988, 1319], [784, 1047, 1319, 1568]][n - 1].forEach((f, i) => { const t = t0 + i * .11, g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .55); g.connect(this.kp); for (const [m, a] of [[1, 1], [2.76, .22]]) { const o = c.createOscillator(), v = c.createGain(); o.frequency.value = f * m; v.gain.value = a; o.connect(v).connect(g); o.start(t); o.stop(t + .6); } }); }
   status() { return `${this.c.state === 'running' ? 'Lydmotoren går' : 'Lydmotoren står (' + this.c.state + ')'}, ${this.c.sampleRate / 1000} kHz, avspilling: ${this.medie || 'venter'}, lydvei ${this.media ? 2 : 1}`; }
   /** x stopper motor og omgivelser. Musikken går videre når musikk er sann, så den kan høres mens den velges i menyen. */
-  demp(x, musikk = false) { this.av = x; this.taus = x && !musikk; if (this.taus) this.stille?.pause(); else this.vekk(); this.m.gain.setTargetAtTime(x ? 0 : this.styrke, this.c.currentTime, .05); }
+  demp(x, musikk = false) { this.av = x; this.taus = x && !musikk; if (this.taus) this.stille?.pause(); else this.vekk(); this.nivaa(); }
+  /** Motor og omgivelser går litt ned når musikken spiller. */
+  nivaa() { this.m.gain.setTargetAtTime(this.av ? 0 : this.styrke * this.duk, this.c.currentTime, .08); }
 }

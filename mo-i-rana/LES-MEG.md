@@ -43,12 +43,37 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 
 ## Musikk
 
-`js/musikk.js` spiller tre låter laget for spillet: «Nattkjøring», «Stille snø» og «Byliv». De er skrevet som noter i `LAATER` og spilles av i nettleseren, så det er ingen lydfiler og ingen rettigheter å avklare. Lagene følger kjøringen: trommer og bass kommer inn med farten. Til fots dempes musikken med avstanden til bilen, og inne på Pizzabakeren er den svak og dempet. `miks` er styrken på hvert lag, og `STYRKE` er valgene i menyen. Noter planlegges ett sekund på forhånd, så musikken går jevnt selv om bildet hakker.
+`js/musikk.js` spiller seks innspilte låter fra `musikk/`, én om gangen. Lydstyrken er jevnet ut til omtrent −16 LUFS, motoren dempes litt når musikken er på, og en begrenser hindrer at summen klipper. Til fots dempes musikken med avstanden til bilen, og inne på Pizzabakeren er den svak. `LAATER` er lista, og `STYRKE` er valgene i menyen.
+
+| Fil | Låt | Av | Lisens |
+|---|---|---|---|
+| `chillwave-nightdrive.mp3` | Chillwave Nightdrive | Bogart VGM ([OpenGameArt](https://opengameart.org)) | CC BY 3.0 |
+| `into-the-night.mp3` | Into the Night | Bogart VGM (OpenGameArt) | CC BY 4.0 |
+| `newer-wave.mp3` | Newer Wave | Kevin MacLeod ([incompetech.com](https://incompetech.com)) | CC BY 4.0 |
+| `backbay-lounge.mp3` | Backbay Lounge | Kevin MacLeod (incompetech.com) | CC BY 4.0 |
+| `midnight-cruiser.mp3` | Midnight Cruiser | Zane Little Music (OpenGameArt) | CC0 |
+| `chill-lofi.mp3` | Chill Lofi Inspired | omfgdude (OpenGameArt) | CC0 |
+
+Låtene med CC BY må krediteres. Det gjøres nederst i menyen, som også viser hva som spilles.
 
 ## Poeng og oppdrag
 
 - **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
-- **Oppdrag** (`js/oppdrag.js`): ni oppdrag med blå rute på kartet. Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+- **Oppdrag** (`js/oppdrag.js`): tolv oppdrag med blå rute på kartet. Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+
+- **«Æ ska bare på butikken»:** fire ærend på vei til og fra Coop Prix, men spilleren får bare vite om ett om gangen. Den korteste av tre trukne turer velges. Klokka får mer tid for hvert ærend.
+- **«Siste taxi hjem»:** kunden finner på to omveier. Tipset synker med tid og krasj.
+- **«Havmannen har mistet noe»:** fem ting på ekte steder, funnet ved å lete etter hint og «varmt/kaldt». Funnene lagres. Siste stykke til Havmannen ligger utenfor veinettet og følger `sti` i `data/oppdrag.json`.
+- **Replikkene** på rana-dialekt ligger samlet øverst i `js/oppdrag.js` (`AEREND`, `OMVEI`, `MISTET`). De er forslag og bør leses gjennom av noen fra Rana.
+
+## Kjente bygg
+
+`js/kjente.js` har oppskrifter for rundt 25 bygg i sentrum: farger, materialer, vindusrytme, etasjer og pynt som klokka og bokstavene på Tinghuset, glasspyramiden på stasjonen, glassveggen på kinoen og mastene på Amfi. De er formet etter foto på Wikimedia Commons. Ingen piksler er kopiert. Omriss og høyder kommer fortsatt fra kart- og laserdata.
+
+- `B` kobler et bygg (midtpunktet i `data/bygg.json`) til oppskrifter per himmelretning. `O` er oppskriftene. `uKj` sender dem til `fasade()` i `js/bygg.js`, og `kjApninger()` gir de samme vinduene til `js/detalj.js`. De to må være like.
+- Bildene er fra 2004–2024, så noen bygg kan ha endret seg. Sider som ikke er på bildene, er tolket.
+- Koblingen fra bilde til bygg er gjort etter posisjon og form. Minst sikker er stasjonen, som er valgt fordi den er åttekantet og ligger ved sporet.
+- Lyktestolpene med tre kuler finnes på bildene fra gågata og parken. Den nøyaktige plasseringen er tolket.
 
 ## Til fots og inne på Pizzabakeren
 
@@ -69,17 +94,18 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 
 ## Hva er ekte, og hva er tolket?
 
-- **Fra kart- og måledata:** gater, gatenavn, kjøreretning, gangveier, husenes plassering, omriss, høyde og takform, terreng, fjell, trær, jernbane, bruer og navn på virksomheter.
+- **Fra kart- og måledata:** gater, gatenavn, kjøreretning, gangveier, husenes plassering, omriss, høyde og takform, terreng, fjell (med satellittfoto fra Sentinel-2), trær, jernbane, bruer og navn på virksomheter.
 - **Delvis målt:** 831 av 1648 gatelys er funnet i laserdataene. Resten er plassert med jevn avstand langs veiene.
-- **Tolket:** fasader, farger, vinduer, dører, balkonger, interiør, skiltenes utforming, trafikkmengde, bilenes ruter, folk, parkerte biler og snø. Vikeplikt følger veityngde og høyreregelen, ikke virkelig skilting. Mo kirke har takflater tilpasset laserhøydene, men veggdetaljene er tolket.
+- **Formet etter foto:** rundt 25 kjente bygg, se over.
+- **Tolket:** øvrige fasader, farger, vinduer, dører, balkonger, interiør, skiltenes utforming, trafikkmengde, bilenes ruter, folk, parkerte biler og snø. Vikeplikt følger veityngde og høyreregelen, ikke virkelig skilting. Mo kirke har takflater tilpasset laserhøydene, men veggdetaljene er tolket.
 - **Utelatt:** 470 av 2897 omriss i kartet, de fleste fordi laserdataene ikke viser noe bygg over 1,9 m der.
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
-- `data/`, `tex/`, `modell/` – ferdige data som spillet laster.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `kjente.js` kjente bygg, `mistet.js` tingene til Havmannen og taxiskiltet, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
+- `data/`, `tex/`, `modell/`, `musikk/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
-- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`.
+- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`, `bygg_satellitt.py`.
 
 Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` finnes i GLSL og JavaScript, og de to må være like.
 
@@ -88,6 +114,9 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Kart: © OpenStreetMap-bidragsytere (ODbL) og Overture Maps Foundation
 - Høyder, terreng og laserdata: © Kartverket
 - Materialer, himmel og gran: Poly Haven (CC0)
+- Fjellene: inneholder endrede Copernicus Sentinel-data fra 2019
+- Musikk: se tabellen over
+- Forelegg for kjente bygg: foto på Wikimedia Commons, mest av Magne Tor Ingvald Aga (CC BY-SA 4.0), Sandivas (CC BY-SA 3.0), Ranværing (CC BY-SA 4.0) og Wolfmann (CC BY-SA 4.0)
 - Bil: «Ferrari 458 Italia» av vicent091036 (sketchfab.com/models/57bf6cc56931426e87494f554df1dab6), hentet fra eksemplene i three.js. Flere prosjekter oppgir lisensen som CC BY 4.0, men det er ikke kontrollert hos Sketchfab. Sjekk lisensen der før spillet deles offentlig. Usynlige trekanter er fjernet, og materialer, skilt og instrumenter er nye. Spillet er uoffisielt og ikke tilknyttet Ferrari.
 - Trafikkbiler: småbil (også brukt som SUV), pickup, buss og hjul fra [Gazebo Models](https://github.com/osrf/gazebo_models) (© 2012 Nathan Koenig, CC BY 3.0). Prius fra [car_demo](https://github.com/osrf/car_demo) (Open Source Robotics Foundation, Apache 2.0). Forenklet, samlet i ett teksturark og gitt nye lakkfarger.
 - three.js: MIT, se `lib/LICENSE-three.txt`

@@ -1,6 +1,6 @@
 """Lager data/oppdrag.json: stoppesteder for oppdragene. Bruk: python bygg_oppdrag.py <mappe med bygg.pkl> <data-mappe>
 s = kjente steder {nøkkel: [navn, stopp x, z, retning, person x, z]}, g = leveringssteder [[gatenavn, stopp x, z, retning, person x, z]].
-Plasseringene er fra OpenStreetMap, bortsett fra Floriss og Helgeland Bakeri (Overture Maps). Leveringer oppgir bare gatenavn, ikke husnummer. x = veistykker i trafikk.json som rutene skal unngå."""
+Plasseringene er fra OpenStreetMap, bortsett fra Floriss og Helgeland Bakeri (Overture Maps). Leveringer oppgir bare gatenavn, ikke husnummer. t = tingene Havmannen har mistet {hva: [hva, stopp x, z, retning, tingen x, z]}. x = veistykker i trafikk.json som rutene skal unngå. sti = siste stykke til steder uten vei."""
 import json, math, pickle, sys, collections
 from shapely.affinity import scale
 from shapely.geometry import Point
@@ -8,7 +8,15 @@ from shapely.strtree import STRtree
 RA, UT = sys.argv[1:3]
 STEDER = {'pizza': ('Pizzabakeren', 767, -542), 'stasjon': ('Mo stasjon', -421, 350), 'meyer': ('Scandic Meyergården', -332, 51), 'helma': ('Hotel Helma', -171, 445), 'svartisen': ('Hotel Svartisen', -322, 539),
           'teater': ('Nordland teater', -119, 276), 'kino': ('Rana Kino', -119, 219), 'kirke': ('Mo kirke', 68, 322), 'museum': ('Rana museum', -567, -45), 'hallen': ('Ranahallen', 421, 198),
-          'obs': ('Obs', 298, 686), 'floriss': ('Floriss', -286, 312), 'bakeri': ('Helgeland Bakeri', -531, 731)}
+          'obs': ('Obs', 298, 686), 'floriss': ('Floriss', -286, 312), 'bakeri': ('Helgeland Bakeri', -531, 731),
+          'prix': ('Coop Prix', -313, 297), 'circlek': ('Circle K', 348, 563), 'bibliotek': ('Rana bibliotek', -192, 160), 'narvesen': ('Narvesen', -287, 250)}
+FAST = {'pizza': ['Pizzabakeren', 765.67, -555.43, -1.23, 767.52, -547.6],   # ved den riktige inngangen, satt for hånd etter bilde
+        'prix': ['Coop Prix', -297, 327, -1.7, -300, 319.5],                 # ute på plassen, så det er rom til å snu
+        'havmann': ['Havmannen', -640, 284, -1.55, -648, 288]}                # strandpromenaden, utenfor rutekartet. Ruta følger gatene så langt de går
+# siste stykke utenfor rutekartet {sted: punkter fra veien til stedet}. Funnet ved å lete etter bredeste åpne trasé mellom hus, trær og sjø i spillet
+STI = {'havmann': [(-478, 273), (-611.5, 270), (-640, 283.5)]}
+# tingene Havmannen har mistet: [hva, sted]. Stedene er ekte, tingene er oppdiktet.
+TING = {'votten': (-607, 72), 'skjerfet': (68, 322), 'termosen': (-421, 350), 'badebuksa': (421, 198), 'fiskestanga': (-565, 323)}
 T = json.load(open(f'{UT}/trafikk.json')); V = json.load(open(f'{UT}/veier.json'))
 hus = [scale(p, 1, -1, origin=(0, 0)) for p, _ in pickle.load(open(f'{RA}/bygg.pkl', 'rb'))]; tre = STRtree(hus)   # omrissene har nord som positiv retning, spillet har sør
 nabo = collections.defaultdict(set)
@@ -45,6 +53,7 @@ def stopp(x, z, maks=70):
 s = {}
 for k, (n, x, z) in STEDER.items():
     r = stopp(x, z); assert r and r[0] < 70, (n, r and r[0]); s[k] = [n, *r[1]]; print(f'{n}: {r[0]:.0f} m fra veien, {r[1]}')
+s.update(FAST); assert not i_hus(-640, 284, 3)
 g = []
 for h in hus:
     c = h.centroid
@@ -54,10 +63,17 @@ for h in hus:
     vd = naermest(r[1][0], r[1][1], VS)
     if vd[0] > 3 or any(math.hypot(q[1] - r[1][0], q[2] - r[1][1]) < (170 if q[0] == vd[4] else 60) for q in g): continue
     g.append([vd[4], *r[1]])
+t = {}
+for k, (x, z) in TING.items():
+    d, q, e = stopp(x, z, 110); y, (X, Z) = q[2], q[3:]; ux, uz = X - q[0], Z - q[1]; L = math.hypot(ux, uz)
+    for m in (2.4, 1.6, .8, 0):   # helst litt utenfor brøytekanten, så tingen ikke står i veien
+        a, b = X + ux / L * m, Z + uz / L * m
+        if not i_hus(a, b, 1.6) and naermest(a, b, SEG)[0] > 3.2: break
+    t[k] = [k, q[0], q[1], y, round(a, 2), round(b, 2)]; print(f'{k}: {d:.0f} m fra stedet, {t[k]}')
 def sperret(e):
     for a, q in zip(e[7], e[7][1:]):
         n = max(1, int(math.hypot(q[0] - a[0], q[1] - a[1]) / 2))
         if any(i_hus(a[0] + (q[0] - a[0]) * t / n, a[1] + (q[1] - a[1]) * t / n, .6) for t in range(n + 1)): return True
     return False
 x = [i for i, e in enumerate(T['k']) if not e[6] and sperret(e)]; print('veier som går gjennom et hus, og som rutene unngår:', x)
-json.dump({'s': s, 'g': g, 'x': x}, open(f'{UT}/oppdrag.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(g), 'leveringssteder i', len({q[0] for q in g}), 'gater')
+json.dump({'s': s, 'g': g, 't': t, 'x': x, 'sti': STI}, open(f'{UT}/oppdrag.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(len(g), 'leveringssteder i', len({q[0] for q in g}), 'gater')

@@ -101,11 +101,16 @@ export class Terreng {
           if(av<700.&&inne(p)>2.){ o=flate(p,v,f,0.,lod);
             float s=min(v.x,min(f.x,f.y)); if(av<160.&&v.x>-1.13&&s<3.33&&(s>-.13||v.x<1.43)){ float e=.12, s0=snoH(p,v,f); vec2 px=p+vec2(e,0.), pz=p+vec2(0.,e); vec2 g=vec2(snoH(px,veiD(px),flateD(px))-s0,snoH(pz,veiD(pz),flateD(pz))-s0)/e; bn-=clamp(g,-1.25,1.25)*(1.-smoothstep(90.,160.,av)); }
           } else { o.a=mix(vec3(.80,.84,.90),vec3(.5,.52,.55),smoothstep(.4,-.6,min(v.x,min(f.x,f.y)))); o.r=.85; o.n=vec3(0.); o.w=0.; }
-          vec3 bA=texture2D(tFjell,p*.12).rgb; if(br>.2||inne(p)<-2.){ float hh=vVP.y, nz=vn(p*.011)*.6+vn(p*.047)*.4, nf=vn(p*.21);
+          vec3 bA=texture2D(tFjell,p*.12).rgb; float ute=smoothstep(-4.,-60.,inne(p)); if(br>.2||inne(p)<-2.){ float hh=vVP.y, nz=vn(p*.011)*.6+vn(p*.047)*.4, nf=vn(p*.21);
           // skog, bjørkebelte og berg i fjellsidene
           float skog=(1.-smoothstep(230.,430.,hh+nz*190.))*smoothstep(-2.,-40.,inne(p))*smoothstep(3.,14.,hh)*smoothstep(.27,.52,nz+nf*.16+br*.22);
           o.a=mix(o.a,mix(vec3(.045,.058,.055),vec3(.30,.33,.37),smoothstep(.45,.9,nf*.7+vn(p*.9)*.3)),skog*.93);
-          float berg=smoothstep(.75,1.35,br+(nz-.5)*.7+(nf-.5)*.4)*step(av<700.?.6:.0,min(v.x,min(f.x,f.y))+(av<700.?0.:9.)); o.a=mix(o.a,bA*dot(bA,vec3(.33))*vec3(.62,.66,.74),berg*(1.-skog)); o.r=mix(o.r,.8,berg); }
+          skog*=1.-ute; float berg=(1.-ute)*smoothstep(.75,1.35,br+(nz-.5)*.7+(nf-.5)*.4)*step(av<700.?.6:.0,min(v.x,min(f.x,f.y))+(av<700.?0.:9.)); o.a=mix(o.a,bA*dot(bA,vec3(.33))*vec3(.62,.66,.74),berg*(1.-skog)); o.r=mix(o.r,.8,berg);
+          // ekte satellittfoto utenfor byen: 10 m per punkt nær, 40 m lenger ute, med finere korn enn bildet har
+          if(ute>0.){ float m=5120.-max(abs(p.x),abs(p.y)); vec3 s1=texture(tAS,vec3(clamp((p+20480.)/40960.,.0008,.9992),3.)).rgb, s0=m>0.?texture(tAS,vec3(clamp((p+5120.)/10240.,.0008,.9992),2.)).rgb:s1; vec3 S=mix(s1,s0,clamp(m/300.,0.,1.)); S*=S;
+            float l=dot(S,vec3(.333)), mork=1.-smoothstep(.10,.62,l), nk=1.-smoothstep(900.,5200.,av), kr=vn(p*.17)*.5+vn(p*.53)*.35+vn(p*1.7)*.15, delvis=4.*mork*(1.-mork);
+            float tr=smoothstep(.62,.38,kr+(.5-mork)*1.1); vec3 fin=mix(vec3(.80,.84,.89)*mix(1.,l/.8,.5),mix(vec3(.030,.042,.038),vec3(.14,.155,.16),vn(p*.9)*.8)+S*.25,tr);          // enkelttrær og flekker der bildet bare har et snitt
+            S=mix(S*(1.+(kr-.5)*.5*mork),fin,nk*max(delvis*.9,mork*.8)); o.a=mix(o.a,S,ute); o.r=mix(o.r,.9,ute); } }
           diffuseColor.rgb=o.a; tR=o.r; tW=o.w; tSV=f.z; tNM=normalize(vec3(bn.x,1.,bn.y)); tN=normalize(vec3(bn.x+o.n.x,1.,bn.y+o.n.z)); }`,
       rough: 'roughnessFactor=tR;', normal: 'normal=normalize((viewMatrix*vec4(tN,0.)).xyz); gNM=normalize((viewMatrix*vec4(tNM,0.)).xyz); gMyk=.72*smoothstep(.45,.70,tR);', myk: 1,
       ao: 'tSV*(.06+.94*(nar2()))', refl: 'tW'

@@ -31,6 +31,13 @@ h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;le
 #knapper button{padding:0 18px;border-radius:6px;background:rgba(10,18,32,.55);font-weight:600;font-size:16px}
 #melding{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);margin:0;font-size:20px;font-weight:600;opacity:0;transition:opacity .4s;text-align:center}
 #melding.vis{opacity:1}
+#naa{position:absolute;left:244px;bottom:28px;margin:0;max-width:min(340px,30vw);font-size:15px;line-height:1.35;opacity:0;transition:opacity .6s;white-space:pre-line}
+#naa.vis{opacity:.92}
+#mNaa{margin:9px 0 0;font-size:14px;line-height:1.4;opacity:.85}
+#kilder a{color:inherit}
+body.pause #naa{visibility:hidden}
+.touch #naa{display:none}
+@media(max-width:900px){#naa{display:none}}
 #fps{position:absolute;right:24px;top:78px;margin:0;font-size:14px;white-space:pre-line;text-align:right;line-height:1.4}
 #meny{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px) auto;width:min(430px,100%);overflow:auto;padding:30px clamp(20px,4vw,34px);background:rgba(10,17,31,.93)}
 h2{margin:0 0 18px;font-size:34px;line-height:1.05}
