@@ -88,3 +88,20 @@ body.pause :is(#styre,#pedaler,#kart){visibility:hidden}
 .touch #melding{font-size:18px;padding:9px 16px;border-radius:8px;background:rgba(10,18,32,.72);width:max-content!important;max-width:90%}
 @media(max-height:430px){.touch #melding{bottom:auto;top:78px}.touch .utg{position:absolute;right:20px;bottom:14px;margin:0}}
 @media(prefers-reduced-motion:reduce){#pGass,#styre{animation:none!important}}
+
+/* driftpoeng og steder */
+#skrens{position:absolute;left:50%;top:88px;transform:translateX(-50%) scale(.94);margin:0;text-align:center;line-height:1;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}
+#skrens.vis{opacity:1;transform:translateX(-50%)}
+#sP{display:block;font-size:58px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#sX{display:block;margin-top:4px;font-size:18px;font-weight:600}
+#skrens.ferdig #sP{color:var(--varm)}#skrens.rekord #sP{color:#7fe0b0}#skrens.krasj #sP{opacity:.6;text-decoration:line-through}
+.om{margin:8px 0 0;font-size:14px;line-height:1.4;opacity:.85}
+#stL{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:15px}
+#stL li{opacity:.55}#stL li.f{opacity:1;font-weight:600;color:#7fe0b0}
+body.pause #skrens{visibility:hidden}
+.touch #skrens{left:auto;right:16px;top:68px;text-align:right;transform:none}
+.touch #sP{font-size:38px}.touch #sX{font-size:15px;margin-top:2px}
+@media(orientation:portrait){.touch #skrens{right:0;left:0;top:196px;text-align:center}.touch #sP{font-size:44px}}
+@media(max-width:340px) and (orientation:portrait){.touch #sP{font-size:36px}}
+@media(max-height:430px){.touch #melding{max-width:calc(100vw - 310px)}}
+@media(max-height:340px){.touch #skrens{top:62px}.touch #sP{font-size:28px}.touch #melding{top:62px;max-width:262px;font-size:15px;line-height:1.35;padding:5px 12px}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kjør i Mo i Rana</title>
-<meta name="claude:search" content="Bilspill i nettleseren: fri kjøring med en rød Ferrari 458 gjennom Mo i Rana sentrum en vinterkveld med snø, gatelys og våt asfalt. Byen er bygget av åpne kart- og laserdata, med ekte gater, hus, trær og fjell. Styres med tastatur på PC og berøring på mobil. Kjøresimulator, åpen verden, 3D.">
+<meta name="claude:search" content="Bilspill i nettleseren: fri kjøring med en rød Ferrari 458 gjennom Mo i Rana sentrum en vinterkveld med snø, gatelys og våt asfalt. Byen er bygget av åpne kart- og laserdata, med ekte gater, hus, trær og fjell. Samle driftpoeng på glatt føre, se nordlyset komme og gå, og finn Havmannen og sju andre kjente steder. Styres med tastatur på PC og berøring på mobil. Kjøresimulator, åpen verden, 3D.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="stil.css">
@@ -19,6 +19,7 @@
   <div id="knapper"><button id="bMeny" type="button">Meny</button><button id="bKam" class="mob" type="button">Kamera</button><button id="bVei" class="mob" type="button">Til veien</button></div>
   <div id="styre" class="mob" aria-label="Styring: dra sideveis"><span id="ratt"></span></div>
   <div id="pedaler" class="mob"><button id="pHaand" type="button">Håndbrekk</button><button id="pBrems" type="button">Brems</button><button id="pGass" type="button">Gass</button></div>
+  <p id="skrens" aria-hidden="true"><b id="sP"></b><span id="sX"></span></p>
   <p id="melding" role="status"></p>
   <p id="fps" hidden></p>
 </div>
@@ -41,7 +42,7 @@
     <div><dt>M</dt><dd>lyd av og på</dd></div>
     <div><dt>Esc</dt><dd>meny</dd></div>
   </dl>
-  <p class="utg">Versjon 5</p>
+  <p class="utg">Versjon 6</p>
 </main>
 <section id="meny" hidden aria-label="Meny">
   <h2>Pause</h2>
@@ -51,10 +52,13 @@
   <fieldset><legend>Snøfall</legend><div class="valg" id="vSno"></div></fieldset>
   <fieldset><legend>Billakk</legend><div class="valg" id="vFarge"></div></fieldset>
   <fieldset><legend>Kjørehjelp</legend><div class="valg" id="vHjelp"></div></fieldset>
+  <fieldset><legend>Driftpoeng</legend><div class="valg" id="vDrift"></div><p class="om" id="sR"></p></fieldset>
+  <fieldset><legend>Nordlys</legend><div class="valg" id="vNord"></div></fieldset>
+  <fieldset><legend id="stN">Steder å finne</legend><div class="valg" id="vSteder"></div><ul id="stL"></ul></fieldset>
   <fieldset><legend>Start fra</legend><div class="valg" id="vSted"></div></fieldset>
   <fieldset><legend>Bildefrekvens</legend><div class="valg" id="vFps"></div></fieldset>
   <button id="bFull" type="button" hidden>Fullskjerm</button>
-  <p id="kilder">Kart: © OpenStreetMap-bidragsytere og Overture Maps. Høyder og bygninger: © Kartverket (laserdata). Materialer, himmel og gran: Poly Haven (CC0). Bil: «Ferrari 458 Italia» av vicent091036 (Sketchfab), via three.js, tilpasset. Uoffisielt; ikke tilknyttet Ferrari. Fasadene er tolkninger, ikke kopier av virkelige bygg.</p>
+  <p id="kilder">Kart: © OpenStreetMap-bidragsytere og Overture Maps. Høyder og bygninger: © Kartverket (laserdata). Materialer, himmel og gran: Poly Haven (CC0). Bil: «Ferrari 458 Italia» av vicent091036 (Sketchfab), via three.js, tilpasset. Uoffisielt; ikke tilknyttet Ferrari. Havmannen er en forenklet tolkning av Antony Gormleys skulptur. Fasadene er tolkninger, ikke kopier av virkelige bygg.</p>
 </section>
 <script type="module" src="js/hoved.js"></script>
 </body>

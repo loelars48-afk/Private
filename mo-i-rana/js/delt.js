@@ -7,6 +7,7 @@ export const U = {
   uN0: { value: null }, uNF: { value: null }, uCelle: { value: null }, uLykt: { value: null },
   uBilInv: { value: new THREE.Matrix4() }, uBilPos: { value: new THREE.Vector3() }, uTid: { value: 0 }, uKam: { value: new THREE.Vector3() },
   uHimmel: { value: null }, uTaake: { value: .00022 }, uMaksLys: { value: 3 },
+  uNord: { value: 0 }, uNordL: { value: new THREE.Vector3() }, uStoyT: { value: null },
   uBakPos: { value: new THREE.Vector3() }, uBakRetn: { value: new THREE.Vector3(0, 0, 1) }, uBakI: { value: 0 }
 };
 export const STOY = /* glsl */`
@@ -49,12 +50,25 @@ vec3 taake(vec3 c, vec3 wp){
   vec3 f=mix(vec3(.118,.172,.275),vec3(.40,.27,.23),g*.8);
   return mix(f,c,exp(-od));
 }`;
+// Nordlys: noen få bånd i et tenkt plan høyt over byen, fulgt oppover langs synslinjen. uStoyT er en liten støytekstur som gjentar seg.
+export const NORD = /* glsl */`
+uniform sampler2D uStoyT; uniform float uNord;
+vec3 nordlys(vec3 r, float j, int N, float t){
+  if(uNord<.004||r.y<.012) return vec3(0.);
+  vec2 q=r.xz/(r.y+.10); vec3 S=vec3(0.); float dn=1./float(N);
+  for(int i=0;i<N;i++){ float h=(float(i)+j)*dn; vec2 p=q*(1.+h*.62); vec2 w=textureLod(uStoyT,p*.021+vec2(t*.0009,t*.0004),0.).rg-.5;
+    float y=p.y+w.x*6.5+1.1*sin(p.x*.32+t*.021), l=p.x*.055+w.y*.55; float a=y+1.5, b=y+4.4, c=y-2.6;
+    vec2 st=textureLod(uStoyT,vec2(l*1.9+t*.0016,.37+t*.0007),0.).ba; float straal=.16+1.9*st.x*st.x*st.x+.75*st.y*st.y;
+    float I=exp(-a*a*5.)*1.1+exp(-b*b*1.7)*.75+exp(-c*c*3.)*.6; float del=smoothstep(.28,.62,textureLod(uStoyT,vec2(l*.33+.2,t*.0013+p.y*.004),0.).r);
+    I*=straal*(.25+del)*smoothstep(0.,.07,h)*exp(-h*3.1); S+=I*mix(mix(vec3(.09,1.,.36),vec3(.12,.85,.62),smoothstep(.12,.42,h)),vec3(.62,.22,.78),smoothstep(.34,.85,h)); }
+  return S*dn*uNord*smoothstep(.012,.13,r.y)*2.1;
+}`;
 const LYS_PARS = /* glsl */`
 #ifndef BAK
 #define BAK true
 #endif
 varying vec3 vVP;
-uniform highp sampler2D uLykt; uniform highp usampler2D uCelle; uniform mat4 uBilInv; uniform vec3 uBilPos; uniform float uTid; uniform int uMaksLys; uniform vec3 uBakPos,uBakRetn; uniform float uBakI;
+uniform highp sampler2D uLykt; uniform highp usampler2D uCelle; uniform mat4 uBilInv; uniform vec3 uBilPos; uniform float uTid; uniform int uMaksLys; uniform vec3 uBakPos,uBakRetn,uNordL; uniform float uBakI;
 ${STOY}${KART}${TAAKE}
 float bilSkygge(vec3 L){                                                     // myk skygge av bilen fra hvert gatelys
   vec3 a=(uBilInv*vec4(vVP,1.)).xyz, b=(uBilInv*vec4(L,1.)).xyz, r=vec3(1.02,.62,2.3);
@@ -99,7 +113,7 @@ export function koble(m, o = {}) {
     if (o.emis) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emis);
     f = f.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + LYS)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        { float ao=${o.ao || 'mix(flateD(vVP.xz).z,1.,.25)'}; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=mix(ao*ao,1.,.15);
+        { float ao=${o.ao || 'mix(flateD(vVP.xz).z,1.,.25)'}; reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*uNordL*(.55+.45*dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)); reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=mix(ao*ao,1.,.15);
         #ifdef USE_CLEARCOAT
           clearcoatSpecularIndirect*=mix(ao,1.,.3);
         #endif
@@ -109,6 +123,13 @@ export function koble(m, o = {}) {
   };
   m.customProgramCacheKey = () => o.navn || 'std';
   return m;
+}
+/** Liten støytekstur (fire uavhengige kanaler) som gjentar seg sømløst. */
+export function stoyTekstur(N = 256) {
+  const d = new Uint8Array(N * N * 4), f = new Float32Array(N * N);
+  for (let k = 0; k < 4; k++) { f.fill(0); let sum = 0; for (let o = 0, R = [5, 7, 14, 11][k], a = 1; o < 4; o++, R *= 2, a *= .5) { sum += a; const g = Array.from({ length: R * R }, (_, i) => h21(i % R + k * 97 + o * 31, (i / R | 0) + k * 13)); for (let y = 0; y < N; y++) { const v = y * R / N, j = v | 0; let b = v - j; b = b * b * (3 - 2 * b); for (let x = 0; x < N; x++) { const u = x * R / N, i = u | 0; let c = u - i; c = c * c * (3 - 2 * c); const i2 = (i + 1) % R, j2 = (j + 1) % R; f[y * N + x] += a * ((g[j * R + i] * (1 - c) + g[j * R + i2] * c) * (1 - b) + (g[j2 * R + i] * (1 - c) + g[j2 * R + i2] * c) * b); } } }
+    for (let i = 0; i < f.length; i++) d[i * 4 + k] = 255 * Math.min(1, Math.max(0, (f[i] / sum - .5) * 1.7 + .5)); }
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 export async function json(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); }
 export async function bilde(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }

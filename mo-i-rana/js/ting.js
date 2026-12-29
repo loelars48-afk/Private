@@ -1,6 +1,6 @@
 // Gatelys, trær, skilt, jernbane, broer, vann, himmel, snøfall og lys i det fjerne.
 import * as THREE from 'three';
-import { U, W, H, CELLE, CX, CZ, NORD_GLOD, STOY, KART, TAAKE, koble } from './delt.js';
+import { U, W, H, CELLE, CX, CZ, NORD_GLOD, STOY, KART, TAAKE, NORD, koble } from './delt.js';
 import { FLATE } from './terreng.js';
 const GLOD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthWrite: false };
 const rnd = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -84,13 +84,13 @@ export function lagBroer(B, tx) {
   const s = new THREE.Mesh(g2, koble(new THREE.MeshStandardMaterial({ color: 0x77787a, roughness: .8, side: THREE.DoubleSide }), { navn: 'std' })); s.castShadow = true; G.add(d, s); return G;
 }
 export function lagVann(tx) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), koble(new THREE.MeshStandardMaterial({ color: 0x050a10, roughness: .09 }), { navn: 'vann', uniforms: tx, pars: 'uniform sampler2D tSnoN;',
-    normal: 'vec2 p=vVP.xz; float dv=distance(vVP,uKam); vec2 q=(texture2D(tSnoN,p*.045+uTid*vec2(.012,.007)).xy+texture2D(tSnoN,p.yx*.11-uTid*vec2(.017,-.011)).xy+texture2D(tSnoN,p*.013+uTid*.004).xy-1.5)*.30/(1.+dv*.0035); normal=normalize((viewMatrix*vec4(q.x,1.,q.y,0.)).xyz);', rough: 'roughnessFactor=mix(.10,.32,smoothstep(40.,2500.,distance(vVP,uKam)));', ao: '1.', refl: '.8' })); m.position.y = .12; return m;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), koble(new THREE.MeshStandardMaterial({ color: 0x050a10, roughness: .09 }), { navn: 'vann', uniforms: tx, pars: 'uniform sampler2D tSnoN; vec3 gVv;\n' + NORD,
+    normal: 'vec2 p=vVP.xz; float dv=distance(vVP,uKam); vec2 q=(texture2D(tSnoN,p*.045+uTid*vec2(.012,.007)).xy+texture2D(tSnoN,p.yx*.11-uTid*vec2(.017,-.011)).xy+texture2D(tSnoN,p*.013+uTid*.004).xy-1.5)*.30/(1.+dv*.0035); gVv=normalize(vec3(q.x,1.,q.y)); normal=normalize((viewMatrix*vec4(gVv,0.)).xyz);', emis: 'if(uNord>.004){ vec3 v=normalize(vVP-uKam), n=normalize(gVv*vec3(2.2,1.,2.2)), r=reflect(v,n); r.y=abs(r.y)+.05; float F=.03+.97*pow(1.-clamp(-dot(v,n),0.,1.),5.); totalEmissiveRadiance+=nordlys(normalize(r),.5,4,uTid)*F*.8; }', rough: 'roughnessFactor=mix(.10,.32,smoothstep(40.,2500.,distance(vVP,uKam)));', ao: '1.', refl: '.8' })); m.position.y = .12; return m;
 }
 const HIM = /* glsl */`uniform sampler2D uHimmel; vec3 himmel(vec3 d){ float az=atan(d.x,-d.z), u=fract((az-${NORD_GLOD.toFixed(4)})/6.2831853+.5), v=1.-max(asin(clamp(d.y,-1.,1.)),0.)/1.5707963; vec3 c=textureLod(uHimmel,vec2(u,clamp(v,.001,.999)),0.).rgb; return c*c*(.72+.28*c)*.84; }`;
 export function lagHimmel() {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...U, uEnv: { value: 0 } }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.); gl_Position=p.xyww; }',
-    fragmentShader: HIM + TAAKE + STOY + `varying vec3 d; uniform float uEnv; void main(){ vec3 r=normalize(d), c=himmel(r); if(uEnv<.5){ vec3 g=vec3(0.); c=mix(c,taake(vec3(0.),uKam+vec3(r.x,0.,r.z)*30000.),exp(-max(r.y,0.)*20.)*.75);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...U, uEnv: { value: 0 }, uNTrinn: { value: 10 } }, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.); gl_Position=p.xyww; }',
+    fragmentShader: HIM + TAAKE + STOY + NORD + `varying vec3 d; uniform float uEnv,uTid; uniform int uNTrinn; void main(){ vec3 r=normalize(d), c=himmel(r); if(uEnv<.5){ float sk=dot(c,vec3(.33)); c*=1.-.34*uNord*smoothstep(0.,.35,r.y); c+=nordlys(r,fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),uNTrinn,uTid)*(1.-smoothstep(.16,.55,sk)*.6); c=mix(c,taake(vec3(0.),uKam+vec3(r.x,0.,r.z)*30000.),exp(-max(r.y,0.)*20.)*.75);
       vec3 q=r*260.; ivec3 i=ivec3(floor(q)); float s=h21(i.xy*7+i.z*131); if(s>.9985&&r.y>.25){ vec3 f=fract(q)-.5; c+=vec3(.6,.7,.9)*exp(-dot(f,f)*60.)*(s-.9985)*420.*smoothstep(.25,.7,r.y)*max(0.,1.-dot(c,vec3(4.))); } }
       else if(r.y<0.) c=mix(vec3(.09,.12,.175),vec3(.135,.11,.095),.38+.3*r.x); gl_FragColor=vec4(c,1.); }` })); m.frustumCulled = false; m.renderOrder = -10; return m;
 }

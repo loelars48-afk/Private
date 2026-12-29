@@ -24,6 +24,15 @@ python3 -m http.server 8000
 
 **Mobil og nettbrett:** trykk på pilene nede til venstre for å svinge (eller dra i feltet), og hold inne Gass nede til høyre. Brems i ro gir rygging. Knappene kommer fram av seg selv på berøringsskjerm, og grafikken starter på «Lav». Oppløsningen senkes automatisk hvis bildefrekvensen faller under 28. Liggende format gir best oversikt.
 
+## Driftpoeng, nordlys og steder
+
+Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettleseren.
+
+- **Driftpoeng** (`js/moro.js`): vinkel × fart × tid, ganget med 1–5 etter hvor lenge skrensen varer. Poengene teller når bilen er rett igjen, og ryker ved krasj. Med «Kjørehjelp: På» holder `hold()` i `js/bil.js` skrensen: håndbrekk i sving starter den, gassen holder den, styringen velger vinkelen. Uten håndbrekk er kjøringen uendret, og med «Driftpoeng: Av» er også håndbrekket som før.
+- **Nordlys** (`NORD` i `js/delt.js`): bånd i et tenkt plan over byen, med svakt gjenskinn på snø og fjord. En syklus varer 200 sekunder.
+- **Havmannen** (`js/havmann.js`): plassering fra OpenStreetMap, bekreftet av et 6,4 m høyt laserpunkt under én meter unna. Samlet høyde 10,15 m (Store norske leksikon), ni steinblokker (Lokalhistoriewiki), ryggen mot byen. Kroppsformen, den nøyaktige retningen og flomlysene er tolket. Skulpturen er et opphavsrettslig vernet kunstverk av Antony Gormley; avklar bruken før spillet deles offentlig.
+- **Steder**: åtte kjente steder med plassering fra OpenStreetMap, listet i `STEDER` i `js/moro.js`.
+
 ## Hva er ekte, og hva er tolket?
 
 - **Fra kart- og måledata:** gater, gatenavn, husenes plassering, omriss, høyde og takform, terreng, fjell, trær, jernbane, bruer og navn på virksomheter.
@@ -33,7 +42,7 @@ python3 -m http.server 8000
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `moro.js` driftpoeng og steder.
 - `data/`, `tex/`, `modell/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
 - `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`.
