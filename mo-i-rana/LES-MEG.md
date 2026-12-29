@@ -33,19 +33,29 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 - **Havmannen** (`js/havmann.js`): plassering fra OpenStreetMap, bekreftet av et 6,4 m høyt laserpunkt under én meter unna. Samlet høyde 10,15 m (Store norske leksikon), ni steinblokker (Lokalhistoriewiki), ryggen mot byen. Kroppsformen, den nøyaktige retningen og flomlysene er tolket. Skulpturen er et opphavsrettslig vernet kunstverk av Antony Gormley; avklar bruken før spillet deles offentlig.
 - **Steder**: åtte kjente steder med plassering fra OpenStreetMap, listet i `STEDER` i `js/moro.js`.
 
+## Trafikk og folk
+
+Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 biler og 12 personer rundt spilleren, på «Høy» 26 og 26.
+
+- **Biler** (`js/trafikk.js`): følger kjørefeltene i `data/trafikk.json`, holder avstand, viker etter veityngde og høyreregelen, bremser for spilleren og folk, og tuter hvis de blir stående. En bil som blir truffet, skyves bort, blir stående med nødblink og kjører som regel videre etter noen sekunder. Havner den langt utenfor veien, blir den stående til spilleren er borte.
+- **Folk** (`js/folk.js`): går på gangveier og langs gatekanten, venter før de krysser, og hopper unna spilleren. De kan ikke påkjøres; det er et bevisst valg. Figuren er laget i kode, med en enklere utgave for folk mer enn 21 meter unna.
+- **Husdetaljer** (`js/detalj.js`): karmer, snø på brettene, balkonger, inngangstak, trapper, takrenner, istapper, markiser og garasjeporter bygges for hus nær kameraet.
+
+`apninger()` i `js/detalj.js` og `fasade()` i `js/bygg.js` regner ut de samme vindusplassene, den ene i JavaScript og den andre i GLSL. De to må være like.
+
 ## Hva er ekte, og hva er tolket?
 
-- **Fra kart- og måledata:** gater, gatenavn, husenes plassering, omriss, høyde og takform, terreng, fjell, trær, jernbane, bruer og navn på virksomheter.
+- **Fra kart- og måledata:** gater, gatenavn, kjøreretning, gangveier, husenes plassering, omriss, høyde og takform, terreng, fjell, trær, jernbane, bruer og navn på virksomheter.
 - **Delvis målt:** 831 av 1648 gatelys er funnet i laserdataene. Resten er plassert med jevn avstand langs veiene.
-- **Tolket:** fasader, farger, vinduer, interiør, skiltenes utforming, parkerte biler og snø. Mo kirke har takflater tilpasset laserhøydene, men veggdetaljene er tolket.
-- **Utelatt:** 481 omriss i kartet, de fleste fordi laserdataene ikke viser noe bygg over 1,9 m der.
+- **Tolket:** fasader, farger, vinduer, dører, balkonger, interiør, skiltenes utforming, trafikkmengde, bilenes ruter, folk, parkerte biler og snø. Vikeplikt følger veityngde og høyreregelen, ikke virkelig skilting. Mo kirke har takflater tilpasset laserhøydene, men veggdetaljene er tolket.
+- **Utelatt:** 470 av 2897 omriss i kartet, de fleste fordi laserdataene ikke viser noe bygg over 1,9 m der.
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `moro.js` driftpoeng og steder.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `moro.js` driftpoeng og steder.
 - `data/`, `tex/`, `modell/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
-- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`.
+- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`.
 
 Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` finnes i GLSL og JavaScript, og de to må være like.
 
@@ -55,6 +65,7 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Høyder, terreng og laserdata: © Kartverket
 - Materialer, himmel og gran: Poly Haven (CC0)
 - Bil: «Ferrari 458 Italia» av vicent091036 (sketchfab.com/models/57bf6cc56931426e87494f554df1dab6), hentet fra eksemplene i three.js. Flere prosjekter oppgir lisensen som CC BY 4.0, men det er ikke kontrollert hos Sketchfab. Sjekk lisensen der før spillet deles offentlig. Usynlige trekanter er fjernet, og materialer, skilt og instrumenter er nye. Spillet er uoffisielt og ikke tilknyttet Ferrari.
+- Trafikkbiler: småbil (også brukt som SUV), pickup, buss og hjul fra [Gazebo Models](https://github.com/osrf/gazebo_models) (© 2012 Nathan Koenig, CC BY 3.0). Prius fra [car_demo](https://github.com/osrf/car_demo) (Open Source Robotics Foundation, Apache 2.0). Forenklet, samlet i ett teksturark og gitt nye lakkfarger.
 - three.js: MIT, se `lib/LICENSE-three.txt`
 
 Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.

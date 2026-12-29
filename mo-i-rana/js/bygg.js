@@ -1,6 +1,7 @@
 // Bygninger: vegger og tak fra bygg.json (omriss + laserdata). Fasadene tegnes i shaderen med rom bak vinduene.
 import * as THREE from 'three';
 import { koble, piksler } from './delt.js';
+import { Nett, apninger, balkong, detaljMat, skjult } from './detalj.js';
 const FAS = /* glsl */`
 uniform highp sampler2DArray tFas,tFasN; varying vec4 vV; flat varying vec4 vTp, vSt; flat varying vec3 vT; flat varying vec2 vDor;
 float hx(float a,float b){ return h21(ivec2(int(floor(a*17.+.5))+int(vSt.y*7919.),int(floor(b*13.+.5))+int(vSt.y*104729.))); }
@@ -32,7 +33,7 @@ vec3 rom(vec3 q, vec3 d, vec3 B, float s, int type, float dim){
 }
 struct Fas{ vec3 a; float r; vec3 n; vec3 e; float m; float w; };
 Fas fasade(vec3 V){                                  // V: retning fra kamera i veggens rom (langs, opp, inn)
-  float u=vV.x, v=vV.y, L=vV.z, top=mix(vTp.x,vTp.y,clamp(u/L,0.,1.)), gate=vTp.z, et=vTp.w; int st=int(vSt.x+.5); float s=vSt.y;
+  float u=vV.x, v=vV.y, L=vV.z, vm=v-vV.w, top=mix(vTp.x,vTp.y,clamp(u/L,0.,1.)), gate=vTp.z, et=vTp.w; int st=int(vSt.x+.5); float s=vSt.y;
   vec2 fw=vec2(fwidth(u),fwidth(v)); Fas o; o.e=vec3(0.); o.m=0.; o.w=0.; float s2=fract(s*57.31), s3=fract(s*191.7);
   float lag; vec3 farge=vec3(1.); float ma=1.6;
   if(st==0){ lag=s2<.62?0.:1.; farge=panelfarge(s); ma=lag<.5?1.35:1.5; }
@@ -46,18 +47,19 @@ Fas fasade(vec3 V){                                  // V: retning fra kamera i 
   float lum=dot(tx,vec3(.3,.6,.1)); tx*=tx;
   if(lag<1.5) o.a=farge*mix(.62,1.12,smoothstep(lag<.5?.06:.45,lag<.5?.26:.78,lum)); else if(lag>4.5) o.a=farge*(.72+.5*lum); else o.a=tx*farge*1.15;
   o.r=mix(.55,.9,tn.b); float ns=lag==6.?2.6:1.7; o.n=vec3((tn.x-.5)*ns,(tn.y-.5)*ns,1.); if(lag==7.){ vec2 pl=abs(fract(vec2(u/1.2,v/.8))-.5); o.a*=1.-.6*max(1.-smoothstep(0.,.012+fw.x,.5-pl.x),1.-smoothstep(0.,.018+fw.y,.5-pl.y)); o.r=.45; }
-  o.a*=1.-.22*vn(vec2(u*.35,v*.16+s*40.))*smoothstep(0.,6.,top-v); if(v<.35&&st!=3){ o.a=mix(vec3(.30,.30,.30),o.a,smoothstep(.30,.36,v)); o.n=vec3(0.,0.,1.); }
+  o.a*=1.-.22*vn(vec2(u*.35,v*.16+s*40.))*smoothstep(0.,6.,top-v); if(v<.35&&st!=3){ o.a=mix(vec3(.30,.30,.30)*(.72+.45*vn(vec2(u*.9,v*1.3+s*7.)))*(.9+.2*vn(vec2(u*23.,v*23.))),o.a,smoothstep(.30,.36,v)); o.n=vec3(0.,0.,1.); }
   if(st==0&&u<.12||st==0&&u>L-.12){ o.a=vec3(.70,.70,.67); o.n=vec3(0.,0.,1.); }
   // --- vindusinndeling ---
-  float fh=clamp(top/et,2.5,4.2); if(st==2) fh=max(3.1,min(4.,top/et)); if(st==5) fh=max(5.,top-.5); float fi=max(floor(v/fh),0.), fv=v-fi*fh;
+  float H=vSt.w, fh=clamp(H/et,2.5,4.2); if(st==2) fh=max(3.1,min(4.,H/et));   // samme regler som apninger() i detalj.js
+  if(st==5) fh=max(5.,top-.5); float fi=max(floor(v/fh),0.), fv=v-fi*fh;
   bool butikk=st==2&&fi<.5&&gate<17.&&L>3.5; float bw=st==0?2.9+s2:st==1?3.1+s3:st==2?(butikk?3.4:(s3<.5?1.75:2.6)):st==3?5.5:st==5?3.6:2.4;
   float nb=max(1.,floor((L-.5)/bw)); bw=(L-.5)/nb; float bi=floor(clamp((u-.25)/bw,0.,nb-.01)), bu=u-.25-(bi+.5)*bw;
   vec2 hs; float my; float h1=hx(bi,fi), h2=hx(bi+50.,fi), h3=hx(bi,fi+70.);
-  float finnes=1.; bool port=false, dor=false;
+  float finnes=1.; bool port=false, dor=false, balk=false;
   if(st==0){ hs=h1<.25?vec2(.42,.55):h1<.7?vec2(.62,.62):vec2(.95,.62); my=1.52; finnes=step(.20,h2); }
-  else if(st==1){ hs=h1<.4?vec2(.62,.66):h1<.8?vec2(1.0,.68):vec2(.45,1.05); my=h1<.8?1.55:1.15; finnes=step(.08,h2); }
+  else if(st==1){ hs=h1<.4?vec2(.62,.66):h1<.8?vec2(1.0,.68):vec2(.45,1.05); my=h1<.8?1.55:1.15; finnes=step(.08,h2); if(vDor.y>.5&&fi>.5&&mod(bi+floor(s*9.),2.)<.5){ balk=true; hs=vec2(.95,1.04); my=1.12; finnes=1.; } }
   else if(st==2){ if(butikk){ hs=vec2(bw*.5-.07,1.32); my=1.62; } else { hs=vec2(min(bw*.5-.16,1.1),.74); my=1.72; } }
-  else if(st==3){ port=fi<.5&&gate<30.&&h1<.30&&top>4.4; if(port){ hs=vec2(1.9,1.9); my=1.9; } else { hs=vec2(1.7,.45); my=min(top-1.1,fh*.5+1.2); if(fi>.5||h2<.45) finnes=0.; } }
+  else if(st==3){ port=fi<.5&&gate<30.&&h1<.30&&H>4.4; if(port){ hs=vec2(1.9,1.9); my=1.9; } else { hs=vec2(1.7,.45); my=min(H-1.1,fh*.5+1.2); if(fi>.5||h2<.45) finnes=0.; } }
   else if(st==4){ port=gate<22.||vDor.x>=0.; float nq=max(1.,floor(L/2.9)); bw=L/nq; bi=floor(clamp(u/bw,0.,nq-.01)); bu=u-(bi+.5)*bw; hs=vec2(1.22,1.05); my=1.06; finnes=fi<.5&&vDor.x>=0.&&bw>2.7?1.:0.; port=true; }
   else if(st==5){ hs=vec2(.42,1.25); my=2.9; finnes=h2<1.?1.:0.; }
   else { hs=vec2(min(bw*.5-.18,.95),.80); my=1.70; finnes=step(.05,h2); }
@@ -65,13 +67,17 @@ Fas fasade(vec3 V){                                  // V: retning fra kamera i 
   vec2 q=vec2(bu,fv-my); float tk=min(mix(vTp.x,vTp.y,clamp((u-bu-hs.x)/L,0.,1.)),mix(vTp.x,vTp.y,clamp((u-bu+hs.x)/L,0.,1.))); if(fi*fh+my+hs.y+.22>tk||L<1.3) finnes=0.;
   // --- dør ---
   if(vDor.x>=0.&&st!=4&&st!=3&&fi<.5){ if(abs(u-.25-(bi+.5)*bw-0.)<bw*.5&&abs(vDor.x-(.25+(bi+.5)*bw))<bw*.5&&!butikk) { finnes=1.; dor=true; hs=vec2(.52,1.08); my=1.12; q=vec2(u-vDor.x,fv-my); } }
+  o.a*=mix(.62,1.,smoothstep(-.1,.75,top-v)); { float sp=smoothstep(1.1,.2,vm+.5*vn(vec2(u*1.7,s*31.)))*(gate<14.?.42:.22); o.a=mix(o.a,vec3(.20,.185,.165),sp*(.5+.5*vn(vec2(u*7.,v*9.)))); }   // skygge under takutstikk, søle nederst
+  if(finnes>.5&&q.y<-hs.y&&!port){ float rx=(abs(q.x)-hs.x+.03)*22., ren=exp(-rx*rx)*.8+.35*step(abs(q.x),hs.x)*vn(vec2(u*17.,s*77.)); o.a*=1.-(st==0?.22:.42)*ren*smoothstep(-hs.y-.95,-hs.y,q.y)*(.35+.65*vn(vec2(u*31.,v*1.3))); }                         // striper under vinduene
+  vec3 veggA=o.a;
   if(finnes>.5){
-    float listB=st==0||st==5?.11:st==1&&lag<.5?.09:.04; float ut=rekt(q,hs+listB,fw), inn=rekt(q,hs,fw); vec3 list=st==0?(s<.17||s>.75&&s<.84?vec3(.12,.12,.13):vec3(.74,.74,.71)):st==2?vec3(.06,.065,.07):vec3(.55,.55,.54);
+    bool mur=lag>1.5&&st!=2; float listB=st==0||st==5?.11:st==1&&lag<.5?.09:mur?0.:.04; float ut=rekt(q,hs+listB,fw), inn=rekt(q,hs,fw); vec3 list=st==0?(s<.17||s>.75&&s<.84?vec3(.12,.12,.13):vec3(.74,.74,.71)):st==2?vec3(.06,.065,.07):vec3(.55,.55,.54);
     o.a=mix(o.a,list*(1.-.25*step(hs.y,q.y)),ut); o.n=mix(o.n,vec3(0.,0.,1.),ut); o.r=mix(o.r,.55,ut);
-    float snok=rekt(q-vec2(0.,-hs.y-.02-.03*vn(vec2(u*5.,fi))),vec2(hs.x+listB,.045),fw); o.a=mix(o.a,vec3(.88,.91,.95),snok*(dor||port||butikk?0.:1.));
+    float snok=rekt(q-vec2(0.,-hs.y-.02-.03*vn(vec2(u*5.,fi))),vec2(hs.x+listB,.045),fw); o.a=mix(o.a,vec3(.88,.91,.95),snok*(dor||port||butikk||balk?0.:1.)*smoothstep(30.,60.,distance(vVP,uKam)));
     if(port){ vec3 pf=st==4?vec3(.62,.62,.60):mix(vec3(.50,.51,.52),vec3(.25,.30,.36),step(.5,h3)); float ril=abs(fract(q.y/.5)-.5); o.a=mix(o.a,pf*(1.-.45*(1.-smoothstep(0.,.03+fw.y,.5-ril))),inn); o.r=mix(o.r,.5,inn); if(h3>.55&&st==3){ float vd=rekt(q-vec2(0.,-.35),vec2(hs.x*.85,.18),fw)*inn; o.e+=vec3(1.,.86,.62)*vd*.8*step(.3,h2); o.a*=1.-vd*.8; } }
     else {
-      float dyb=st==0?.07:.14; vec2 pq=q+V.xy/max(V.z,.08)*dyb; float gl=inn*rekt(pq,hs-.045,fw);
+      float dyb=st==0?.07:mur?.20:butikk?.10:.15; vec2 kk=V.xy/max(V.z,.08), pq=q+kk*dyb; float gl=inn*rekt(pq,hs-.045,fw);
+      { vec2 tt=(sign(kk)*hs-q)/(kk+sign(kk)*1e-5+1e-7); float tr=min(tt.x,tt.y), rev=inn*(1.-smoothstep(dyb*.96,dyb,tr)); bool sd=tt.x<tt.y; vec3 ra=(st==0||lag<.5?list:veggA)*(sd?.62:kk.y>0.?.30:.8)*(1.-.45*tr/dyb); if(!sd&&kk.y<0.&&!dor&&!butikk) ra=mix(ra,vec3(.80,.84,.90),.8); if(!dor){ o.a=mix(o.a,ra,rev); o.n=mix(o.n,sd?vec3(-sign(kk.x),0.,.35):vec3(0.,-sign(kk.y),.35),rev); o.r=mix(o.r,.8,rev); } }
       if(dor){ vec3 df=s3<.4?vec3(.30,.05,.04):s3<.7?vec3(.10,.13,.17):vec3(.55,.54,.50); o.a=mix(o.a,df,inn); o.n=mix(o.n,vec3(0.,0.,1.),inn); gl=inn*rekt(q-vec2(0.,.45),vec2(.26,.38),fw); if(st!=0) gl=inn*rekt(q,hs-vec2(.09,.10),fw); }
       else { vec2 sp=butikk?vec2(9.):st==0?vec2(hs.x>.8?hs.x*.5:9.,.01):st==5?vec2(.01,.4):vec2(hs.x>.8?hs.x*.45:9.,9.); 
         float spr=max(sp.x<8.?1.-smoothstep(.022,.022+fw.x,abs(abs(pq.x)-(sp.x<.02?0.:sp.x))):0.,(st==0&&h1<.7&&s3<.45)?1.-smoothstep(.016,.016+fw.y,abs(pq.y-hs.y*.25)):0.); o.a=mix(o.a,list*.75,inn*(1.-gl)); gl*=1.-spr*.95; }
@@ -92,15 +98,17 @@ Fas fasade(vec3 V){                                  // V: retning fra kamera i 
     }
   }
   if(butikk){ float bd=smoothstep(3.02,3.05,v)*(1.-smoothstep(3.52,3.55,v)); o.a=mix(o.a,vec3(.05,.055,.06),bd*.0); }
-  float sl=.10+.30*vn(vec2(u*1.3,s*9.))+.10*vn(vec2(u*6.,s*3.)), sn=smoothstep(sl+.05+fw.y,sl-.03,v)+.25*smoothstep(sl+.6,sl,v)*vn(vec2(u*9.,v*9.)); o.a=mix(o.a,vec3(.86,.89,.94),sn*.85*(1.-o.w)); 
+  float sl=.10+.30*vn(vec2(u*1.3,s*9.))+.10*vn(vec2(u*6.,s*3.)), sn=smoothstep(sl+.05+fw.y,sl-.03,vm)+.25*smoothstep(sl+.6,sl,vm)*vn(vec2(u*9.,v*9.)); o.a=mix(o.a,vec3(.86,.89,.94),sn*.85*(1.-o.w)); 
   return o;
 }`;
-export function lagBygg(bygg, fas, fasN) {
+export function lagBygg(bygg, fas, fasN, ter) {
   const K = new Map(), T = new Map(), C = 256, vegger = [], lys = [], G = new THREE.Group();
   const pk = (M, x, z) => { const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (!M.has(k)) M.set(k, { p: [], n: [], a: [], b: [], c: [], d: [], t: [] }); return M.get(k); };
+  const pk2 = (x, z) => { const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (!BK.has(k)) BK.set(k, new Nett()); return BK.get(k); };
   const rnd = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-  for (const b of bygg) {
-    const [cx, cz] = b.c, s = rnd(cx, cz), w = pk(K, cx, cz), t = pk(T, cx, cz); let best = null;
+  const BK = new Map(); for (const b of bygg) {
+    b.S = rnd(...b.c); b.W = []; b.H = Math.max(...b.d.map(d => { let a = 1e9, m = -1e9; for (const R of d.v) for (const p of R) { a = Math.min(a, p[2]); m = Math.max(m, p[2]); } return (d.k ? a + (m - a) * .22 : m) - b.g; }));
+    const [cx, cz] = b.c, s = b.S, w = pk(K, cx, cz), t = pk(T, cx, cz); let best = null;
     b.d.forEach((d, i) => d.v.forEach((R, j) => R.forEach((p, k) => { const q = R[(k + 1) % R.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), g = d.g[j][k]; if (L > 2.2 && Math.min(p[2], q[2]) - b.g > 2.1) { const sc = g - Math.min(L, 8) * .3 - (b.s === 4 && L > 2.7 && L < 7.5 ? 8 : 0); if (!best || sc < best.sc) best = { sc, i, j, k, L, p, q, g }; } })));
     b.d.forEach((d, i) => {
       d.v.forEach((R, j) => R.forEach((p, k) => {
@@ -111,8 +119,10 @@ export function lagBygg(bygg, fas, fasN) {
           if (b.s < 3 || b.s === 6 || (b.s === 3 && s > .3)) lys.push({ x: p[0] + tx * du + nx * .5, y: b.g + 2.5, z: p[1] + tz * du + nz * .5, f: b.s === 0 ? [1, .60, .28] : [1, .80, .55], i: b.s === 0 ? 7 : 11, r: 9 }); }
         if (b.s === 2 && g < 17 && L > 3.5 && t0 > 3) for (let u = Math.min(L / 2, 2.6); u < L; u += 5.6) lys.push({ x: p[0] + tx * u + nx * 1.1, y: b.g + 2.2, z: p[1] + tz * u + nz * 1.1, f: [1, .86, .68], i: 9, r: 10 });
         else if (b.s === 3 && g < 40 && L > 14) lys.push({ x: p[0] + dx / 2 + nx * .7, y: b.g + Math.min(5.5, t0 - .5), z: p[1] + dz / 2 + nz * .7, f: [1, .78, .5], i: 60, r: 20, kj: 1 });
+        const vg = { x: p[0], y: b.g, z: p[1], tx, tz, nx, nz, L, t0, t1, g, du, del: i, k: d.k, balk: false }; if (L > .6) b.W.push(vg); if (b.s === 1 && b.n > 1 && L > 8 && nz + nx * -.35 > 0 && s * 7.7 % 1 > .25 && !skjult(b, vg, 1, 2.6)) { vg.balk = true; for (const a of apninger(b, vg)) if (a.balk) balkong(pk2(cx, cz), b, vg, a); }
         const V = [[p[0], b.b, p[1], 0, bn], [q[0], b.b, q[1], L, bn], [q[0], q[2], q[1], L, t1], [p[0], b.b, p[1], 0, bn], [q[0], q[2], q[1], L, t1], [p[0], p[2], p[1], 0, t0]];
-        for (const v of V) { w.p.push(v[0], v[1], v[2]); w.n.push(nx, 0, nz); w.a.push(v[3], v[4], L, 0); w.b.push(t0, t1, g, Math.max(1, b.n)); w.c.push(b.s, s, b.a, 0); w.d.push(du, 0); w.t.push(tx, 0, tz); }
+        const mark = (x, z) => ter.bakke(x + nx * .6, z + nz * .6) - b.g, m0 = mark(p[0], p[1]), m1 = mark(q[0], q[1]);   // bakken utenfor veggen, så snøen legger seg riktig i skrånende terreng
+        for (const v of V) { w.p.push(v[0], v[1], v[2]); w.n.push(nx, 0, nz); w.a.push(v[3], v[4], L, v[3] ? m1 : m0); w.b.push(t0, t1, g, Math.max(1, b.n)); w.c.push(b.s, s, b.a, b.H); w.d.push(du, vg.balk ? 1 : 0); w.t.push(tx, 0, tz); }
       }));
       const tri = (a, b_, c, ty) => { const ux = b_[0] - a[0], uy = b_[1] - a[1], uz = b_[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; const l = Math.hypot(...n) || 1; n = n.map(q => q / l); for (const v of [a, b_, c]) { t.p.push(...v); t.n.push(...n); t.b.push(ty, s, b.s, 0); } };
       const sno = d.k ? .20 + .10 * s : .16, ned = d.k ? .16 : 0;
@@ -143,5 +153,6 @@ export function lagBygg(bygg, fas, fasN) {
   const f = (a, n) => new THREE.Float32BufferAttribute(a, n);
   for (const w of K.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', f(w.p, 3)); g.setAttribute('normal', f(w.n, 3)); g.setAttribute('aV', f(w.a, 4)); g.setAttribute('aTp', f(w.b, 4)); g.setAttribute('aSt', f(w.c, 4)); g.setAttribute('aDor', f(w.d, 2)); g.setAttribute('aT', f(w.t, 3)); const m = new THREE.Mesh(g, mv); m.castShadow = m.receiveShadow = true; G.add(m); }
   for (const w of T.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', f(w.p, 3)); g.setAttribute('normal', f(w.n, 3)); g.setAttribute('aTp', f(w.b, 4)); const m = new THREE.Mesh(g, mt); m.castShadow = m.receiveShadow = true; G.add(m); }
+  for (const N of BK.values()) { N.o.fill(0); const m = new THREE.Mesh(N.geo(), detaljMat()); m.castShadow = m.receiveShadow = true; G.add(m); }
   return { gruppe: G, vegger, lys };
 }

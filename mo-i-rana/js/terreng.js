@@ -1,7 +1,7 @@
 // Terreng fra Kartverkets laserdata (2 m nær, 10 m og 40 m i det fjerne) som klippekart rundt kameraet.
 import * as THREE from 'three';
 import { W, H, U, STOY, KART, koble, snoH } from './delt.js';
-const HOYDE = /* glsl */`
+export const HOYDE = /* glsl */`
 uniform highp sampler2D uH0; uniform highp sampler2DArray uHF;                         // uHF: lag 0 = 10 m, lag 1 = 40 m
 float bil2(highp sampler2D t, vec2 p){ ivec2 s=textureSize(t,0); p=clamp(p,vec2(0.),vec2(s)-1.001); ivec2 i=ivec2(p); vec2 f=p-vec2(i);
   return mix(mix(texelFetch(t,i,0).r,texelFetch(t,i+ivec2(1,0),0).r,f.x),mix(texelFetch(t,i+ivec2(0,1),0).r,texelFetch(t,i+ivec2(1,1),0).r,f.x),f.y); }

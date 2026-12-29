@@ -61,7 +61,7 @@ def del_opp(g,ang,dyp=0):
     if b[0]<.55 or g.area<45 or dyp>=4: return [(g,b)]
     top=None
     for n,q,d in kutt(g,ang):
-        l=LineString([n*q-d*400,n*q+d*400])
+        l=LineString([n*q-d*6000,n*q+d*6000])
         try: G=[x for x in split(g,l).geoms if x.area>6]
         except Exception: continue
         if len(G)<2: continue
@@ -92,7 +92,7 @@ def bygg(a):
         d2=d.simplify(.12)
         d=d2 if d2.is_valid and d2.geom_type=='Polygon' else d
         li=None
-        if k=='sal': dx,dy=p[3],-p[2]; li=LineString([(p[2]*p[4]-dx*400,p[3]*p[4]-dy*400),(p[2]*p[4]+dx*400,p[3]*p[4]+dy*400)])
+        if k=='sal': dx,dy=p[3],-p[2]; li=LineString([(p[2]*p[4]-dx*6000,p[3]*p[4]-dy*6000),(p[2]*p[4]+dx*6000,p[3]*p[4]+dy*6000)])
         vegger=[]
         for ring in [shapely.geometry.polygon.orient(d).exterior]+list(shapely.geometry.polygon.orient(d).interiors):
             co=list(ring.coords); R=[]
