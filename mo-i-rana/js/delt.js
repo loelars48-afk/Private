@@ -3,8 +3,8 @@ import * as THREE from 'three';
 export const W = 2560, H = 2304, CELLE = 20, CX = W / CELLE, CZ = Math.ceil(H / CELLE);
 export const NORD_GLOD = 215 * Math.PI / 180;          // retningen til det siste dagslyset (SSV)
 export const U = {
-  uVei: { value: null }, uFlate: { value: null }, uH0: { value: null }, uH1: { value: null }, uH2: { value: null },
-  uN0: { value: null }, uN1: { value: null }, uN2: { value: null }, uCelle: { value: null }, uLykt: { value: null },
+  uVei: { value: null }, uFlate: { value: null }, uH0: { value: null }, uHF: { value: null },
+  uN0: { value: null }, uNF: { value: null }, uCelle: { value: null }, uLykt: { value: null },
   uBilInv: { value: new THREE.Matrix4() }, uBilPos: { value: new THREE.Vector3() }, uTid: { value: 0 }, uKam: { value: new THREE.Vector3() },
   uHimmel: { value: null }, uTaake: { value: .00022 }, uMaksLys: { value: 3 },
   uBakPos: { value: new THREE.Vector3() }, uBakRetn: { value: new THREE.Vector3(0, 0, 1) }, uBakI: { value: 0 }
@@ -114,6 +114,14 @@ export async function json(u) { const r = await fetch(u); if (!r.ok) throw Error
 export async function bilde(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
 export function tekstur(b, { srgb = false, gjenta = true, mip = true, aniso = 8 } = {}) {
   const t = new THREE.Texture(b); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = gjenta ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-  t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true; return t;
+  t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
+  t.onUpdate = () => { t.onUpdate = null; if (b.close) b.close(); };                          // bildet ligger nå på skjermkortet; frigjør kopien (viktig på mobil)
+  return t;
 }
-export function piksler(b) { const c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, b.width, b.height).data; }
+/** Leser ut fargekanaler som egne byte-tabeller. Går i striper, for telefoner har lite minne og en øvre grense for lerretstørrelse. */
+export function kanaler(b, K) {
+  const w = b.width, h = b.height, S = 512, ut = K.map(() => new Uint8Array(w * h)); let c; try { c = new OffscreenCanvas(w, S); if (!c.getContext('2d', { willReadFrequently: true })) throw 0; } catch { c = document.createElement('canvas'); c.width = w; c.height = S; } const g = c.getContext('2d', { willReadFrequently: true }); g.globalCompositeOperation = 'copy';
+  for (let y = 0; y < h; y += S) { const n = Math.min(S, h - y); g.drawImage(b, 0, -y); const d = g.getImageData(0, 0, w, n).data; K.forEach((k, q) => { const o = ut[q]; for (let i = y * w, j = k, e = i + n * w; i < e; i++, j += 4) o[i] = d[j]; }); }
+  return ut;
+}
+export function piksler(b) { const w = b.width, [r, g, bl] = kanaler(b, [0, 1, 2]), o = new Uint8Array(w * b.height * 4).fill(255); for (let i = 0, j = 0; i < r.length; i++, j += 4) { o[j] = r[i]; o[j + 1] = g[i]; o[j + 2] = bl[i]; } return o; }

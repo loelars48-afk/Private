@@ -22,6 +22,8 @@ python3 -m http.server 8000
 | R | tilbake på veien |
 | M / F / Esc | lyd / bildefrekvens / meny |
 
+**Mobil og nettbrett:** dra sideveis til venstre for å styre, og bruk pedalene til høyre. Brems i ro gir rygging. Knappene kommer fram av seg selv på berøringsskjerm, og grafikken starter på «Lav». Oppløsningen senkes automatisk hvis bildefrekvensen faller under 28. Liggende format gir best oversikt.
+
 ## Hva er ekte, og hva er tolket?
 
 - **Fra kart- og måledata:** gater, gatenavn, husenes plassering, omriss, høyde og takform, terreng, fjell, trær, jernbane, bruer og navn på virksomheter.
@@ -31,7 +33,7 @@ python3 -m http.server 8000
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring.
 - `data/`, `tex/`, `modell/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
 - `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`.
@@ -45,3 +47,5 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Materialer, himmel og gran: Poly Haven (CC0)
 - Bil: «Car Concept», Eric Chadwick og Unity Fan, fra Khronos glTF Sample Assets, CC BY 4.0. Omlakkert, med nytt skilt og forenklet geometri
 - three.js: MIT, se `lib/LICENSE-three.txt`
+
+Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.

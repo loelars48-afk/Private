@@ -2,23 +2,25 @@
 import * as THREE from 'three';
 import { W, H, U, STOY, KART, koble, snoH } from './delt.js';
 const HOYDE = /* glsl */`
-uniform highp sampler2D uH0,uH1,uH2;
+uniform highp sampler2D uH0; uniform highp sampler2DArray uHF;                         // uHF: lag 0 = 10 m, lag 1 = 40 m
 float bil2(highp sampler2D t, vec2 p){ ivec2 s=textureSize(t,0); p=clamp(p,vec2(0.),vec2(s)-1.001); ivec2 i=ivec2(p); vec2 f=p-vec2(i);
   return mix(mix(texelFetch(t,i,0).r,texelFetch(t,i+ivec2(1,0),0).r,f.x),mix(texelFetch(t,i+ivec2(0,1),0).r,texelFetch(t,i+ivec2(1,1),0).r,f.x),f.y); }
+float bilF(int l, vec2 p){ p=clamp(p,vec2(0.),vec2(1022.999)); ivec2 i=ivec2(p); vec2 f=p-vec2(i);
+  return mix(mix(texelFetch(uHF,ivec3(i,l),0).r,texelFetch(uHF,ivec3(i+ivec2(1,0),l),0).r,f.x),mix(texelFetch(uHF,ivec3(i+ivec2(0,1),l),0).r,texelFetch(uHF,ivec3(i+ivec2(1,1),l),0).r,f.x),f.y); }
 float bakkeH(vec2 p){ float e=inne(p), m=5120.-max(abs(p.x),abs(p.y)); float h=0.;
-  if(e<60.){ h=m>0.?bil2(uH1,(p+5120.)/10.-.5):0.; if(m<300.) h=mix(bil2(uH2,(p+20480.)/40.-.5),h,clamp(m/300.,0.,1.)); }
+  if(e<60.){ h=m>0.?bilF(0,(p+5120.)/10.-.5):0.; if(m<300.) h=mix(bilF(1,(p+20480.)/40.-.5),h,clamp(m/300.,0.,1.)); }
   if(e>0.) h=mix(h,bil2(uH0,(p+KM*.5)/2.-.5),clamp(e/60.,0.,1.));
   return h; }
 float topp(vec2 p){ float h=bakkeH(p); if(inne(p)>4.) h+=snoH(p,veiD(p),flateD(p))*smoothstep(.2,.7,h); return h; }
 `;
 // Overflaten på vei, fortau og snø – brukes også av brodekkene.
 export const FLATE = /* glsl */`
-uniform sampler2D tAsf,tAsfN,tSno,tSnoN,tFjell,tFjellN; uniform sampler2D uN0,uN1,uN2;
+uniform sampler2D tAsfN,tSnoN,tFjell,uN0; uniform mediump sampler2DArray tAS; uniform highp sampler2DArray uNF;   // tAS: asfalt, snø
 struct Fl{ vec3 a; float r; vec3 n; float w; };
 Fl flate(vec2 p, vec3 v, vec3 f, float sno, float lod){
   float n1=vn(p*.23), n2=vn(p*.9+31.), n3=vn(p*3.7), n4=vn(p*.05+7.);
-  vec3 sN=texture2D(tSnoN,p*.31).xyz, sN2=texture2D(tSnoN,p.yx*.071).xyz; vec3 sA=texture2D(tSno,p*.31).rgb;
-  vec3 aN=texture2D(tAsfN,p*.42).xyz, aA=texture2D(tAsf,p*.42).rgb;
+  vec3 sN=texture2D(tSnoN,p*.31).xyz, sN2=texture2D(tSnoN,p.yx*.071).xyz; vec3 sA=texture(tAS,vec3(p*.31,1.)).rgb;
+  vec3 aN=texture2D(tAsfN,p*.42).xyz, aA=texture(tAS,vec3(p*.42,0.)).rgb;
   Fl o; float dekk=min(v.x,min(f.x,f.y));
   // dyp snø
   o.a=mix(vec3(.80,.84,.90),vec3(.90,.92,.95),n3*.5+n1*.5)*(.93+.07*sA.g); o.r=.88; o.w=0.;
@@ -60,11 +62,15 @@ export class Terreng {
     return { sR: (f(this.kR) * 2 - 1) * 8, c: f(this.kC) * 12, tr: f(this.kT), sG: (f(this.kG) * 2 - 1) * 6, sP: (f(this.kP) * 2 - 1) * 6 };
   }
   topp(x, z, k = this.kart(x, z)) { const h = this.bakke(x, z), t = Math.min(1, Math.max(0, (h - .2) / .5)); return h + snoH(x, z, k.sR, k.tr, k.sG, k.sP) * t * t * (3 - 2 * t); }
+  static lag(d, w, h, n, format, type, filter) { const t = new THREE.DataArrayTexture(d, w, h, n); t.format = format; t.type = type; if (filter) { t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; } t.needsUpdate = true; return t; }
   static hoydeTekstur(a, w, h) { const t = new THREE.DataTexture(a, w, h, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
-  static normalTekstur(a, w, h, r) {
-    const o = new Uint16Array(w * h * 2), f = THREE.DataUtils.toHalfFloat;
+  static normaler(a, w, h, r, o = new Uint16Array(w * h * 2)) {
+    const f = THREE.DataUtils.toHalfFloat;
     for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 2) { const q = j * w + i; o[k] = f((a[q - (i > 0)] - a[q + (i < w - 1)]) / (2 * r)); o[k + 1] = f((a[q - (j > 0 ? w : 0)] - a[q + (j < h - 1 ? w : 0)]) / (2 * r)); }
-    const t = new THREE.DataTexture(o, w, h, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    return o;
+  }
+  static normalTekstur(a, w, h, r) {
+    const t = new THREE.DataTexture(Terreng.normaler(a, w, h, r), w, h, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
   lagMesh(tx, N = 160) {
     const g = (hull) => {
@@ -81,7 +87,7 @@ export class Terreng {
       navn: 'terreng', uniforms, vpars: STOY + KART + HOYDE, vert,
       pars: FLATE + /* glsl */`
         vec2 bakkeN(vec2 p){ float e=inne(p), m=5120.-max(abs(p.x),abs(p.y)); vec2 n=vec2(0.);
-          if(e<60.){ n=texture2D(uN1,(p+5120.)/10240.).xy; if(m<300.) n=mix(texture2D(uN2,(p+20480.)/40960.).xy,n,clamp(m/300.,0.,1.)); }
+          if(e<60.){ n=texture(uNF,vec3((p+5120.)/10240.,0.)).xy; if(m<300.) n=mix(texture(uNF,vec3((p+20480.)/40960.,1.)).xy,n,clamp(m/300.,0.,1.)); }
           vec2 q=texture2D(uN0,kuv(p)).xy; return mix(n,q,clamp(e/60.,0.,1.)); }
         vec3 tN,tNM; float tR,tW,tSV;`,
       kart: /* glsl */`

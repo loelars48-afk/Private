@@ -30,7 +30,8 @@ export class Post {
   }
   storrelse(w, h) {
     this.rt?.dispose(); this.rt?.depthTexture?.dispose(); this.ra?.dispose(); this.rb?.dispose(); this.ned?.forEach(x => x.dispose()); this.opp?.forEach(x => x.dispose()); const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-    this.w = w; this.h = h; const d = new THREE.DepthTexture(w, h, THREE.FloatType); d.minFilter = d.magFilter = THREE.NearestFilter; this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.msaa, depthTexture: d }); const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2); this.ra = new THREE.WebGLRenderTarget(hw, hh, o); this.rb = new THREE.WebGLRenderTarget(hw, hh, o); this.ned = []; this.opp = []; let a = hw, b = hh; for (let i = 0; i < this.niv; i++) { this.ned.push(new THREE.WebGLRenderTarget(a, b, o)); this.opp.push(new THREE.WebGLRenderTarget(a, b, o)); a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); }
+    this.w = w; this.h = h; const d = this.ssr ? new THREE.DepthTexture(w, h, THREE.FloatType) : null; if (d) d.minFilter = d.magFilter = THREE.NearestFilter;   // dybden leses bare av speilingene
+    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.msaa, depthTexture: d }); const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2); this.ra = new THREE.WebGLRenderTarget(hw, hh, o); this.rb = new THREE.WebGLRenderTarget(hw, hh, o); this.ned = []; this.opp = []; let a = hw, b = hh; for (let i = 0; i < this.niv; i++) { this.ned.push(new THREE.WebGLRenderTarget(a, b, o)); this.opp.push(new THREE.WebGLRenderTarget(a, b, o)); a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); }
   }
   kjor(m, til) { this.q.material = m; this.r.setRenderTarget(til); this.r.render(this.s, this.kam); }
   tegn(scene, kam, tid) {
