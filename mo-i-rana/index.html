@@ -12,6 +12,7 @@
 <body>
 <canvas id="lerret"></canvas>
 <div id="maal"></div>
+<div id="svart"></div>
 <div id="hud" hidden>
   <div id="skilt"><span id="gate"></span></div>
   <canvas id="kart" width="400" height="400" aria-label="Kart over gatene rundt bilen"></canvas>
@@ -19,6 +20,7 @@
   <div id="knapper"><button id="bMeny" type="button">Meny</button><button id="bKam" class="mob" type="button">Kamera</button><button id="bVei" class="mob" type="button">Til veien</button></div>
   <div id="styre" class="mob" aria-label="Styring: dra sideveis"><span id="ratt"></span></div>
   <div id="pedaler" class="mob"><button id="pHaand" type="button">Håndbrekk</button><button id="pBrems" type="button">Brems</button><button id="pGass" type="button">Gass</button></div>
+  <button id="handling" type="button" hidden><b id="hT"></b><kbd>E</kbd></button>
   <p id="poeng"><b id="pS">0</b><span>poeng</span></p>
   <p id="skrens" aria-hidden="true"><b id="sP"></b><span id="sX"></span></p>
   <p id="melding" role="status"></p>
@@ -39,12 +41,13 @@
   <dl id="taster">
     <div><dt>W A S D</dt><dd>gass, brems og styring (eller piltaster)</dd></div>
     <div><dt>Mellomrom</dt><dd>håndbrekk</dd></div>
+    <div><dt>E</dt><dd>ut av og inn i bilen</dd></div>
     <div><dt>C</dt><dd>bytt kamera</dd></div>
     <div><dt>R</dt><dd>tilbake på veien</dd></div>
     <div><dt>M</dt><dd>lyd av og på</dd></div>
     <div><dt>Esc</dt><dd>meny</dd></div>
   </dl>
-  <p class="utg">Versjon 8</p>
+  <p class="utg">Versjon 9</p>
 </main>
 <section id="meny" hidden aria-label="Meny">
   <h2>Pause</h2>

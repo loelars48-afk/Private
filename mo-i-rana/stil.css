@@ -132,3 +132,24 @@ body.pause #skrens{visibility:hidden}
 @media(max-width:340px) and (orientation:portrait){.touch #sP{font-size:26px}}
 @media(max-height:430px){.touch #melding{left:calc(50% - 26px);max-width:calc(100vw - 338px)}}
 @media(max-height:340px){.touch #poeng{top:62px}.touch #pS{font-size:26px}.touch #skrens{top:92px;display:flex;gap:7px;align-items:baseline}.touch #sP{font-size:20px}.touch #sX{font-size:13px;margin:0}.touch #melding{top:62px;max-width:236px;font-size:15px;line-height:1.35;padding:5px 12px}}
+
+
+/* til fots og inne */
+#svart{position:fixed;inset:0;background:#05070b;opacity:0;pointer-events:none;transition:opacity .24s}
+#svart.vis{opacity:1}
+#handling{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;border-radius:10px;background:var(--hvit);color:#101826;font-size:19px;font-weight:700;pointer-events:auto;text-shadow:none;white-space:nowrap;touch-action:manipulation}
+#handling kbd{font:inherit;font-size:15px;padding:3px 9px 1px;border-radius:5px;background:#101826;color:var(--hvit)}
+#handling.viktig{background:var(--varm);animation:her2 .9s ease-in-out infinite alternate}
+@keyframes her2{to{box-shadow:0 0 0 7px rgba(255,184,102,.35)}}
+body.pause #handling{visibility:hidden}
+.fots #maler,.fots #skrens{visibility:hidden}
+.inne #kart{visibility:hidden}
+.touch #handling{padding:0 20px;font-size:18px;bottom:16px}
+.touch #handling kbd{display:none}
+.touch.kanut #maler{visibility:hidden}
+.touch.fots :is(#pedaler,#bVei,#bKam){display:none!important}
+.touch.fots #styre{width:132px;height:132px;border-radius:50%}
+.fots #styre::before,.fots #styre::after{display:none}
+.touch.fots #handling{left:auto;right:20px;bottom:24px;transform:none;height:76px;min-width:150px;justify-content:center;border-radius:14px}
+@media(orientation:portrait){.touch #handling{left:14px;bottom:148px;transform:none;height:50px}.touch.fots #handling{left:auto;right:16px;bottom:44px;height:76px}.touch.fots #styre{width:132px;height:132px;left:20px;bottom:24px}}
+@media(prefers-reduced-motion:reduce){#handling{animation:none!important}}

@@ -1,0 +1,32 @@
+// Spilleren til fots: gå ut av bilen, gå rundt i byen, gå inn døra på Pizzabakeren og bære pizzaen tilbake.
+import { FREM } from './bil.js';
+const kl = (v, a, b) => Math.min(b, Math.max(a, v)), vri = a => Math.atan2(Math.sin(a), Math.cos(a));
+const person = () => ({ spiller: 1, x: 0, z: 0, y: 0, yaw: 0, v: 0, vx: 0, vz: 0, fase: 0, A: 0, vink: 0, pause: 0, flukt: 0, sint: 0, synlig: 1, h: .98, br: 1, J: [.70, .070, .26], B: [.03, .035, .05], L: [.60, .58, .55], S: .1, re: 0 });
+export class Fots {
+  /** ute: til fots. inne: i pizzeriaen (da gjelder rq, med rommets egne koordinater). har: det spilleren bærer på. */
+  constructor(ter, fys, folk, dor) { Object.assign(this, { ter, fys, folk, dor, q: person(), rq: person(), ute: false, inne: false, har: null, kYaw: 0, meter: 0 }); this.sjafor = { ...person(), A: -1 }; }
+  get aktiv() { return this.inne ? this.rq : this.q; }
+  /** Avstand fra spilleren til nærmeste side av bilen. */
+  get tilBil() { const f = this.fys, q = this.q, x = q.x - f.x, z = q.z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw), a = Math.abs(x * s + z * c - FREM) - 2.27, b = Math.abs(x * c - z * s) - .97; return Math.hypot(Math.max(0, a), Math.max(0, b)); }
+  fritt(x, z) { if (this.folk.vegg(x, z, .4) || this.vann(x, z, this.fys.y)) return false; const f = this.fys; for (const s of f.sh.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8)) || []) if (Math.hypot(x - s[0], z - s[1]) < s[2] + .32) return false; return !f.andre.some(b => { const dx = x - b.x, dz = z - b.z, s = Math.sin(b.yaw), c = Math.cos(b.yaw); return Math.abs(dx * s + dz * c) < b.t.l + .4 && Math.abs(dx * c - dz * s) < b.t.b + .4; }); }
+  vann(x, z, y) { return this.ter.bakke(x, z) < .25 && !this.fys.bro(x, z, y + .5); }
+  hoyde(x, z, y) { const t = this.dor?.trapp(x, z); if (t) return t; const b = this.fys.bro(x, z, y + .6); return b ? b.h : this.ter.topp(x, z); }
+  /** Går ut på førersiden, på siden mot målet hvis det er oppgitt, eller der det er plass. */
+  gaUt(mot) { const f = this.fys, s = Math.sin(f.yaw), c = Math.cos(f.yaw), q = this.q, h = mot && (mot.x - f.x) * c - (mot.z - f.z) * s < 0 ? -1 : 1; for (const [m, a] of [[1.42, .45], [1.42, -.4], [-1.42, .3], [1.42, 1.4], [-1.42, -.9], [0, -2.9], [0, 3.2]]) { const l = m * h; const x = f.x + c * l + s * a, z = f.z - s * l + c * a; if (!this.fritt(x, z)) continue; Object.assign(q, { x, z, y: this.hoyde(x, z, f.y), yaw: f.yaw + (l ? Math.sign(l) * 1.2 : 0), v: 0, vx: 0, vz: 0, A: 0, vink: 0 }); this.ute = true; this.inne = false; this.folk.meg = q; return true; } return false; }
+  settInn() { this.ute = this.inne = false; this.bort(); }
+  bort() { this.folk.meg = null; const i = this.folk.folk.indexOf(this.q); if (i >= 0) this.folk.folk.splice(i, 1); }
+  /** mx mot høyre og my framover på skjermen (-1 til 1), k er kameraets retning. */
+  gange(q, dt, mx, my, k, topp) { const m = Math.min(1, Math.hypot(mx, my)); let v = 0; if (m > .08) { const vil = k - Math.atan2(mx, my), d = vri(vil - q.yaw); q.yaw = vri(q.yaw + d * Math.min(1, dt * 11)); v = topp * (m < .55 ? .5 : 1) * kl(1.2 - Math.abs(d) * .5, .25, 1); } q.v += (v - q.v) * Math.min(1, dt * (v > q.v ? 7 : 11)); if (q.v < .03) q.v = 0;
+    const fart = q.v, x0 = q.x, z0 = q.z; q.x += Math.sin(q.yaw) * fart * dt; q.z += Math.cos(q.yaw) * fart * dt; this.x0 = x0; this.z0 = z0; }
+  etter(q, dt) { const gikk = Math.hypot(q.x - this.x0, q.z - this.z0) / Math.max(dt, 1e-4), v = Math.min(q.v, gikk + .15); q.vx = (q.x - this.x0) / Math.max(dt, 1e-4); q.vz = (q.z - this.z0) / Math.max(dt, 1e-4); const A = v > 2.6 ? 1.6 : v > .15 ? kl(v / 1.35, .45, 1.1) : 0; q.A += (A - q.A) * Math.min(1, dt * 9); const f0 = q.fase; q.fase += dt * v / (v > 2.6 ? 2.2 : 1.45) * 6.283; q.vink += ((this.har ? -1 : 0) - q.vink) * Math.min(1, dt * 9); if (v > .3 && Math.floor(f0 / Math.PI) !== Math.floor(q.fase / Math.PI)) this.skritt?.(this.inne, v); }
+  steg(dt, mx, my, k) {
+    const q = this.q, F = this.folk, f = this.fys, R = .30; this.gange(q, dt, mx, my, k, this.har ? 2.5 : 3.6);
+    for (let n = 0; n < 2; n++) { for (const b of F.kjoretoy()) { const dx = q.x - b.x, dz = q.z - b.z; if (Math.abs(dx) > 9 || Math.abs(dz) > 9 || Math.abs(b.y - q.y) > 2.5) continue; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), la = dx * s + dz * c, lb = dx * c - dz * s, ma = b.l + R, mb = b.b + R; if (Math.abs(la) >= ma || Math.abs(lb) >= mb) continue; if (mb - Math.abs(lb) < ma - Math.abs(la)) { const e = (lb >= 0 ? 1 : -1) * (mb - Math.abs(lb)); q.x += c * e; q.z -= s * e; } else { const e = (la >= 0 ? 1 : -1) * (ma - Math.abs(la)); q.x += s * e; q.z += c * e; } }
+      const i0 = Math.floor(q.x / 8), j0 = Math.floor(q.z / 8); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { for (const w of f.vh.get(i * 4096 + j) || []) { if (w[4] < q.y + .5) continue; const dx = w[2] - w[0], dz = w[3] - w[1], t = kl(((q.x - w[0]) * dx + (q.z - w[1]) * dz) / (dx * dx + dz * dz), 0, 1), ex = q.x - w[0] - dx * t, ez = q.z - w[1] - dz * t, e = Math.hypot(ex, ez); if (e < R && e > 1e-4) { q.x += ex / e * (R - e); q.z += ez / e * (R - e); } } for (const s of f.sh.get(i * 4096 + j) || []) { const ex = q.x - s[0], ez = q.z - s[1], e = Math.hypot(ex, ez), m = s[2] + .22; if (e < m && e > 1e-4) { q.x += ex / e * (m - e); q.z += ez / e * (m - e); } } }
+      const D = this.dor; if (D) for (const p of D.stolper) { const ex = q.x - p[0], ez = q.z - p[1], e = Math.hypot(ex, ez); if (e < .24 && e > 1e-4) { q.x += ex / e * (.24 - e); q.z += ez / e * (.24 - e); } } }
+    if (F.vegg(q.x, q.z, .10) || this.vann(q.x, q.z, q.y) || Math.abs(q.x) > 1262 || Math.abs(q.z) > 1134) { q.x = this.x0; q.z = this.z0; } const y = this.hoyde(q.x, q.z, q.y); q.y += (y - q.y) * Math.min(1, dt * 12); this.etter(q, dt); this.meter += Math.hypot(q.x - this.x0, q.z - this.z0);
+  }
+  stegInne(dt, mx, my, k, rom) { const q = this.rq; this.gange(q, dt, mx, my, k, 2.2); rom.flytt(q); this.etter(q, dt); }
+  /** Sjåføren i setet, tegnet av folk.js. */
+  sett(kamInne) { const f = this.fys, s = this.sjafor, S = Math.sin(f.yaw), C = Math.cos(f.yaw), l = .346, a = FREM - .19; if (this.ute || kamInne) { this.folk.sitter = null; return; } s.x = f.x + C * l + S * a; s.z = f.z - S * l + C * a; s.y = f.y - .60; s.yaw = f.yaw - f.styr * .10; this.folk.sitter = s; }
+}

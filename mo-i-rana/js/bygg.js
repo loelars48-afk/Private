@@ -114,7 +114,7 @@ export function lagBygg(bygg, fas, fasN, ter) {
       d.v.forEach((R, j) => R.forEach((p, k) => {
         const q = R[(k + 1) % R.length], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz); if (L < .05) return;
         const tx = dx / L, tz = dz / L, nx = -tz, nz = tx, t0 = p[2] - b.g, t1 = q[2] - b.g, bn = b.b - b.g, g = d.g[j][k];
-        vegger.push([p[0], p[1], q[0], q[1], Math.max(p[2], q[2])]);
+        vegger.push([p[0], p[1], q[0], q[1], Math.max(p[2], q[2])]); if (b.egen) return;   // veggene tegnes i egen fil
         let du = -1; if (best && best.i === i && best.j === j && best.k === k) { const bw = 2.9, nb = Math.max(1, Math.floor((L - .5) / bw)); du = .25 + (Math.floor(nb * (.2 + .6 * s)) + .5) * (L - .5) / nb;
           if (b.s < 3 || b.s === 6 || (b.s === 3 && s > .3)) lys.push({ x: p[0] + tx * du + nx * .5, y: b.g + 2.5, z: p[1] + tz * du + nz * .5, f: b.s === 0 ? [1, .60, .28] : [1, .80, .55], i: b.s === 0 ? 7 : 11, r: 9 }); }
         if (b.s === 2 && g < 17 && L > 3.5 && t0 > 3) for (let u = Math.min(L / 2, 2.6); u < L; u += 5.6) lys.push({ x: p[0] + tx * u + nx * 1.1, y: b.g + 2.2, z: p[1] + tz * u + nz * 1.1, f: [1, .86, .68], i: 9, r: 10 });

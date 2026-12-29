@@ -17,12 +17,13 @@ python3 -m http.server 8000
 |---|---|
 | W A S D / piltaster | gass, brems/rygg, styring |
 | Mellomrom | håndbrekk |
+| E | ut av og inn i bilen |
 | C | bytt kamera (bak, panser, førersete, lavt) |
 | Dra med musa | se rundt |
 | R | tilbake på veien |
 | M / F / Esc | lyd / bildefrekvens / meny |
 
-**Mobil og nettbrett:** trykk på pilene nede til venstre for å svinge (eller dra i feltet), og hold inne Gass nede til høyre. Brems i ro gir rygging. Knappene kommer fram av seg selv på berøringsskjerm, og grafikken starter på «Lav». Oppløsningen senkes automatisk hvis bildefrekvensen faller under 28. Liggende format gir best oversikt.
+**Mobil og nettbrett:** trykk på pilene nede til venstre for å svinge (eller dra i feltet), og hold inne Gass nede til høyre. Brems i ro gir rygging. Knappen «Gå ut» vises når bilen står stille, og til fots styrer du med sirkelen nede til venstre. Knappene kommer fram av seg selv på berøringsskjerm, og grafikken starter på «Lav». Oppløsningen senkes automatisk hvis bildefrekvensen faller under 28. Liggende format gir best oversikt.
 
 ## Driftpoeng, nordlys og steder
 
@@ -32,6 +33,18 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 - **Nordlys** (`NORD` i `js/delt.js`): bånd i et tenkt plan over byen, med svakt gjenskinn på snø og fjord. En syklus varer 200 sekunder.
 - **Havmannen** (`js/havmann.js`): plassering fra OpenStreetMap, bekreftet av et 6,4 m høyt laserpunkt under én meter unna. Samlet høyde 10,15 m (Store norske leksikon), ni steinblokker (Lokalhistoriewiki), ryggen mot byen. Kroppsformen, den nøyaktige retningen og flomlysene er tolket. Skulpturen er et opphavsrettslig vernet kunstverk av Antony Gormley; avklar bruken før spillet deles offentlig.
 - **Steder**: åtte kjente steder med plassering fra OpenStreetMap, listet i `STEDER` i `js/moro.js`.
+
+## Poeng og oppdrag
+
+- **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
+- **Oppdrag** (`js/oppdrag.js`): ni oppdrag med blå rute på kartet. Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+
+## Til fots og inne på Pizzabakeren
+
+- **Til fots** (`js/fots.js`): spilleren går ut der det er plass, stoppes av vegger, stolper, biler og vann, og kan ikke bli skadet. Er bilen mer enn 28 meter unna, setter «Hent bilen» den på nærmeste vei. Bare Pizzabakeren kan besøkes innvendig; de andre oppdragene hentes fra bilen.
+- **Bygget** (`js/pizzabygg.js`): modellert for hånd etter et skjermbilde fra Google Street View som ble brukt som forelegg. Ingen piksler fra bildet er med. Omriss og høyder kommer fra kart- og laserdata, som bekrefter én etasje over inngangen, to ellers, og pipa. Lasterampe, dører, vinduer og farger følger bildet. Vest- og sørsiden er tolket. `verktoy/bygg_pizzabakeren.py` deler bygget i riktige høyder, rydder plassen foran og flytter stoppestedet.
+- **Lokalet** (`js/pizzarom.js`, `js/pizzeria.js`): oppdiktet innredning. Lyset er beregnet på forhånd av `verktoy/bak_pizza.js` (`node --experimental-default-type=module verktoy/bak_pizza.js 150`). Bildet av rommet bak glasset ute lages av `verktoy/bilde_pizza_inne.js`. Kjør begge på nytt hvis rommet endres.
+- **Før deling:** navnet og merket tilhører Pizzabakeren, og Googles vilkår begrenser bruk av Street View som grunnlag for modeller. Bytt gjerne forelegget med et eget bilde, og avklar navnebruken.
 
 ## Trafikk og folk
 
@@ -52,10 +65,10 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `moro.js` driftpoeng og steder.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
 - `data/`, `tex/`, `modell/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
-- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`.
+- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`.
 
 Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` finnes i GLSL og JavaScript, og de to må være like.
 

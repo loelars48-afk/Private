@@ -44,7 +44,7 @@ export function balkong(N, b, w, a) {
   k(u0 - .02, u1 + .02, v + .98, v + 1.03, D - .06, D + .02, [.32, .33, .34], 4); k(u0 - .02, u0 + .05, v + .98, v + 1.03, 0, D, [.32, .33, .34], 4, 14); k(u1 - .05, u1 + .02, v + .98, v + 1.03, 0, D, [.32, .33, .34], 4, 14); k(u0, u1, v + 1.03, v + 1.07 + .04 * a.h2, D - .05, D + .01, SNO, 1, 15);
 }
 export class Detaljer {
-  constructor(bygg, ter) { this.ter = ter; this.K = new Map(); this.r = 90; this.g = new THREE.Group(); for (const b of bygg) { const k = Math.floor(b.c[0] / R) * 4096 + Math.floor(b.c[1] / R); (this.K.get(k) || this.K.set(k, { l: [], m: null }).get(k)).l.push(b); } }
+  constructor(bygg, ter) { this.ter = ter; this.K = new Map(); this.r = 90; this.g = new THREE.Group(); for (const b of bygg) { if (b.egen) continue; const k = Math.floor(b.c[0] / R) * 4096 + Math.floor(b.c[1] / R); (this.K.get(k) || this.K.set(k, { l: [], m: null }).get(k)).l.push(b); } }
   hus(N, b) {
     const st = b.s, s = b.S, T = this.ter, r = (() => { let q = Math.floor(s * 1e6) + 7; return () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; })(), s2 = fr(s * 57.31), s3 = fr(s * 191.7), tre = st === 0 || st === 4 || (st === 1 && s2 < .30), list = st === 0 ? (s < .17 || (s > .75 && s < .84) ? [.12, .12, .13] : [.74, .74, .71]) : st === 2 ? [.06, .065, .07] : [.55, .55, .54], beslag = [.20, .21, .22], renne = tre && list[0] > .5 ? [.66, .66, .64] : [.09, .092, .095], markise = st === 2 && fr(s * 313.7) < .40, mf = [[.30, .03, .03], [.05, .14, .09], [.05, .08, .17], [.42, .36, .26], [.06, .06, .065]][Math.floor(fr(s * 97.1) * 5)];
     for (const w of b.W) { if (skjult(b, w, .35, Math.min(w.t0, w.t1) - .3)) continue; const k = (...q) => N.kasse(w, ...q), A = apninger(b, w), lm = Math.min(w.t0, w.t1);
