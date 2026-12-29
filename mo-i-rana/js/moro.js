@@ -17,6 +17,18 @@ export class Skrens {
     return this.poeng >= 30 ? { type: 'pagar', poeng: this.poeng } : null;
   }
 }
+/** Poengsummen for turen: ett poeng per meter framover, pluss det som legges til for skrens og steder. */
+export class Tur {
+  constructor(beste = 0) { this.sum = 0; this.beste = this.maal = beste; this.vist = 0; this.px = null; }
+  legg(n) { this.sum += n; }
+  /** Gir true i det øyeblikket en tidligere rekord blir slått. */
+  oppdater(f, dt) {
+    const d = this.px === null ? 0 : Math.hypot(f.x - this.px, f.z - this.pz), v = Math.hypot(f.vx, f.vz); this.px = f.x; this.pz = f.z;
+    if (d < 3 + v * dt * 2 && f.fart > 1.5) this.sum += d;   // flytting til et nytt sted, rygging og tomgang gir ingenting
+    this.vist += (this.sum - this.vist) * Math.min(1, dt * 7); if (this.sum - this.vist < .6) this.vist = this.sum;
+    const ny = this.maal >= 500 && this.sum > this.maal; if (ny) this.maal = Infinity; this.beste = Math.max(this.beste, this.sum); return ny;
+  }
+}
 /** Kjente steder i sentrum. Plassering fra OpenStreetMap; r er hvor nær du må komme (meter). */
 export const STEDER = [['Havmannen', -694.5, 285.5, 66], ['Moholmen', -607, 72, 40], ['Rana museum', -567, -45, 58], ['Meyergården', -325, 51, 45], ['Rådhuset', -130, 172, 42], ['Nordland teater', -119, 276, 40], ['Mo kirke', 68, 322, 48], ['Mo stasjon', -421, 350, 42]];
 /** Nordlysets styrke 0–1: kommer raskt, blafrer og dør ut igjen i løpet av noen minutter. */
