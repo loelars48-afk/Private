@@ -45,7 +45,15 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Kart: © OpenStreetMap-bidragsytere (ODbL) og Overture Maps Foundation
 - Høyder, terreng og laserdata: © Kartverket
 - Materialer, himmel og gran: Poly Haven (CC0)
-- Bil: «Car Concept», Eric Chadwick og Unity Fan, fra Khronos glTF Sample Assets, CC BY 4.0. Omlakkert, med nytt skilt og forenklet geometri
+- Bil: «Ferrari 458 Italia» av vicent091036 (sketchfab.com/models/57bf6cc56931426e87494f554df1dab6), hentet fra eksemplene i three.js. Flere prosjekter oppgir lisensen som CC BY 4.0, men det er ikke kontrollert hos Sketchfab. Sjekk lisensen der før spillet deles offentlig. Usynlige trekanter er fjernet, og materialer, skilt og instrumenter er nye. Spillet er uoffisielt og ikke tilknyttet Ferrari.
 - three.js: MIT, se `lib/LICENSE-three.txt`
 
 Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.
+
+## Bilen
+
+Ferrari 458 med taket nede. Akselavstand, hjul og mål kommer fra modellen. Omtrentlige fabrikktall for motor (570 hk, 540 Nm, 9000 omdreininger), sju gir, vekt og vektfordeling ligger øverst i `js/bil.js`. «Kjørehjelp: På» gir mer vintergrep enn en ekte bakhjulsdrevet bil har; «Av» gir den krevende utgaven.
+
+Modellen lages slik: `verktoy/ferrari.mjs` pakker ut originalen, `verktoy/ferrari_synlig.js` finner hvilke trekanter som kan ses, og `verktoy/ferrari.mjs` skriver `modell/ferrari.glb`. Bruken står øverst i filene.
+
+**Lyd på iPhone:** vanlig nettlyd dempes av lydløs-bryteren. Spillet ber om å regnes som medieavspilling. Hjelper ikke det, har menyen «Test lyd» og «Nei, prøv en annen måte», som sender lyden gjennom en medieavspiller. Valget huskes.
