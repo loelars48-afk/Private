@@ -41,6 +41,14 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 - **Bakken** er delt i ruter, og de som er utenfor bildet hoppes over. Den tegnes etter husene, og himmel og fjord til slutt, så skjult flate ikke regnes ut. Støyen i snøen slås opp i lag 2 av `uNF` (`#define STOYT`) i stedet for å regnes ut. `vn` gjentar seg derfor hver 1024. rute, både i GLSL og JavaScript.
 - **Stolpene** til gatelysene tegnes bare foran kameraet og innen 600 meter. Lyset er med hele veien.
 
+## Motorlyd
+
+Motoren er et ekte opptak av en Ferrari 458 Italia, ikke syntese. `verktoy/bygg_motor.py` finner turtallet i opptaket, retter ut tonehøyden og lager sømløse sløyfer ved faste turtall: tomgang, 2 000–6 900 o/min med gass og 2 700–5 300 uten. I tillegg klippes selve oppstarten og fire smell fra eksosen ut. `js/motorlyd.js` blander sløyfene etter turtall og gass mens du kjører.
+
+- Kilde: «Ferrari 458 Italia with Fi Exhaust - engine and exhaust sound», FiExhaust (YouTube), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_bGvBhSWv1dw).opus), CC BY 3.0. Bearbeidet.
+- Bygges på nytt slik: `python verktoy/bygg_motor.py opptak.wav ffmpeg ut` (44,1 kHz mono). `motor.mp3` legges i `lyd/` og `motor.json` i `data/`.
+- Over 6 900 o/min strekkes den høyeste sløyfa, fordi opptaket stopper der.
+
 ## Musikk
 
 `js/musikk.js` spiller seks innspilte låter fra `musikk/`, én om gangen. Lydstyrken er jevnet ut til omtrent −16 LUFS, motoren dempes litt når musikken er på, og en begrenser hindrer at summen klipper. Til fots dempes musikken med avstanden til bilen, og inne på Pizzabakeren er den svak. `LAATER` er lista, og `STYRKE` er valgene i menyen.
@@ -103,7 +111,7 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 ## Filer
 
 - `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `kjente.js` kjente bygg, `mistet.js` tingene til Havmannen og taxiskiltet, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
-- `data/`, `tex/`, `modell/`, `musikk/` – ferdige data som spillet laster.
+- `data/`, `tex/`, `modell/`, `musikk/`, `lyd/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
 - `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`, `bygg_satellitt.py`.
 

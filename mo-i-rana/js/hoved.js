@@ -8,6 +8,7 @@ import * as T from './ting.js';
 import { Fysikk, lagBil, FREM } from './bil.js';
 import { Post } from './post.js';
 import { Lyd } from './lyd.js';
+import { hentMotor } from './motorlyd.js'; hentMotor().catch(() => { });
 import { LAATER, BLAND, STYRKE } from './musikk.js';
 import { Trafikk, lagParkerte, lastBiler } from './trafikk.js';
 import { Folk } from './folk.js';
@@ -197,7 +198,7 @@ if (/iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel
 $('bKam').onclick = nesteKamera; $('bVei').onclick = tilVeien;
 if (document.fullscreenEnabled) { $('bFull').hidden = false; $('bFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation?.lock?.('landscape'); } } catch { if (!document.fullscreenElement) $('bFull').hidden = true; } }; }
 function meny(p) { if (!spiller) return; slipp(); pause = p; $('meny').hidden = !p; $('meny').scrollTop = 0; document.body.classList.toggle('pause', p); if (p) { lagreTur(); visRekord(); visValgOppdrag(); } ned.clear(); lyd?.demp(p || valg.lyd === 'Av', spillerMusikk()); if (p) $('fortsett').focus(); else $('lerret').focus?.(); }
-$('bMeny').onclick = () => meny(true); $('fortsett').onclick = () => meny(false); $('kjor').onclick = () => { if (!klar) return; spiller = true; fys.rus = 1; $('start').classList.add('borte'); setTimeout(() => $('start').hidden = true, 800); $('hud').hidden = false; $('kjor').blur(); try { if (!lyd) { lyd = new Lyd(null, touch ? .7 : .5); settMusikk(valg.musikk); if (hentL('lydvei', '') === 'media') lyd.bytt(true); } lyd.vekk(); if (valg.lyd === 'Av') lyd.demp(true); } catch (e) { console.warn('Uten lyd:', e.message); lyd = { oppdater() { }, demp() { }, vekk() { }, tut() { throw e; }, pling() { } }; } };
+$('bMeny').onclick = () => meny(true); $('fortsett').onclick = () => meny(false); $('kjor').onclick = () => { if (!klar) return; spiller = true; $('start').classList.add('borte'); setTimeout(() => $('start').hidden = true, 800); $('hud').hidden = false; $('kjor').blur(); try { if (!lyd) { lyd = new Lyd(null, touch ? .7 : .6); lyd.motor.start(); settMusikk(valg.musikk); if (hentL('lydvei', '') === 'media') lyd.bytt(true); } lyd.vekk(); if (valg.lyd === 'Av') lyd.demp(true); } catch (e) { console.warn('Uten lyd:', e.message); lyd = { oppdater() { }, demp() { }, vekk() { }, tut() { throw e; }, pling() { } }; } };
 for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => lyd?.vekk(), true);   // vekk lyden igjen etter samtale eller appbytte
 document.addEventListener('visibilitychange', () => { if (document.hidden && spiller) meny(true); });
 window.claude?.hot?.snapshot?.(() => fys ? { x: fys.x, z: fys.z, yaw: fys.yaw } : {});

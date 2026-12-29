@@ -1,5 +1,6 @@
-// Syntetisk lyd: motor, dekkstøy avhengig av føre, vind og støt. Motoren har nok mellomtone til å høres i en telefonhøyttaler.
+// Lyden i spillet: motor fra ekte opptak (motorlyd.js), dekkstøy avhengig av føre, vind, støt og signaler.
 import { Musikk } from './musikk.js';
+import { Motorlyd } from './motorlyd.js';
 /** Et halvt sekund uhørbar lyd som lydfil. Spilles den i løkke, regner iPhone siden som en medieavspiller og lar lyden gå selv om telefonen står på lydløs.
  *  Full samplingsrate og bitte lite støy, så telefonen verken senker lydkvaliteten eller regner den som taus. */
 function stillhet() { const n = 22050, b = new Uint8Array(44 + n * 2), d = new DataView(b.buffer), t = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0)); t(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 44100, true); d.setUint32(28, 88200, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); t(36, 'data'); d.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, (Math.random() * 3 | 0) - 1, true); let q = ''; for (let i = 0; i < b.length; i += 8192) q += String.fromCharCode(...b.subarray(i, i + 8192)); const a = new Audio('data:audio/wav;base64,' + btoa(q)); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); a.disableRemotePlayback = true; return a; }
@@ -15,20 +16,15 @@ export class Lyd {
     const G = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (type, f, q, v = 0) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.gain.value = v; return x; };
     const st = (type, f, q, ut = M) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; const x = F(type, f, q), g = G(0); s.connect(x).connect(g).connect(ut); s.start(0, Math.random()); return { F: x, g }; };
     this.vaat = st('bandpass', 2400, .5); this.sno = st('bandpass', 620, .6); this.knas = st('bandpass', 1900, .8); this.vind = st('lowpass', 700, .3); this.skrens = st('bandpass', 1100, 1.6); this.andre = st('bandpass', 480, .5);
-    // motor: V8 med flat veivaksel. Grunntonen er halve tenningsfrekvensen; annenhver overtone er svak, så tenningene dominerer og lyden blir lys og hard
-    const N = 96, re = new Float32Array(N), im = new Float32Array(N); for (let n = 1; n < N; n++) { const a = (n % 2 ? .26 : 1) / Math.pow(n, .56), f = n * n * 2.399; re[n] = a * Math.cos(f); im[n] = a * Math.sin(f); } const w = c.createPeriodicWave(re, im);
-    const inn = G(.9), vri = c.createWaveShaper(), k = new Float32Array(513); for (let i = 0; i < 513; i++) k[i] = Math.tanh((i / 256 - 1) * 2.2); vri.curve = k; this.mf = F('lowpass', 900, .5); this.mg = G(0);
-    inn.connect(vri).connect(F('highpass', 55, .6)).connect(F('peaking', 520, .9, 6)).connect(F('peaking', 1500, 1.0, 6)).connect(this.mf).connect(this.mg).connect(M);
-    this.o = [[1, .8], [1.004, .35]].map(([kk, g]) => { const o = c.createOscillator(); o.setPeriodicWave(w); o.connect(G(g)).connect(inn); o.start(); return { o, k: kk }; });
-    // innsug: støy som pulserer i takt med tenningen
-    const puls = G(.5), lfo = this.lfo = c.createOscillator(), dyb = G(.5); lfo.connect(dyb).connect(puls.gain); lfo.start(); puls.connect(M); this.sug = st('bandpass', 900, .9, puls); this.t = 950; this.musikk = new Musikk(c, ut, ctx ? null : stillhet());
+    // andre biler: samme motoropptak, dempet av avstanden
+    this.fjernF = F('lowpass', 420, .4); this.fjernG = G(0); this.fjernF.connect(this.fjernG).connect(M); this.motor = new Motorlyd(c, M, this.fjernF); this.t = 950; this.musikk = new Musikk(c, ut, ctx ? null : stillhet());
   }
   /** ute er 1 i bilen og lavere jo lenger unna den spilleren går til fots. */
   oppdater(f, dt, hum = 0, ute = 1) {
     const c = this.c, t = c.currentTime, v = Math.abs(f.fart), s = (p, x, k = .08) => p.setTargetAtTime(x, t, k); this.t = f.rpm || 950; const rs = Math.sin(Math.min(1, f.rus || 0) * Math.PI), drag = Math.max(f.gass, rs);
-    const tenn = this.t / 60 * 4; for (const { o, k } of this.o) s(o.frequency, tenn * .5 * k, .02); s(this.lfo.frequency, tenn * .5, .02); s(this.mf.frequency, 700 + this.t * .42 + drag * 2600); s(this.mg.gain, (.095 + drag * .13 + this.t / 90000) * ute); s(this.sug.g.gain, (.02 + drag * .14 + this.t / 120000) * ute); s(this.sug.F.frequency, 650 + this.t * .16);
+    this.motor.oppdater(this.t, drag, f.skift > 0 && v > 3, ute, hum);
     const l = f.sno > .14, w = f.fore === 'Våt asfalt' || f.fore[1] === 'l'; s(this.vaat.g.gain, w ? Math.min(.20, v * .008) : 0); s(this.vaat.F.frequency, 1500 + v * 60); s(this.sno.g.gain, w ? v * .001 : Math.min(l ? .36 : .20, v * (l ? .032 : .014))); s(this.sno.F.frequency, 420 + v * 18); s(this.knas.g.gain, w ? 0 : Math.min(l ? .16 : .09, v * (l ? .014 : .007))); s(this.vind.g.gain, Math.min(.24, v * v * .00026)); s(this.skrens.g.gain, f.slipp > .25 ? (f.slipp - .25) * (w ? .16 : .07) : 0, .04);
-    s(this.andre.g.gain, Math.min(.30, hum * .42), .12); s(this.andre.F.frequency, 380 + Math.min(1.2, hum) * 420, .12);
+    s(this.andre.g.gain, Math.min(.12, hum * .16), .12); s(this.fjernG.gain, Math.min(.34, hum * .5), .12); s(this.fjernF.frequency, 300 + Math.min(1.2, hum) * 420, .12); s(this.andre.F.frequency, 380 + Math.min(1.2, hum) * 420, .12);
     if (f.stot > .06) { const g = c.createGain(), b = c.createBufferSource(), F = c.createBiquadFilter(); b.buffer = this.b; F.type = 'lowpass'; F.frequency.value = 500 + f.stot * 900; g.gain.setValueAtTime(Math.min(1, f.stot * 1.6), t); g.gain.exponentialRampToValueAtTime(.001, t + .28); b.connect(F).connect(g).connect(this.m); b.start(t, Math.random()); b.stop(t + .3); }
   }
   /** Nettleseren kan sette lyden på vent, for eksempel etter en telefonsamtale eller et appbytte. */
