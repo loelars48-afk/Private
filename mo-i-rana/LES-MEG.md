@@ -72,7 +72,7 @@ Låtene med CC BY må krediteres. Det gjøres nederst i menyen, som også viser 
 
 - `B` kobler et bygg (midtpunktet i `data/bygg.json`) til oppskrifter per himmelretning. `O` er oppskriftene. `uKj` sender dem til `fasade()` i `js/bygg.js`, og `kjApninger()` gir de samme vinduene til `js/detalj.js`. De to må være like.
 - Bildene er fra 2004–2024, så noen bygg kan ha endret seg. Sider som ikke er på bildene, er tolket.
-- Koblingen fra bilde til bygg er gjort etter posisjon og form. Minst sikker er stasjonen, som er valgt fordi den er åttekantet og ligger ved sporet.
+- Koblingen fra bilde til bygg er gjort etter posisjon og form. Rådhuset fant vi ikke bilde av, så fasaden der er tolket. Minst sikker er stasjonen, som er valgt fordi den er åttekantet og ligger ved sporet.
 - Lyktestolpene med tre kuler finnes på bildene fra gågata og parken. Den nøyaktige plasseringen er tolket.
 
 ## Til fots og inne på Pizzabakeren
