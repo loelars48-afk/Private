@@ -10,9 +10,15 @@ export const U = {
   uNord: { value: 0 }, uNordL: { value: new THREE.Vector3() }, uStoyT: { value: null },
   uBakPos: { value: new THREE.Vector3() }, uBakRetn: { value: new THREE.Vector3(0, 0, 1) }, uBakI: { value: 0 }
 };
+// vn er verdistøy på et rutenett som gjentar seg hver 1024. rute. Med STOYT slås den opp i lag 2 av uNF (se hoved.js) i stedet for å regnes ut – samme tall, langt raskere.
 export const STOY = /* glsl */`
 float h21(ivec2 p){ uint h=uint(p.x)*374761393u+uint(p.y)*668265263u; h=(h^(h>>13u))*1274126177u; return float((h^(h>>16u))&65535u)/65535.; }
-float vn(vec2 p){ vec2 f=floor(p), t=p-f; ivec2 i=ivec2(f); t=t*t*(3.-2.*t); return mix(mix(h21(i),h21(i+ivec2(1,0)),t.x),mix(h21(i+ivec2(0,1)),h21(i+ivec2(1,1)),t.x),t.y); }
+#ifdef STOYT
+uniform highp sampler2DArray uNF;
+float vn(vec2 p){ vec2 f=floor(p), t=p-f; t=t*t*(3.-2.*t); f-=1024.*floor(f/1024.); return textureLod(uNF,vec3((f+t+.5)/1024.,2.),0.).x; }
+#else
+float vn(vec2 p){ vec2 f=floor(p), t=p-f; ivec2 i=ivec2(f)&1023, j=(ivec2(f)+1)&1023; t=t*t*(3.-2.*t); return mix(mix(h21(i),h21(ivec2(j.x,i.y)),t.x),mix(h21(ivec2(i.x,j.y)),h21(j),t.x),t.y); }
+#endif
 `;
 export const KART = /* glsl */`
 uniform sampler2D uVei, uFlate;
@@ -24,7 +30,8 @@ vec3 veiD(vec2 p){ vec3 t=textureLod(uVei,kuv(p),0.).rgb; return inne(p)>1.?vec3
 vec3 flateD(vec2 p){ vec3 t=textureLod(uFlate,kuv(p),0.).rgb; return inne(p)>1.?vec3((t.r*2.-1.)*6.,(t.g*2.-1.)*6.,t.b):vec3(6.,6.,1.); }
 // snødybde og brøytekant oppå bakken
 float snoH(vec2 p, vec3 v, vec3 f){
-  float g=min(f.x,f.y), s=min(v.x,g), n=vn(p*.45)*.6+vn(p*1.7)*.4;
+  float g=min(f.x,f.y), s=min(v.x,g); if(s>3.2) return .32; if(v.x<-1.||(s<0.&&v.x>1.3)) return 0.;       // midt på vei, fortau og i dyp snø er flaten jevn
+  float n=vn(p*.45)*.6+vn(p*1.7)*.4;
   float a=(s-.95)/.6, b=(v.x-.12)/.28, h=.32*smoothstep(0.,.7,s);
   if(s>0.) h+=(.16+.62*n*n+.12*v.z+.15*(vn(p*4.3)-.4))*exp(-a*a);
   h+=.17*n*exp(-b*b)*smoothstep(.1,-.35,g);
@@ -33,10 +40,11 @@ float snoH(vec2 p, vec3 v, vec3 f){
 `;
 // Snødybden finnes også i JavaScript (fysikken) og må gi samme svar som koden over.
 export function h21(x, y) { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) & 65535) / 65535; }
-export function vn(x, y) { const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return (h21(i, j) * (1 - a) + h21(i + 1, j) * a) * (1 - b) + (h21(i, j + 1) * (1 - a) + h21(i + 1, j + 1) * a) * b; }
+export function vn(x, y) { let i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); const k = (i + 1) & 1023, l = (j + 1) & 1023; i &= 1023; j &= 1023; return (h21(i, j) * (1 - a) + h21(k, j) * a) * (1 - b) + (h21(i, l) * (1 - a) + h21(k, l) * a) * b; }
 export const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function snoH(x, z, sR, tr, sG, sP) {
-  const g = Math.min(sG, sP), s = Math.min(sR, g), n = vn(x * .45, z * .45) * .6 + vn(x * 1.7, z * 1.7) * .4, a = (s - .95) / .6, b = (sR - .12) / .28;
+  const g = Math.min(sG, sP), s = Math.min(sR, g); if (s > 3.2) return .32; if (sR < -1 || (s < 0 && sR > 1.3)) return 0;
+  const n = vn(x * .45, z * .45) * .6 + vn(x * 1.7, z * 1.7) * .4, a = (s - .95) / .6, b = (sR - .12) / .28;
   let h = .32 * ss(0, .7, s); if (s > 0) h += (.16 + .62 * n * n + .12 * tr + .15 * (vn(x * 4.3, z * 4.3) - .4)) * Math.exp(-a * a);
   return h + .17 * n * Math.exp(-b * b) * (1 - ss(-.35, .1, g));
 }

@@ -31,7 +31,7 @@ h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;le
 #knapper button{padding:0 18px;border-radius:6px;background:rgba(10,18,32,.55);font-weight:600;font-size:16px}
 #melding{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);margin:0;font-size:20px;font-weight:600;opacity:0;transition:opacity .4s;text-align:center}
 #melding.vis{opacity:1}
-#fps{position:absolute;right:24px;top:78px;margin:0;font-size:14px}
+#fps{position:absolute;right:24px;top:78px;margin:0;font-size:14px;white-space:pre-line;text-align:right;line-height:1.4}
 #meny{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px) auto;width:min(430px,100%);overflow:auto;padding:30px clamp(20px,4vw,34px);background:rgba(10,17,31,.93)}
 h2{margin:0 0 18px;font-size:34px;line-height:1.05}
 fieldset{border:0;margin:0 0 18px;padding:0}legend{padding:0 0 7px;font-weight:600;font-size:16px}
@@ -60,7 +60,7 @@ body.pause :is(#maler,#knapper,#skilt,#melding){visibility:hidden}
 .touch #fart{font-size:46px}
 .touch #maler span{font-size:16px}
 .touch #fore{font-size:14px;margin-top:0}
-.touch #fps{left:14px;right:auto;top:132px}
+.touch #fps{left:14px;right:auto;top:132px;text-align:left}
 .touch #melding{bottom:34%}
 .touch #styre{display:grid!important;place-items:center;position:absolute;left:22px;bottom:20px;width:min(34vw,270px);height:116px;border-radius:58px;background:rgba(10,18,32,.34);box-shadow:inset 0 0 0 2px rgba(244,246,248,.34);pointer-events:auto;touch-action:none}
 #styre::before,#styre::after{content:"";position:absolute;top:50%;width:20px;height:20px;border:solid #f4f6f8;border-width:5px 0 0 5px;transition:border-color .1s}
@@ -80,7 +80,7 @@ body.pause :is(#maler,#knapper,#skilt,#melding){visibility:hidden}
 #pGass.nede{background:var(--varm)!important}
 #bFull{width:100%;border-radius:6px;background:rgba(255,255,255,.12);margin:0 0 20px}
 body.pause :is(#styre,#pedaler,#kart){visibility:hidden}
-@media(orientation:portrait){.touch #skilt{left:14px;top:136px;max-width:calc(100vw - 28px)}.touch #fps{top:262px}.touch #styre{width:calc(100vw - 260px);min-width:150px;left:18px;height:104px;bottom:30px}.touch #pedaler{right:12px;bottom:26px}.touch #maler{left:18px;bottom:146px;transform:none;text-align:left}.touch #knapper{flex-direction:column}.touch #melding{bottom:42%;width:90%}}
+@media(orientation:portrait){.touch #skilt{left:14px;top:136px;max-width:calc(100vw - 28px)}.touch #fps{top:14px;left:136px;font-size:12px;line-height:1.25;max-width:calc(100vw - 242px)}.touch #styre{width:calc(100vw - 260px);min-width:150px;left:18px;height:104px;bottom:30px}.touch #pedaler{right:12px;bottom:26px}.touch #maler{left:18px;bottom:146px;transform:none;text-align:left}.touch #knapper{flex-direction:column}.touch #melding{bottom:42%;width:90%}}
 @media(max-height:430px){.touch h1{font-size:44px}.touch #under{margin:8px 0 16px}.touch #grep{margin-top:16px}.touch #start{padding-block:18px}}
 @media(orientation:portrait) and (max-width:400px){.touch #pedaler{width:164px}#pedaler button{width:78px!important}.touch #styre{min-width:0;width:calc(100vw - 202px);left:14px}#styre::before{left:11px}#styre::after{right:11px}#ratt{width:58px;height:58px}.touch #maler{left:14px}.touch #fart{font-size:40px}#pHaand{font-size:13px!important}}
 .utg{margin:16px 0 0;font-size:13px;opacity:.7}

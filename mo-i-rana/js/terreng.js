@@ -15,7 +15,7 @@ float topp(vec2 p){ float h=bakkeH(p); if(inne(p)>4.) h+=snoH(p,veiD(p),flateD(p
 `;
 // Overflaten på vei, fortau og snø – brukes også av brodekkene.
 export const FLATE = /* glsl */`
-uniform sampler2D tAsfN,tSnoN,tFjell,uN0; uniform mediump sampler2DArray tAS; uniform highp sampler2DArray uNF;   // tAS: asfalt, snø
+uniform sampler2D tAsfN,tSnoN,tFjell,uN0; uniform mediump sampler2DArray tAS;   // asfalt, snø. Materialet må ha def '#define STOYT' (støy fra tekstur)
 struct Fl{ vec3 a; float r; vec3 n; float w; };
 Fl flate(vec2 p, vec3 v, vec3 f, float sno, float lod){
   float n1=vn(p*.23), n2=vn(p*.9+31.), n3=vn(p*3.7), n4=vn(p*.05+7.);
@@ -37,7 +37,7 @@ Fl flate(vec2 p, vec3 v, vec3 f, float sno, float lod){
     bar*=1.-max(park*(1.-smoothstep(.62,.8,n1*.5+n4*.5)*.8),gang);
     vec3 pakk=mix(vec3(.46,.48,.52),vec3(.74,.77,.82),n1*.35+strek*.35+fin*.16+n5*.14); pakk=mix(pakk,vec3(.40,.375,.35),(.18+.5*tr)*n2*spor*.8);
     float is=smoothstep(.55,.85,vn(p*.31+90.)*.7+spor*.32)*(1.-gang*.6); pakk*=1.-is*.28;
-    float grus=smoothstep(.70,.92,vn(p*63.))*smoothstep(.35,.7,n2*.6+n4*.6)*gang; pakk=mix(pakk,vec3(.20,.18,.165),grus*.6*lod); pakk*=1.-.10*gang;              // strøsingel på fortau
+    float grus=gang<=0.?0.:smoothstep(.70,.92,vn(p*63.))*smoothstep(.35,.7,n2*.6+n4*.6)*gang; pakk=mix(pakk,vec3(.20,.18,.165),grus*.6*lod); pakk*=1.-.10*gang;              // strøsingel på fortau
     float vat=smoothstep(.25,.8,n1*.6+n4*.6+spor*.25);
     vec3 asf=aA*aA*mix(.42,.16,vat); float pr=mix(.62,.40,is), ar=mix(.42,.13,vat)+(1.-lod)*.06;
     vec3 pn=vec3((sN.x-.5)*1.3+(n5-.5)*.16,0.,(sN.y-.5)*1.3+(vn(p*13.+50.)-.5)*.16)*mix(1.,.4,is)+vec3(.71,0.,-.71)*(fin2-fin)*.5*(1.-gang)*(1.-park*.5), an=vec3((aN.x-.5),0.,(aN.y-.5))*mix(.7,.12,vat);
@@ -46,6 +46,7 @@ Fl flate(vec2 p, vec3 v, vec3 f, float sno, float lod){
   }
   o.n*=lod; return o;
 }`;
+const FR = new THREE.Frustum(), MA = new THREE.Matrix4(), BO = new THREE.Box3();
 export class Terreng {
   constructor(d) { Object.assign(this, d); }
   bil2(a, w, h, x, y) { x = Math.min(Math.max(x, 0), w - 1.001); y = Math.min(Math.max(y, 0), h - 1.001); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * w + i; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + w] * (1 - u) + a[k + w + 1] * u) * v; }
@@ -75,8 +76,13 @@ export class Terreng {
   lagMesh(tx, N = 160) {
     const g = (hull) => {
       const p = [], ix = [], n1 = N + 1, k = N / 2, q = N / 4 - 1; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) p.push(i - k, 0, j - k);
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = i - k, b = j - k; if (hull && a >= -q && a < q && b >= -q && b < q) continue; const v = j * n1 + i; (i + j) & 1 ? ix.push(v, v + n1, v + 1, v + 1, v + n1, v + n1 + 1) : ix.push(v, v + n1, v + n1 + 1, v, v + n1 + 1, v + 1); }
-      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(p.length).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); G.setIndex(ix); return G;
+      const B = 4, d = N / B, R = [], pa = new THREE.Float32BufferAttribute(p, 3), na = new THREE.Float32BufferAttribute(new Float32Array(p.length).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3);
+      for (let t = 0; t < B * B; t++) {                                       // 4 × 4 ruter, så det som er utenfor bildet kan hoppes over
+        const x0 = (t % B) * d, y0 = (t / B | 0) * d, start = ix.length; let c0 = N, c1 = 0, e0 = N, e1 = 0;
+        for (let j = y0; j < y0 + d; j++) for (let i = x0; i < x0 + d; i++) { const a = i - k, b = j - k; if (hull && a >= -q && a < q && b >= -q && b < q) continue; const v = j * n1 + i; c0 = Math.min(c0, i); c1 = Math.max(c1, i + 1); e0 = Math.min(e0, j); e1 = Math.max(e1, j + 1); (i + j) & 1 ? ix.push(v, v + n1, v + 1, v + 1, v + n1, v + n1 + 1) : ix.push(v, v + n1, v + n1 + 1, v, v + n1 + 1, v + 1); }
+        if (ix.length > start) R.push({ start, n: ix.length - start, b: [c0 - k - 1, c1 - k + 1, e0 - k - 1, e1 - k + 1] });
+      }
+      const ia = new THREE.Uint32BufferAttribute(ix, 1); return R.map(r => { const G = new THREE.BufferGeometry(); G.setAttribute('position', pa); G.setAttribute('normal', na); G.setIndex(ia); G.setDrawRange(r.start, r.n); return { G, b: r.b }; });
     };
     const vert = /* glsl */`
       float sk=modelMatrix[0][0]; float mo=clamp((max(abs(position.x),abs(position.z))-${(N * .36).toFixed(1)})/${(N * .11).toFixed(1)},0.,1.);
@@ -84,22 +90,22 @@ export class Terreng {
       transformed=vec3(position.x-od.x*mo,topp(pq),position.z-od.y*mo);`;
     const uniforms = tx;
     const m = koble(new THREE.MeshStandardMaterial({ roughness: 1 }), {
-      navn: 'terreng', uniforms, vpars: STOY + KART + HOYDE, vert,
+      navn: 'terreng', def: '#define STOYT\n', uniforms, vpars: STOY + KART + HOYDE, vert,
       pars: FLATE + /* glsl */`
         vec2 bakkeN(vec2 p){ float e=inne(p), m=5120.-max(abs(p.x),abs(p.y)); vec2 n=vec2(0.);
-          if(e<60.){ n=texture(uNF,vec3((p+5120.)/10240.,0.)).xy; if(m<300.) n=mix(texture(uNF,vec3((p+20480.)/40960.,1.)).xy,n,clamp(m/300.,0.,1.)); }
+          if(e<60.){ n=texture(uNF,vec3(clamp((p+5120.)/10240.,.0005,.9995),0.)).xy; if(m<300.) n=mix(texture(uNF,vec3(clamp((p+20480.)/40960.,.0005,.9995),1.)).xy,n,clamp(m/300.,0.,1.)); }
           vec2 q=texture2D(uN0,kuv(p)).xy; return mix(n,q,clamp(e/60.,0.,1.)); }
         vec3 tN,tNM; float tR,tW,tSV;`,
       kart: /* glsl */`
         { vec2 p=vVP.xz; float av=distance(vVP,uKam); vec3 v=veiD(p), f=flateD(p); float lod=1.-smoothstep(25.,140.,av); vec2 bn=bakkeN(p); float br=length(bn); Fl o;
           if(av<700.&&inne(p)>2.){ o=flate(p,v,f,0.,lod);
-            if(av<160.){ float e=.12, s0=snoH(p,v,f); vec2 px=p+vec2(e,0.), pz=p+vec2(0.,e); vec2 g=vec2(snoH(px,veiD(px),flateD(px))-s0,snoH(pz,veiD(pz),flateD(pz))-s0)/e; bn-=clamp(g,-1.25,1.25)*(1.-smoothstep(90.,160.,av)); }
+            float s=min(v.x,min(f.x,f.y)); if(av<160.&&v.x>-1.13&&s<3.33&&(s>-.13||v.x<1.43)){ float e=.12, s0=snoH(p,v,f); vec2 px=p+vec2(e,0.), pz=p+vec2(0.,e); vec2 g=vec2(snoH(px,veiD(px),flateD(px))-s0,snoH(pz,veiD(pz),flateD(pz))-s0)/e; bn-=clamp(g,-1.25,1.25)*(1.-smoothstep(90.,160.,av)); }
           } else { o.a=mix(vec3(.80,.84,.90),vec3(.5,.52,.55),smoothstep(.4,-.6,min(v.x,min(f.x,f.y)))); o.r=.85; o.n=vec3(0.); o.w=0.; }
-          float hh=vVP.y, nz=vn(p*.011)*.6+vn(p*.047)*.4, nf=vn(p*.21);
+          vec3 bA=texture2D(tFjell,p*.12).rgb; if(br>.2||inne(p)<-2.){ float hh=vVP.y, nz=vn(p*.011)*.6+vn(p*.047)*.4, nf=vn(p*.21);
           // skog, bjørkebelte og berg i fjellsidene
           float skog=(1.-smoothstep(230.,430.,hh+nz*190.))*smoothstep(-2.,-40.,inne(p))*smoothstep(3.,14.,hh)*smoothstep(.27,.52,nz+nf*.16+br*.22);
           o.a=mix(o.a,mix(vec3(.045,.058,.055),vec3(.30,.33,.37),smoothstep(.45,.9,nf*.7+vn(p*.9)*.3)),skog*.93);
-          float berg=smoothstep(.75,1.35,br+(nz-.5)*.7+(nf-.5)*.4)*step(av<700.?.6:.0,min(v.x,min(f.x,f.y))+(av<700.?0.:9.)); vec3 bA=texture2D(tFjell,p*.12).rgb; o.a=mix(o.a,bA*dot(bA,vec3(.33))*vec3(.62,.66,.74),berg*(1.-skog)); o.r=mix(o.r,.8,berg);
+          float berg=smoothstep(.75,1.35,br+(nz-.5)*.7+(nf-.5)*.4)*step(av<700.?.6:.0,min(v.x,min(f.x,f.y))+(av<700.?0.:9.)); o.a=mix(o.a,bA*dot(bA,vec3(.33))*vec3(.62,.66,.74),berg*(1.-skog)); o.r=mix(o.r,.8,berg); }
           diffuseColor.rgb=o.a; tR=o.r; tW=o.w; tSV=f.z; tNM=normalize(vec3(bn.x,1.,bn.y)); tN=normalize(vec3(bn.x+o.n.x,1.,bn.y+o.n.z)); }`,
       rough: 'roughnessFactor=tR;', normal: 'normal=normalize((viewMatrix*vec4(tN,0.)).xyz); gNM=normalize((viewMatrix*vec4(tNM,0.)).xyz); gMyk=.72*smoothstep(.45,.70,tR);', myk: 1,
       ao: 'tSV*(.06+.94*(nar2()))', refl: 'tW'
@@ -108,8 +114,12 @@ export class Terreng {
       float nar2(){ vec3 a=(uBilInv*vec4(vVP,1.)).xyz; vec2 q=abs(a.xz)-vec2(.72,1.95); float d=length(max(q,0.))+min(max(q.x,q.y),0.); return a.y>2.||a.y<-2.?1.:smoothstep(-.45,.62,d); }
       float bilSkygge(vec3 L){`); };
     this.niva = []; const g0 = g(false), g1 = g(true); this.gruppe = new THREE.Group(); let s = N >= 160 ? .125 : .25;
-    for (let i = 0; s * N / 2 < 21000; i++, s *= 2) { const q = new THREE.Mesh(i ? g1 : g0, m); q.scale.set(s, 1, s); q.frustumCulled = false; q.receiveShadow = s < 5; q.castShadow = false; this.niva.push(q); this.gruppe.add(q); }
+    for (let i = 0; s * N / 2 < 21000; i++, s *= 2) { const q = new THREE.Group(); q.scale.set(s, 1, s); q.deler = (i ? g1 : g0).map(({ G, b }) => { const d = new THREE.Mesh(G, m); d.frustumCulled = false; d.receiveShadow = s < 5; d.renderOrder = 5; d.b = b; q.add(d); return d; }); this.niva.push(q); this.gruppe.add(q); }
     this.materiale = m; return this.gruppe;
   }
-  oppdater(p) { for (const q of this.niva) { const s = q.scale.x * 2; q.position.set(Math.round(p.x / s) * s, 0, Math.round(p.z / s) * s); } }
+  /** Flytter klippekartet til p. Med kamera (oppdaterte matriser) skjules rutene som er utenfor bildet. */
+  oppdater(p, kam) {
+    if (kam) FR.setFromProjectionMatrix(MA.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse));
+    for (const q of this.niva) { const k = q.scale.x, s = k * 2, x = Math.round(p.x / s) * s, z = Math.round(p.z / s) * s; q.position.set(x, 0, z); if (kam) for (const d of q.deler) { BO.min.set(x + d.b[0] * k, -80, z + d.b[2] * k); BO.max.set(x + d.b[1] * k, 2200, z + d.b[3] * k); d.visible = FR.intersectsBox(BO); } }
+  }
 }
