@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Kjør i Mo i Rana</title>
+<meta name="claude:search" content="Bilspill i nettleseren: fri kjøring gjennom Mo i Rana sentrum en vinterkveld med snø, gatelys og våt asfalt. Byen er bygget av åpne kart- og laserdata, med ekte gater, hus, trær og fjell. Styres med tastatur. Kjøresimulator, åpen verden, 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="lerret"></canvas>
+<div id="hud" hidden>
+  <div id="skilt"><span id="gate"></span></div>
+  <canvas id="kart" width="400" height="400" aria-label="Kart over gatene rundt bilen"></canvas>
+  <div id="maler"><strong id="fart">0</strong><span>km/t</span><em id="fore"></em></div>
+  <div id="knapper"><button id="bMeny" type="button">Meny</button></div>
+  <p id="melding" role="status"></p>
+  <p id="fps" hidden></p>
+</div>
+<main id="start">
+  <h1>Mo i Rana</h1>
+  <p id="under">En vinterkveld i sentrum. Kjør hvor du vil.</p>
+  <button id="kjor" type="button" disabled><span id="fyll"></span><b id="kjorT">Laster byen</b></button>
+  <dl id="taster">
+    <div><dt>W A S D</dt><dd>gass, brems og styring (eller piltaster)</dd></div>
+    <div><dt>Mellomrom</dt><dd>håndbrekk</dd></div>
+    <div><dt>C</dt><dd>bytt kamera</dd></div>
+    <div><dt>R</dt><dd>tilbake på veien</dd></div>
+    <div><dt>M</dt><dd>lyd av og på</dd></div>
+    <div><dt>Esc</dt><dd>meny</dd></div>
+  </dl>
+</main>
+<section id="meny" hidden aria-label="Meny">
+  <h2>Pause</h2>
+  <button id="fortsett" type="button">Kjør videre</button>
+  <fieldset><legend>Grafikk</legend><div class="valg" id="vKval"></div></fieldset>
+  <fieldset><legend>Snøfall</legend><div class="valg" id="vSno"></div></fieldset>
+  <fieldset><legend>Billakk</legend><div class="valg" id="vFarge"></div></fieldset>
+  <fieldset><legend>Kjørehjelp</legend><div class="valg" id="vHjelp"></div></fieldset>
+  <fieldset><legend>Start fra</legend><div class="valg" id="vSted"></div></fieldset>
+  <p id="kilder">Kart: © OpenStreetMap-bidragsytere og Overture Maps. Høyder og bygninger: © Kartverket (laserdata). Materialer, himmel og gran: Poly Haven (CC0). Bil: «Car Concept», Eric Chadwick og Unity Fan, CC BY 4.0, omlakkert. Fasadene er tolkninger, ikke kopier av virkelige bygg.</p>
+</section>
+<script type="module" src="js/hoved.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+// Felles for alle materialer: gatelys, himmelsynlighet, bilskygge og tåke.
+import * as THREE from 'three';
+export const W = 2560, H = 2304, CELLE = 20, CX = W / CELLE, CZ = Math.ceil(H / CELLE);
+export const NORD_GLOD = 215 * Math.PI / 180;          // retningen til det siste dagslyset (SSV)
+export const U = {
+  uVei: { value: null }, uFlate: { value: null }, uH0: { value: null }, uH1: { value: null }, uH2: { value: null },
+  uN0: { value: null }, uN1: { value: null }, uN2: { value: null }, uCelle: { value: null }, uLykt: { value: null },
+  uBilInv: { value: new THREE.Matrix4() }, uBilPos: { value: new THREE.Vector3() }, uTid: { value: 0 }, uKam: { value: new THREE.Vector3() },
+  uHimmel: { value: null }, uTaake: { value: .00022 }, uMaksLys: { value: 3 },
+  uBakPos: { value: new THREE.Vector3() }, uBakRetn: { value: new THREE.Vector3(0, 0, 1) }, uBakI: { value: 0 }
+};
+export const STOY = /* glsl */`
+float h21(ivec2 p){ uint h=uint(p.x)*374761393u+uint(p.y)*668265263u; h=(h^(h>>13u))*1274126177u; return float((h^(h>>16u))&65535u)/65535.; }
+float vn(vec2 p){ vec2 f=floor(p), t=p-f; ivec2 i=ivec2(f); t=t*t*(3.-2.*t); return mix(mix(h21(i),h21(i+ivec2(1,0)),t.x),mix(h21(i+ivec2(0,1)),h21(i+ivec2(1,1)),t.x),t.y); }
+`;
+export const KART = /* glsl */`
+uniform sampler2D uVei, uFlate;
+const vec2 KM=vec2(${W}.,${H}.);
+vec2 kuv(vec2 p){ return p/KM+.5; }
+float inne(vec2 p){ vec2 a=abs(p)-KM*.5; return -max(a.x,a.y); }           // meter innenfor det detaljerte området
+// x: avstand til kjørebanekant, y: til senterlinje, z: trafikk
+vec3 veiD(vec2 p){ vec3 t=textureLod(uVei,kuv(p),0.).rgb; return inne(p)>1.?vec3((t.r*2.-1.)*8.,t.g*12.,t.b):vec3(8.,12.,0.); }
+vec3 flateD(vec2 p){ vec3 t=textureLod(uFlate,kuv(p),0.).rgb; return inne(p)>1.?vec3((t.r*2.-1.)*6.,(t.g*2.-1.)*6.,t.b):vec3(6.,6.,1.); }
+// snødybde og brøytekant oppå bakken
+float snoH(vec2 p, vec3 v, vec3 f){
+  float g=min(f.x,f.y), s=min(v.x,g), n=vn(p*.45)*.6+vn(p*1.7)*.4;
+  float a=(s-.95)/.6, b=(v.x-.12)/.28, h=.32*smoothstep(0.,.7,s);
+  if(s>0.) h+=(.16+.62*n*n+.12*v.z+.15*(vn(p*4.3)-.4))*exp(-a*a);
+  h+=.17*n*exp(-b*b)*smoothstep(.1,-.35,g);
+  return h;
+}
+`;
+// Snødybden finnes også i JavaScript (fysikken) og må gi samme svar som koden over.
+export function h21(x, y) { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) & 65535) / 65535; }
+export function vn(x, y) { const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return (h21(i, j) * (1 - a) + h21(i + 1, j) * a) * (1 - b) + (h21(i, j + 1) * (1 - a) + h21(i + 1, j + 1) * a) * b; }
+export const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function snoH(x, z, sR, tr, sG, sP) {
+  const g = Math.min(sG, sP), s = Math.min(sR, g), n = vn(x * .45, z * .45) * .6 + vn(x * 1.7, z * 1.7) * .4, a = (s - .95) / .6, b = (sR - .12) / .28;
+  let h = .32 * ss(0, .7, s); if (s > 0) h += (.16 + .62 * n * n + .12 * tr + .15 * (vn(x * 4.3, z * 4.3) - .4)) * Math.exp(-a * a);
+  return h + .17 * n * Math.exp(-b * b) * (1 - ss(-.35, .1, g));
+}
+export const TAAKE = /* glsl */`
+uniform vec3 uKam; uniform float uTaake;
+vec3 taake(vec3 c, vec3 wp){
+  vec3 d=wp-uKam; float L=length(d); vec3 r=d/max(L,.01);
+  float k=.0011, dy=d.y; float t=abs(dy)>.5?(1.-exp(-clamp(dy*k,-6.,30.)))/(dy*k):1.;
+  float od=uTaake*L*t*exp(-max(uKam.y,0.)*k);
+  float g=pow(max(0.,dot(normalize(r.xz+1e-5),vec2(${Math.sin(NORD_GLOD).toFixed(4)},${(-Math.cos(NORD_GLOD)).toFixed(4)}))),5.);
+  vec3 f=mix(vec3(.118,.172,.275),vec3(.40,.27,.23),g*.8);
+  return mix(f,c,exp(-od));
+}`;
+const LYS_PARS = /* glsl */`
+#ifndef BAK
+#define BAK true
+#endif
+varying vec3 vVP;
+uniform highp sampler2D uLykt; uniform highp usampler2D uCelle; uniform mat4 uBilInv; uniform vec3 uBilPos; uniform float uTid; uniform int uMaksLys; uniform vec3 uBakPos,uBakRetn; uniform float uBakI;
+${STOY}${KART}${TAAKE}
+float bilSkygge(vec3 L){                                                     // myk skygge av bilen fra hvert gatelys
+  vec3 a=(uBilInv*vec4(vVP,1.)).xyz, b=(uBilInv*vec4(L,1.)).xyz, r=vec3(1.02,.62,2.3);
+  a=(a-vec3(0.,.72,0.))/r; b=(b-vec3(0.,.72,0.))/r; vec3 d=b-a; float t=clamp(-dot(a,d)/dot(d,d),0.,1.); vec3 q=a+d*t; q*=q; q*=q;
+  return mix(1.,smoothstep(.55,1.45,pow(q.x+q.y+q.z,.25)),step(.004,t));
+}`;
+const LYS = /* glsl */`
+{ ivec2 cc=ivec2(floor((vVP.xz+KM*.5)/${CELLE}.)); bool nar=dot(vVP.xz-uBilPos.xz,vVP.xz-uBilPos.xz)<260.;
+  if(cc.x>=0&&cc.y>=0&&cc.x<${CX}&&cc.y<${CZ}){ IncidentLight lk; lk.visible=true; bool slutt=false;
+    for(int k=0;k<uMaksLys&&!slutt;k++){ uvec4 id=texelFetch(uCelle,ivec2(cc.x*4+k,cc.y),0);
+      for(int j=0;j<4;j++){ int n=int(id[j]); if(n==0){ slutt=true; break; }
+        vec4 a=texelFetch(uLykt,ivec2((n&511)*2,n>>9),0), b=texelFetch(uLykt,ivec2((n&511)*2+1,n>>9),0);
+        vec3 d=a.xyz-vVP; float r2=dot(d,d), w=1.-r2*r2/(a.w*a.w*a.w*a.w); if(w<=0.) continue; w*=w; float r=sqrt(r2);
+        float kj=b.w>0.?smoothstep(.10,.62,d.y/r):smoothstep(-.7,.3,d.y/r); if(kj<=0.) continue;
+        vec3 I=b.rgb*(w*kj/max(r2,.6)); if(nar) I*=bilSkygge(a.xyz);
+        lk.color=I; lk.direction=(viewMatrix*vec4(d/r,0.)).xyz;
+        RE_Direct(lk,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+      } } }
+  if(nar&&BAK){ vec3 d=uBakPos-vVP; float r2=dot(d,d), r=sqrt(r2), c=smoothstep(-.15,.75,-dot(d/r,uBakRetn)); if(c>0.){ IncidentLight lk; lk.visible=true; lk.color=vec3(1.,.035,.015)*uBakI*c/max(r2,.25); lk.direction=(viewMatrix*vec4(d/r,0.)).xyz; RE_Direct(lk,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } }
+}`;
+/** Kobler et MeshStandard/Physical-materiale til gatelys, himmelsynlighet og tåke.
+ *  o: {pars, vpars, vert, kart, rough, normal, emis, ao, refl, utforms, navn} – GLSL-biter */
+export function koble(m, o = {}) {
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, o.uniforms || {});
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vVP;\n' + (o.vpars || ''))
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (o.vnormal || ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (o.vert || ''))
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        { vec4 q=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          q=instanceMatrix*q;
+        #endif
+          vVP=(modelMatrix*q).xyz; }`);
+    // snø slipper lys inn i dybden: demp småskala-kontrasten i skrått lys (gMyk 0–1, gNM er normalen uten finstruktur)
+    const lp = o.myk ? 'vec3 gNM=vec3(0.,1.,0.); float gMyk=0.;\nfloat mykL(float a,float b){ float d=mix(a,b,gMyk), w=.07*gMyk; return min(1.,.5*(d+sqrt(d*d+w*w))); }\n' + THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = mykL(dot(geometryNormal,directLight.direction),dot(gNM,directLight.direction));').replace('reflectedLight.directSpecular += irradiance * specularBRDF', 'reflectedLight.directSpecular += saturate(dot(geometryNormal,directLight.direction)) * directLight.color * specularBRDF') : '#include <lights_physical_pars_fragment>';
+    if (o.myk && !(lp.includes('mykL(dot(') && lp.includes('directLight.color * specularBRDF'))) console.error('Snølyset passer ikke til denne three-versjonen');
+    let f = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', () => lp + '\n' + (o.def || '') + LYS_PARS + (o.pars || ''));
+    if (o.kart) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n' + o.kart);
+    if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
+    if (o.normal) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.normal);
+    if (o.emis) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emis);
+    f = f.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + LYS)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        { float ao=${o.ao || 'mix(flateD(vVP.xz).z,1.,.25)'}; reflectedLight.indirectDiffuse*=ao; reflectedLight.indirectSpecular*=mix(ao*ao,1.,.15);
+        #ifdef USE_CLEARCOAT
+          clearcoatSpecularIndirect*=mix(ao,1.,.3);
+        #endif
+        }`)
+      .replace('#include <opaque_fragment>', `outgoingLight=taake(outgoingLight,vVP);\n#include <opaque_fragment>\n` + (m.transparent ? '' : `gl_FragColor.a=${o.alfa || '1.+clamp(' + (o.refl || '0.') + ',0.,1.)'};`));
+    s.fragmentShader = f;
+  };
+  m.customProgramCacheKey = () => o.navn || 'std';
+  return m;
+}
+export async function json(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); }
+export async function bilde(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); }
+export function tekstur(b, { srgb = false, gjenta = true, mip = true, aniso = 8 } = {}) {
+  const t = new THREE.Texture(b); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = gjenta ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true; return t;
+}
+export function piksler(b) { const c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, b.width, b.height).data; }

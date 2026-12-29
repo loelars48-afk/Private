@@ -1,0 +1,45 @@
+:root{color-scheme:dark;--hvit:#f4f6f8;--natt:#0c1524;--skilt:#0a5b3c;--varm:#ffb866}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17233a;color:var(--hvit);font:17px/1.45 Overpass,"Helvetica Neue",Arial,sans-serif;overflow:hidden;height:100vh;height:100dvh;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#lerret{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px}
+button:focus-visible{outline:3px solid var(--varm);outline-offset:3px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,72px);background:linear-gradient(to top,rgba(8,14,26,.86),rgba(8,14,26,.32) 46%,transparent 72%);transition:opacity .7s}
+#start.borte{opacity:0;pointer-events:none}
+h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;letter-spacing:-.025em;text-shadow:0 2px 40px rgba(0,0,0,.35)}
+#under{margin:14px 0 26px;font-size:clamp(17px,1.7vw,22px);max-width:34ch}
+#kjor{position:relative;align-self:flex-start;width:min(300px,100%);height:60px;background:rgba(255,255,255,.16);border-radius:6px;overflow:hidden;font-size:20px}
+#kjor:disabled{cursor:progress}
+#fyll{position:absolute;inset:0;background:var(--varm);transform-origin:0 50%;transform:scaleX(0);transition:transform .25s}
+#kjor b{position:relative;font-weight:700}
+#kjor:not(:disabled) b{color:#1b1206}
+#kjor:not(:disabled):hover #fyll{background:#ffcb8e}
+#taster{display:flex;flex-wrap:wrap;gap:8px 30px;margin:28px 0 0;font-size:15px}
+#taster div{display:flex;gap:9px}dt{font-weight:700}dd{margin:0;opacity:.86}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+#skilt{position:absolute;top:22px;left:50%;transform:translateX(-50%);max-width:70vw}
+#gate{display:block;padding:9px 20px 6px;background:#f3f4f2;color:#111;border:3px solid #111;outline:2px solid #f3f4f2;border-radius:7px;font-weight:700;font-size:21px;line-height:1.2;text-shadow:none;transition:opacity .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gate:empty{opacity:0}
+#kart{position:absolute;left:24px;bottom:24px;width:200px;height:200px;border-radius:50%;background:rgba(10,18,32,.55);box-shadow:0 0 0 2px rgba(244,246,248,.55)}
+#maler{position:absolute;right:30px;bottom:22px;text-align:right;line-height:1}
+#fart{font-size:84px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#maler span{font-size:20px;font-weight:600;margin-left:6px}
+#fore{display:block;font-style:normal;font-size:16px;font-weight:600;margin-top:4px}
+#knapper{position:absolute;right:24px;top:22px;pointer-events:auto}
+#knapper button{padding:0 18px;border-radius:6px;background:rgba(10,18,32,.55);font-weight:600;font-size:16px}
+#melding{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);margin:0;font-size:20px;font-weight:600;opacity:0;transition:opacity .4s;text-align:center}
+#melding.vis{opacity:1}
+#fps{position:absolute;left:24px;top:18px;margin:0;font-size:14px}
+#meny{position:fixed;inset:0 0 0 auto;width:min(430px,100%);overflow:auto;padding:30px clamp(20px,4vw,34px);background:rgba(10,17,31,.93)}
+h2{margin:0 0 18px;font-size:34px;line-height:1.05}
+fieldset{border:0;margin:0 0 18px;padding:0}legend{padding:0 0 7px;font-weight:600;font-size:16px}
+.valg{display:flex;flex-wrap:wrap;gap:8px}
+.valg button{padding:0 14px;border-radius:6px;background:rgba(255,255,255,.12);font-size:16px}
+.valg button[aria-pressed=true]{background:var(--hvit);color:#101826;font-weight:700}
+#fortsett{width:100%;height:54px;margin:0 0 22px;border-radius:6px;background:var(--varm);color:#1b1206;font-weight:700;font-size:18px}
+#kilder{font-size:13px;line-height:1.5;opacity:.8;margin:0}
+@media(max-width:700px){#kart{width:130px;height:130px;left:14px;bottom:14px}#fart{font-size:58px}#maler{right:16px;bottom:14px}#skilt{top:76px}#gate{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body.pause :is(#maler,#knapper,#skilt,#melding){visibility:hidden}
