@@ -11,6 +11,7 @@
 </head>
 <body>
 <canvas id="lerret"></canvas>
+<div id="maal"></div>
 <div id="hud" hidden>
   <div id="skilt"><span id="gate"></span></div>
   <canvas id="kart" width="400" height="400" aria-label="Kart over gatene rundt bilen"></canvas>
@@ -26,8 +27,9 @@
   <p id="under">En vinterkveld i sentrum. Kjør hvor du vil.</p>
   <button id="kjor" type="button" disabled><span id="fyll"></span><b id="kjorT">Laster byen</b></button>
   <dl id="grep" class="mob">
-    <div><dt>Venstre tommel</dt><dd>dra sideveis for å styre</dd></div>
-    <div><dt>Høyre tommel</dt><dd>gass og brems, brems i ro gir rygging</dd></div>
+    <div><dt>Styr</dt><dd>trykk på pilene nede til venstre</dd></div>
+    <div><dt>Kjør</dt><dd>hold inne Gass nede til høyre</dd></div>
+    <div><dt>Rygg</dt><dd>hold inne Brems når bilen står</dd></div>
     <div><dt>Tips</dt><dd>hold telefonen på tvers</dd></div>
   </dl>
   <dl id="taster">
@@ -38,12 +40,13 @@
     <div><dt>M</dt><dd>lyd av og på</dd></div>
     <div><dt>Esc</dt><dd>meny</dd></div>
   </dl>
+  <p class="utg">Versjon 4</p>
 </main>
 <section id="meny" hidden aria-label="Meny">
   <h2>Pause</h2>
   <button id="fortsett" type="button">Kjør videre</button>
   <fieldset><legend>Grafikk</legend><div class="valg" id="vKval"></div></fieldset>
-  <fieldset><legend>Lyd</legend><div class="valg" id="vLyd"></div></fieldset>
+  <fieldset><legend>Lyd</legend><div class="valg"><span class="valg" id="vLyd"></span><button id="bTut" type="button">Test lyd</button></div><p id="lydS" role="status"></p></fieldset>
   <fieldset><legend>Snøfall</legend><div class="valg" id="vSno"></div></fieldset>
   <fieldset><legend>Billakk</legend><div class="valg" id="vFarge"></div></fieldset>
   <fieldset><legend>Kjørehjelp</legend><div class="valg" id="vHjelp"></div></fieldset>

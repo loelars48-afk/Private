@@ -5,7 +5,7 @@ body{margin:0;background:#17233a;color:var(--hvit);font:17px/1.45 Overpass,"Helv
 #lerret{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px}
 button:focus-visible{outline:3px solid var(--varm);outline-offset:3px}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,72px);background:linear-gradient(to top,rgba(8,14,26,.86),rgba(8,14,26,.32) 46%,transparent 72%);transition:opacity .7s}
+#start{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px);display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,72px);background:linear-gradient(to top,rgba(8,14,26,.86),rgba(8,14,26,.32) 46%,transparent 72%);transition:opacity .7s}
 #start.borte{opacity:0;pointer-events:none}
 h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;letter-spacing:-.025em;text-shadow:0 2px 40px rgba(0,0,0,.35)}
 #under{margin:14px 0 26px;font-size:clamp(17px,1.7vw,22px);max-width:34ch}
@@ -17,7 +17,8 @@ h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;le
 #kjor:not(:disabled):hover #fyll{background:#ffcb8e}
 #taster{display:flex;flex-wrap:wrap;gap:8px 30px;margin:28px 0 0;font-size:15px}
 #taster div{display:flex;gap:9px}dt{font-weight:700}dd{margin:0;opacity:.86}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+#maal{position:fixed;inset:0;pointer-events:none;visibility:hidden}
+#hud{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px);pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.55)}
 #skilt{position:absolute;top:22px;left:50%;transform:translateX(-50%);max-width:70vw}
 #gate{display:block;padding:9px 20px 6px;background:#f3f4f2;color:#111;border:3px solid #111;outline:2px solid #f3f4f2;border-radius:7px;font-weight:700;font-size:21px;line-height:1.2;text-shadow:none;transition:opacity .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gate:empty{opacity:0}
@@ -31,7 +32,7 @@ h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;le
 #melding{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);margin:0;font-size:20px;font-weight:600;opacity:0;transition:opacity .4s;text-align:center}
 #melding.vis{opacity:1}
 #fps{position:absolute;left:24px;top:18px;margin:0;font-size:14px}
-#meny{position:fixed;inset:0 0 0 auto;width:min(430px,100%);overflow:auto;padding:30px clamp(20px,4vw,34px);background:rgba(10,17,31,.93)}
+#meny{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px) auto;width:min(430px,100%);overflow:auto;padding:30px clamp(20px,4vw,34px);background:rgba(10,17,31,.93)}
 h2{margin:0 0 18px;font-size:34px;line-height:1.05}
 fieldset{border:0;margin:0 0 18px;padding:0}legend{padding:0 0 7px;font-weight:600;font-size:16px}
 .valg{display:flex;flex-wrap:wrap;gap:8px}
@@ -62,11 +63,14 @@ body.pause :is(#maler,#knapper,#skilt,#melding){visibility:hidden}
 .touch #fps{left:14px;top:132px}
 .touch #melding{bottom:34%}
 .touch #styre{display:grid!important;place-items:center;position:absolute;left:22px;bottom:20px;width:min(34vw,270px);height:116px;border-radius:58px;background:rgba(10,18,32,.34);box-shadow:inset 0 0 0 2px rgba(244,246,248,.34);pointer-events:auto;touch-action:none}
-#styre::before,#styre::after{content:"";position:absolute;top:50%;width:13px;height:13px;border:solid rgba(244,246,248,.75);border-width:3px 0 0 3px}
+#styre::before,#styre::after{content:"";position:absolute;top:50%;width:20px;height:20px;border:solid #f4f6f8;border-width:5px 0 0 5px;transition:border-color .1s}
 #styre::before{left:20px;transform:translateY(-50%) rotate(-45deg)}
 #styre::after{right:20px;transform:translateY(-50%) rotate(135deg)}
-#ratt{width:70px;height:70px;border-radius:50%;background:rgba(244,246,248,.82);box-shadow:0 2px 14px rgba(0,0,0,.35)}
+#ratt{width:58px;height:58px;border-radius:50%;background:rgba(244,246,248,.82);box-shadow:0 2px 14px rgba(0,0,0,.35)}
 #styre.nede #ratt{background:var(--varm)}
+#styre.v::before,#styre.h::after{border-color:var(--varm)}
+[data-laer="0"] #pGass,[data-laer="1"] #styre{animation:her 1s ease-in-out infinite alternate}
+@keyframes her{to{box-shadow:inset 0 0 0 3px var(--varm),0 0 26px 4px rgba(255,184,102,.65)}}
 .touch #pedaler{display:block!important;position:absolute;right:16px;bottom:16px;width:204px;height:184px;pointer-events:auto;touch-action:none}
 #pedaler button{position:absolute;padding:0;border-radius:14px;font-weight:700;font-size:16px;background:rgba(10,18,32,.42);box-shadow:inset 0 0 0 2px rgba(244,246,248,.38);touch-action:none;pointer-events:none}
 #pGass{right:0;bottom:0;width:96px;height:132px}
@@ -79,3 +83,8 @@ body.pause :is(#styre,#pedaler,#kart){visibility:hidden}
 @media(orientation:portrait){.touch #skilt{left:14px;top:136px;max-width:calc(100vw - 28px)}.touch #fps{top:184px}.touch #styre{width:calc(100vw - 260px);min-width:150px;left:18px;height:104px;bottom:30px}.touch #pedaler{right:12px;bottom:26px}.touch #maler{left:18px;bottom:146px;transform:none;text-align:left}.touch #knapper{flex-direction:column}.touch #melding{bottom:42%;width:90%}}
 @media(max-height:430px){.touch h1{font-size:44px}.touch #under{margin:8px 0 16px}.touch #grep{margin-top:16px}.touch #start{padding-block:18px}}
 @media(orientation:portrait) and (max-width:400px){.touch #pedaler{width:164px}#pedaler button{width:78px!important}.touch #styre{min-width:0;width:calc(100vw - 202px);left:14px}#styre::before{left:11px}#styre::after{right:11px}#ratt{width:58px;height:58px}.touch #maler{left:14px}.touch #fart{font-size:40px}#pHaand{font-size:13px!important}}
+.utg{margin:16px 0 0;font-size:13px;opacity:.7}
+#lydS{margin:8px 0 0;font-size:14px}#lydS:empty{display:none}
+.touch #melding{font-size:18px;padding:9px 16px;border-radius:8px;background:rgba(10,18,32,.72);width:max-content!important;max-width:90%}
+@media(max-height:430px){.touch #melding{bottom:auto;top:78px}.touch .utg{position:absolute;right:20px;bottom:14px;margin:0}}
+@media(prefers-reduced-motion:reduce){#pGass,#styre{animation:none!important}}

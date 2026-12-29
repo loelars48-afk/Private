@@ -22,7 +22,7 @@ python3 -m http.server 8000
 | R | tilbake på veien |
 | M / F / Esc | lyd / bildefrekvens / meny |
 
-**Mobil og nettbrett:** dra sideveis til venstre for å styre, og bruk pedalene til høyre. Brems i ro gir rygging. Knappene kommer fram av seg selv på berøringsskjerm, og grafikken starter på «Lav». Oppløsningen senkes automatisk hvis bildefrekvensen faller under 28. Liggende format gir best oversikt.
+**Mobil og nettbrett:** trykk på pilene nede til venstre for å svinge (eller dra i feltet), og hold inne Gass nede til høyre. Brems i ro gir rygging. Knappene kommer fram av seg selv på berøringsskjerm, og grafikken starter på «Lav». Oppløsningen senkes automatisk hvis bildefrekvensen faller under 28. Liggende format gir best oversikt.
 
 ## Hva er ekte, og hva er tolket?
 
