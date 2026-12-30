@@ -123,7 +123,7 @@ export class Terreng {
       ao: 'tSV*(.06+.94*(nar2()))', refl: 'tW'
     });
     const org = m.onBeforeCompile; m.onBeforeCompile = s => { org(s); s.fragmentShader = s.fragmentShader.replace('float bilSkygge(vec3 L){', /* glsl */`
-      float nar2(){ vec3 a=(uBilInv*vec4(vVP,1.)).xyz; vec2 q=abs(a.xz)-vec2(.72,1.95); float d=length(max(q,0.))+min(max(q.x,q.y),0.); return a.y>2.||a.y<-2.?1.:smoothstep(-.45,.62,d); }
+      float nar2(){ vec3 a=(uBilInv*vec4(vVP,1.)).xyz; vec2 q=abs(a.xz)-vec2(uBilS.x-.30,uBilS.z-.35); float d=length(max(q,0.))+min(max(q.x,q.y),0.); return a.y>2.||a.y<-2.?1.:smoothstep(-.45,.62,d); }
       float bilSkygge(vec3 L){`); };
     this.niva = []; const g0 = g(false), g1 = g(true); this.gruppe = new THREE.Group(); let s = N >= 160 ? .125 : .25;
     for (let i = 0; s * N / 2 < 21000; i++, s *= 2) { const q = new THREE.Group(); q.scale.set(s, 1, s); q.deler = (i ? g1 : g0).map(({ G, b }) => { const d = new THREE.Mesh(G, m); d.frustumCulled = false; d.receiveShadow = s < 5; d.renderOrder = 5; d.b = b; q.add(d); return d; }); this.niva.push(q); this.gruppe.add(q); }

@@ -5,7 +5,7 @@ export const NORD_GLOD = 215 * Math.PI / 180;          // retningen til det sist
 export const U = {
   uVei: { value: null }, uFlate: { value: null }, uH0: { value: null }, uHF: { value: null },
   uN0: { value: null }, uNF: { value: null }, uCelle: { value: null }, uLykt: { value: null },
-  uBilInv: { value: new THREE.Matrix4() }, uBilPos: { value: new THREE.Vector3() }, uTid: { value: 0 }, uKam: { value: new THREE.Vector3() },
+  uBilInv: { value: new THREE.Matrix4() }, uBilPos: { value: new THREE.Vector3() }, uBilS: { value: new THREE.Vector4(1.02, .62, 2.3, .72) }, uTid: { value: 0 }, uKam: { value: new THREE.Vector3() },
   uHimmel: { value: null }, uTaake: { value: .00022 }, uMaksLys: { value: 3 },
   uNord: { value: 0 }, uNordL: { value: new THREE.Vector3() }, uStoyT: { value: null },
   uBakPos: { value: new THREE.Vector3() }, uBakRetn: { value: new THREE.Vector3(0, 0, 1) }, uBakI: { value: 0 }
@@ -76,11 +76,11 @@ const LYS_PARS = /* glsl */`
 #define BAK true
 #endif
 varying vec3 vVP;
-uniform highp sampler2D uLykt; uniform highp usampler2D uCelle; uniform mat4 uBilInv; uniform vec3 uBilPos; uniform float uTid; uniform int uMaksLys; uniform vec3 uBakPos,uBakRetn,uNordL; uniform float uBakI;
+uniform highp sampler2D uLykt; uniform highp usampler2D uCelle; uniform mat4 uBilInv; uniform vec3 uBilPos; uniform vec4 uBilS; uniform float uTid; uniform int uMaksLys; uniform vec3 uBakPos,uBakRetn,uNordL; uniform float uBakI;
 ${STOY}${KART}${TAAKE}
 float bilSkygge(vec3 L){                                                     // myk skygge av bilen fra hvert gatelys
-  vec3 a=(uBilInv*vec4(vVP,1.)).xyz, b=(uBilInv*vec4(L,1.)).xyz, r=vec3(1.02,.62,2.3);
-  a=(a-vec3(0.,.72,0.))/r; b=(b-vec3(0.,.72,0.))/r; vec3 d=b-a; float t=clamp(-dot(a,d)/dot(d,d),0.,1.); vec3 q=a+d*t; q*=q; q*=q;
+  vec3 a=(uBilInv*vec4(vVP,1.)).xyz, b=(uBilInv*vec4(L,1.)).xyz, r=uBilS.xyz;
+  a=(a-vec3(0.,uBilS.w,0.))/r; b=(b-vec3(0.,uBilS.w,0.))/r; vec3 d=b-a; float t=clamp(-dot(a,d)/dot(d,d),0.,1.); vec3 q=a+d*t; q*=q; q*=q;
   return mix(1.,smoothstep(.55,1.45,pow(q.x+q.y+q.z,.25)),step(.004,t));
 }`;
 const LYS = /* glsl */`
