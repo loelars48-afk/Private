@@ -1,11 +1,11 @@
 // Byggesett for rom: alt er små flater («biter») med egen rute i lysteksturen. Brukes både av spillet og av verktoy/bak_rom.js, så ingenting her trenger three.js.
 const kr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], mi = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(a[0], a[1], a[2]), en = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, pr = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export class Form {
-  constructor(tett = 12) { this.B = []; this.tett = tett; }
+  constructor(tett = 12, skala = 1) { this.B = []; this.tett = tett; this.skala = skala; }
   /** Krum flate: f(u, v) gir punktet, uv(u, v, p) gir teksturkoordinat i meter. snu: vend forsiden. o: { t: punkter i lysteksturen per meter, uv, fast, tag, e }. */
   bit(m, nu, nv, f, o = {}) {
     const P = [], U = [], N = [], e = 1e-3; let lu = 0, lv = 0; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = j / nv, p = f(u, v); P.push(p); U.push(o.uv ? o.uv(u, v, p) : [u, v]); if (!o.n) { const a = mi(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), b = mi(f(u, Math.min(1, v + e)), f(u, Math.max(0, v - e))); let n = kr(a, b); if (len(n) < 1e-12) n = kr(mi(f(Math.min(1, u + .05), .5), f(Math.max(0, u - .05), .5)), mi(f(u, .6), f(u, .4))); N.push(en(o.snu ? n.map(q => -q) : n)); } else N.push(o.n); }
-    const W = nu + 1; for (let i = 0; i < nu; i++) lu += Math.max(len(mi(P[i + 1], P[i])), len(mi(P[nv * W + i + 1], P[nv * W + i]))); for (let j = 0; j < nv; j++) lv += Math.max(len(mi(P[(j + 1) * W], P[j * W])), len(mi(P[(j + 1) * W + nu], P[j * W + nu]))); const t = o.t || this.tett, k = l => Math.max(2, Math.min(300, Math.ceil(l * t)));
+    const W = nu + 1; for (let i = 0; i < nu; i++) lu += Math.max(len(mi(P[i + 1], P[i])), len(mi(P[nv * W + i + 1], P[nv * W + i]))); for (let j = 0; j < nv; j++) lv += Math.max(len(mi(P[(j + 1) * W], P[j * W])), len(mi(P[(j + 1) * W + nu], P[j * W + nu]))); const t = (o.t || this.tett) * this.skala, k = l => Math.max(2, Math.min(300, Math.ceil(l * t)));
     this.B.push({ m, nu, nv, P, U, N, w: k(lu), h: k(lv), snu: !!o.snu, tag: o.tag, e: o.e, tom: o.tom }); return this; }
   /** Flatt parallellogram fra O langs U og V. Forsiden er der U × V peker. */
   flate(m, O, U, V, o = {}) { const a = en(U), b = en(V), n = en(kr(U, V)); return this.bit(m, 1, 1, (u, v) => [0, 1, 2].map(k => O[k] + U[k] * u + V[k] * v), { ...o, n: o.snu ? n.map(q => -q) : n, uv: o.uv || (o.fast ? null : (u, v, p) => [pr(p, a), pr(p, b)]) }); }

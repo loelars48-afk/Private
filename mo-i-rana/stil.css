@@ -160,3 +160,12 @@ body.pause #handling{visibility:hidden}
 .touch.fots #handling{left:auto;right:20px;bottom:24px;transform:none;height:76px;min-width:150px;justify-content:center;border-radius:14px}
 @media(orientation:portrait){.touch #handling{left:14px;bottom:148px;transform:none;height:50px}.touch.fots #handling{left:auto;right:16px;bottom:44px;height:76px}.touch.fots #styre{width:132px;height:132px;left:20px;bottom:24px}}
 @media(prefers-reduced-motion:reduce){#handling{animation:none!important}}
+/* inne i lyse rom: mørk bakgrunn bak hvit tekst */
+.inne #poeng,.inne #oppdrag{background:rgba(10,18,32,.72);border-radius:10px}
+.inne #poeng{padding:9px 14px;margin:-9px 0 0 -10px}
+.inne #oppdrag{padding:8px 14px;margin:2px 0 0 -10px}
+.touch.inne #poeng{padding:6px 11px;margin:-6px -6px 0 0}
+.touch.inne #oppdrag{padding:7px 12px;margin:-4px 0 0 -4px}
+@media(orientation:portrait){.touch.inne #poeng{margin:1px 0 0 -4px}.touch.inne #oppdrag{margin:13px 0 0 -4px}}
+.inne:not(.touch) #melding{background:rgba(10,18,32,.72);border-radius:10px;padding:10px 18px;width:max-content;max-width:60vw}
+body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-content}

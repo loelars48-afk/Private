@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, KART, STOY } from './delt.js';
 import { HOYDE } from './terreng.js';
+import { enVare } from './varer.js';
 const kl = (v, a, b) => Math.min(b, Math.max(a, v)), v = a => a[Math.floor(Math.random() * a.length)];
 /** Korteste vei i veinettet fra data/trafikk.json. Mot enveiskjøring er lov, men regnes som fire ganger så langt. */
 export class Rute {
@@ -36,6 +37,12 @@ const MISTET = {
   votten: ['Finn votten: ved de gamle trehusene ved fjorden', 'Du fant votten!'], skjerfet: ['Finn skjerfet: der brudepar sier ja', 'Du fant skjerfet!'], termosen: ['Finn termosen: der folk venter på toget', 'Du fant termosen!'], badebuksa: ['Finn badebuksa: ved den store idrettshallen', 'Du fant badebuksa!'], fiskestanga: ['Finn fiskestanga: nederst i Søndre gate, nær sjøen', 'Du fant fiskestanga!']
 };
 export const NYE = ['butikk', 'taxi', 'havmann'];
+/** Det spilleren må ut av bilen og inn for å gjøre. gir: det som skal med tilbake til bilen. med: det som tas med fra bilen. vil: varen butikken skal finne fram. */
+const INNE = {
+  pizza: { dor: 'pizza', gir: 'pizza', park: 'Gå ut og hent pizzaen', parkU: 'Inn døra under skiltet', inn: 'Gå inn på Pizzabakeren', rom: 'Hent pizzaen ved disken', ut: 'Gå ut med pizzaen', bil: 'Ta med pizzaen til bilen' },
+  prix: { dor: 'butikk', gir: 'pose', vil: 'helmelk', park: 'Gå ut og kjøp melk', parkU: 'Inn glassdørene under skiltet', inn: 'Gå inn på Coop Prix', rom: 'Finn melka innerst i butikken', betal: 'Betal for melka i kasse 1', ut: 'Gå ut med melka', bil: 'Ta med melka til bilen' },
+  bytte: { dor: 'butikk', gir: 'pose', med: 'helmelk', vil: 'lettmelk', park: 'Gå ut og bytt melka', parkU: 'Inn glassdørene under skiltet', inn: 'Gå inn på Coop Prix', rom: 'Bytt til lettmelk innerst i butikken', betal: 'Vis melka i kasse 1', ut: 'Gå ut med lettmelka', bil: 'Ta med lettmelka til bilen' }
+};
 const stokk = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /** hent/til: nøkkel eller liste med nøkler fra data/oppdrag.json. Uten «til» leveres det i en tilfeldig gate. */
 export const OPPDRAG = {
@@ -73,7 +80,7 @@ export class Oppdrag {
     const L = (a, b) => this.r.finn(a.pkt, b.pkt)?.L ?? 1e9, S = k => this.s[k], tur = () => { const N = stokk(['museum', 'stasjon', 'kino', 'bibliotek']), [F] = stokk(['bakeri', 'circlek', 'hallen']), [a, b] = stokk([N[0], N[1], F]), en = L(S('prix'), S(a)) + L(S(a), S(b)) + L(S(b), S('prix')), to = L(S('prix'), S(b)) + L(S(b), S(a)) + L(S(a), S('prix')); return en < to ? [en, a, b] : [to, b, a]; };
     const [, a, b] = [tur(), tur(), tur()].sort((p, q) => p[0] - q[0])[0]; this.plan = ['prix', a, b, 'bytte']; this.til = this.hjem(S('prix')); this.sek = 40; this.intro = AEREND.prix[1]; this.nesteAerend();
   }
-  nesteAerend() { const k = this.plan[this.nr]; this.settMaal(k ? this.s[k === 'bytte' ? 'prix' : k] : this.til, k ? AEREND[k][0] : 'Kjør hjem til ' + this.til[0]); this.sek = Math.max(0, this.sek) + 25 + (this.vei?.L ?? 600) / 7; }
+  nesteAerend() { const k = this.plan[this.nr]; this.settMaal(k ? this.s[k === 'bytte' ? 'prix' : k] : this.til, k ? AEREND[k][0] : 'Kjør hjem til ' + this.til[0]); this.sek = Math.max(0, this.sek) + 25 + (this.vei?.L ?? 600) / 7 + (INNE[k] ? 75 : 0); }
   taxi() { const o = this.o, h = this.s[v(o.hent.filter(k => this.avst(this.s[k]) > 60))]; this.fra = h; this.til = this.hjem(h); this.omveier = 2; this.brukt = new Set(Object.keys(OMVEI).filter(k => this.s[k] === h)); this.settMaal(h, o.h + h[0]); this.person = this.nyPerson(h); }
   /** Midt på veien hjem finner kunden på noe nytt, blant de nærmeste stedene som ikke er brukt. */
   nyOmvei() { const L = Object.keys(OMVEI).filter(k => !this.brukt.has(k) && this.avst(this.s[k]) > 150).sort((a, b) => this.avst(this.s[a]) - this.avst(this.s[b])).slice(0, 5), her = this.r.naermest(this.fys.x, this.fys.z), vei = Object.fromEntries(L.map(k => [k, this.r.finn(her, this.s[k].pkt)?.L ?? 1e9])); L.sort((a, b) => vei[a] - vei[b]).splice(2); const k = this.innom = v(L); this.brukt.add(k); this.omveier--; this.settMaal(this.s[k], OMVEI[k][0], 0); return { type: 'beskjed', tekst: OMVEI[k][1] }; }
@@ -92,11 +99,15 @@ export class Oppdrag {
   get P() { const f = this.fot; return f?.ute ? { x: f.q.x, z: f.q.z, yaw: f.kYaw } : this.fys; }
   get tilFots() { return !!(this.fot?.ute && this.dorId); }
   /** Døra spilleren må inn for å hente noe til oppdraget, ellers null. */
-  get dorId() { return this.o && !this.steg && this.o.inne || null; }
+  get dorId() { return this.inne?.dor || null; }
+  /** Beskrivelsen fra INNE av det som skal gjøres til fots i dette steget, ellers null. */
+  get inne() { const o = this.o; if (!o || this.steg) return null; return INNE[o.slag === 'aerend' ? this.plan[this.nr] : o.inne] || null; }
   get dor() { return this.fot.dorer.find(d => d.id === this.dorId); }
-  /** Det pila peker mot nå. Til fots i et henteoppdrag er det døra, og deretter bilen. */
-  get mal() { const m = this.maal, f = this.fot; if (!m || !this.tilFots) return m; if (f.inne) return null; return f.har ? { x: this.fys.x, z: this.fys.z, lever: 1, liten: 1, bil: 1 } : { x: this.dor.x, z: this.dor.z, lever: 0, liten: 1 }; }
-  get overskrift() { const f = this.fot; if (!this.tilFots) return this.parkert ? 'Gå ut og hent pizzaen' : this.tittel; return f.inne ? f.har ? 'Gå ut med pizzaen' : 'Hent pizzaen ved disken' : f.har ? 'Ta med pizzaen til bilen' : 'Gå inn på Pizzabakeren'; }
+  /** Spilleren har det som skulle hentes, og kan ta det med til bilen. */
+  get harMed() { return this.tilFots && !!this.inne.gir && this.fot.har === this.inne.gir; }
+  /** Det pila peker mot nå. Til fots er det døra, og deretter bilen. */
+  get mal() { const m = this.maal, f = this.fot; if (!m || !this.tilFots) return m; if (f.inne) return null; return this.harMed ? { x: this.fys.x, z: this.fys.z, lever: 1, liten: 1, bil: 1 } : { x: this.dor.x, z: this.dor.z, lever: 0, liten: 1 }; }
+  get overskrift() { const f = this.fot, i = this.inne; if (!this.tilFots) return this.parkert ? i.park : this.tittel; return f.inne ? this.harMed ? i.ut : f.har && f.har === i.vil ? i.betal : i.rom : this.harMed ? i.bil : i.inn; }
   settMaal(s, t, lever = this.steg) { this.maal = { x: s[1], z: s[2], pkt: s.pkt, sti: s.sti, lever }; this.tittel = t; this.T = 0; this.finnVei(); }
   stopp() { this.parkert = false; if (this.fot) this.fot.har = null; if (this.person) this.gamle.push(this.person); this.person = null; this.id = this.o = this.maal = this.vei = null; this.last = this.intro = this.innom = null; this.venter = 0; this.tittel = ''; }
   /** En som står og venter ved veikanten. Hopper unna bilen som alle andre. */
@@ -115,7 +126,7 @@ export class Oppdrag {
   get pil() { const f = this.P, m = this.mal; if (!m) return 0; let t = [m.x, m.z]; if (this.vei && !m.liten && Math.hypot(m.x - f.x, m.z - f.z) > 45) { let r = 38; const p = this.vei.p; for (let i = 1; i < p.length; i++) { const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (L >= r) { const k = r / L; t = [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; break; } r -= L; } } const a = f.yaw - Math.atan2(t[0] - f.x, t[1] - f.z); return Math.atan2(Math.sin(a), Math.cos(a)); }
   get under() {
     const o = this.o; if (!o) return ''; if (this.id === 'skrens') return this.beste ? 'Beste forsøk: ' + tall(this.beste) : 'Trykk håndbrekket i svingen, så gass'; if (this.id === 'pent') return tall(this.kjort) + ' av 1\u00a0000 m';
-    if (this.tilFots) return this.fot.inne ? this.fot.har ? 'Ut døra bak deg' : 'Gå til ringen på gulvet' : meter(this.avstand).replace(/^0/, '5'); if (this.parkert) return 'Inn døra under skiltet';
+    const F2 = this.tilFots && o.slag === 'aerend' ? ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent) : ''; if (this.tilFots) return (this.fot.inne ? this.harMed ? 'Ut samme dør' : 'Gå til ringen på gulvet' : meter(this.avstand).replace(/^0/, '5')) + F2; if (this.parkert) return this.inne.parkU;
     if (o.slag === 'leit' && !this.steg) return (this.maal ? meter(this.avstand) : this.varme) + ' · ' + this.tatt.size + ' av 5 funnet';
     const d = this.avstand; if (this.innom && this.venter) return d < 14 ? 'Kunden er straks tilbake' : 'Vent på kunden!'; if (d < 26) return this.fot?.ute ? 'Du må komme med bilen' : 'Stopp i ringen'; if (o.slag === 'aerend') return meter(d) + (this.steg ? '' : ' · Ærend ' + (this.nr + 1) + ' av ' + (this.nr + 1)) + ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent); if (o.slag) return meter(d) + (o.slag === 'taxi' && this.steg ? ' · Tips\u00a0' + tall(this.tips) : ''); return meter(d) + (this.steg ? ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent) : '');
   }
@@ -164,6 +175,11 @@ const lerret = (w, h, f) => { const c = document.createElement('canvas'); c.widt
 /** To pizzaesker oppå hverandre, med bunnen i y=0. kob kan koble materialene til gatelysene. */
 export function lagEsker(kob = m => m) {
   const hvit = kob(ST(lerret(8, 8, q => { q.fillStyle = '#e9e4d8'; q.fillRect(0, 0, 8, 8); }))), lokk = kob(ST(lerret(256, 256, q => { q.fillStyle = '#efeadf'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#c4231c'; q.fillRect(0, 0, 256, 34); q.fillRect(0, 222, 256, 34); q.font = '800 62px Overpass, Arial, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.translate(128, 130); q.rotate(Math.PI); q.fillText('PIZZA', 0, 0); }))), g = new THREE.Group(); for (let i = 0; i < 2; i++) { const k = kasse(.40, .045, .40, hvit, lokk); k.position.set(i * .012, .0225 + i * .047, 0); k.rotation.y = [.05, -.07][i]; g.add(k); } return g;
+}
+/** Alt spilleren kan bære i hendene. sett(navn) viser det riktige. */
+export function lagBaerer(kob = m => m) {
+  const g = new THREE.Group(), brun = kob(ST(lerret(8, 8, q => { q.fillStyle = '#b08a5a'; q.fillRect(0, 0, 8, 8); }))), pose = new THREE.Group(), kr = kasse(.24, .30, .15, brun, brun); kr.position.y = .10; pose.add(kr); const topp = enVare('lettmelk', kob); topp.position.set(-.03, .06, .045); pose.add(topp); const D = { pizza: lagEsker(kob), pose }; for (const k of ['helmelk', 'lettmelk']) { const q = new THREE.Group(), m = enVare(k, kob); m.position.set(0, -.02, .05); q.add(m); D[k] = q; }
+  for (const k in D) { D[k].visible = false; g.add(D[k]); } return { g, D, sett(t) { g.visible = !!D[t]; for (const k in D) D[k].visible = k === t; } };
 }
 /** Pizzaesker eller papirpose på passasjersetet. */
 export function lagLast(FREM) {
