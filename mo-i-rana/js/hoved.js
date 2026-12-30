@@ -1,4 +1,4 @@
-// Kjør i Mo i Rana – oppstart, spill-løkke, kamera og grensesnitt.
+// Kjør i Mo i Ræva – oppstart, spill-løkke, kamera og grensesnitt.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { lagIndustri } from './industri.js';

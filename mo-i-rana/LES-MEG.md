@@ -1,4 +1,4 @@
-# Kjør i Mo i Rana
+# Kjør i Mo i Ræva
 
 Bilspill i nettleseren: fri kjøring i Mo i Rana sentrum en vinterkveld. Laget med [three.js](https://threejs.org), uten byggesteg.
 
