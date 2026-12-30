@@ -90,6 +90,19 @@ Låtene med CC BY må krediteres. Det gjøres nederst i menyen, som også viser 
 - **Lokalet** (`js/pizzarom.js`, `js/pizzeria.js`): oppdiktet innredning. Lyset er beregnet på forhånd av `verktoy/bak_pizza.js` (`node --experimental-default-type=module verktoy/bak_pizza.js 150`). Bildet av rommet bak glasset ute lages av `verktoy/bilde_pizza_inne.js`. Kjør begge på nytt hvis rommet endres.
 - **Før deling:** navnet og merket tilhører Pizzabakeren, og Googles vilkår begrenser bruk av Street View som grunnlag for modeller. Bytt gjerne forelegget med et eget bilde, og avklar navnebruken.
 
+## Mo kirke, ute og inne
+Man kan gå inn hoveddøra i vest, tenne lys i lysgloben, sette seg i en benk og se opp i hvelvingen. Antall tente lys huskes.
+
+- **Forlegg:** fire bilder utenfra og to innenfra, tatt av Jiri Havran for Kirkebyggdatabasen. De er opphavsrettsbeskyttet og er bare brukt som forlegg. Ingen bildepiksler er kopiert, og altermaleriene er en egen, fri tolkning.
+- **Grunnplan og høyder** kommer fra OpenStreetMap og laserdata (`verktoy/kirke.py`). `python kirke.py foto <data>` retter gesims, sakristi og tårn etter bildene. `verktoy/bygg_kirkeplass.py` rydder snøen fram til trappa.
+- **Tolket av meg:** gravene og plasseringen av dem, møbleringen under galleriene, menneskene og alt som ikke er synlig på bildene. Snø og kveldslys er lagt til.
+
+### Slik lages et rom
+1. `js/kirkerom.js` beskriver formene med `js/form.js` (flater, kasser og lister), uten three.js.
+2. `node --experimental-default-type=module verktoy/bak_rom.js kirke 90` regner ut lyset i rommet og skriver `tex/kirke_lys.png` og `data/kirke_lys.json`. Bildet gjøres om til webp uten tap. Må kjøres på nytt når formene endres.
+3. `js/kirke.js` legger på materialer og løst inventar, og sier hva man kan gjøre der. Den bygger på `Rom` i `js/rom.js`.
+4. `js/kirkebygg.js` er utsiden, og gir inngangen til `js/fots.js` og `js/hoved.js`.
+
 ## Trafikk og folk
 
 Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 biler og 12 personer rundt spilleren, på «Høy» 26 og 26.
@@ -128,6 +141,8 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Bil: «Ferrari 458 Italia» av vicent091036 (sketchfab.com/models/57bf6cc56931426e87494f554df1dab6), hentet fra eksemplene i three.js. Flere prosjekter oppgir lisensen som CC BY 4.0, men det er ikke kontrollert hos Sketchfab. Sjekk lisensen der før spillet deles offentlig. Usynlige trekanter er fjernet, og materialer, skilt og instrumenter er nye. Spillet er uoffisielt og ikke tilknyttet Ferrari.
 - Trafikkbiler: småbil (også brukt som SUV), pickup, buss og hjul fra [Gazebo Models](https://github.com/osrf/gazebo_models) (© 2012 Nathan Koenig, CC BY 3.0). Prius fra [car_demo](https://github.com/osrf/car_demo) (Open Source Robotics Foundation, Apache 2.0). Forenklet, samlet i ett teksturark og gitt nye lakkfarger.
 - three.js: MIT, se `lib/LICENSE-three.txt`
+- **Musikk i kirken:** «Jesu, Joy of Man's Desiring» (J. S. Bach, BWV 147), innspilt av Kevin MacLeod, incompetech.com, CC BY 4.0. Dempet, lagt i litt etterklang og komprimert til `musikk/kirke.mp3`.
+- **Mo kirke:** foto av Jiri Havran, Kirkebyggdatabasen (forlegg, ikke kopiert).
 
 Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.
 

@@ -21,21 +21,26 @@ export class Musikk {
   }
   /** navn fra LAATER, BLAND for alle etter hverandre, ellers stille. */
   velg(navn) {
-    if (navn === this.navn) return; const N = Object.keys(LAATER); this.navn = navn; this.ko = []; if (navn !== BLAND && !LAATER[navn]) { this.naa = null; this.a?.pause(); return; }
+    if (navn === this.navn) return; const N = Object.keys(LAATER); this.navn = navn; this.ko = []; this.lagret = null; if (navn !== BLAND && !LAATER[navn]) { this.naa = null; this.a?.pause(); return; }
     if (navn === BLAND) { this.ko = N.slice(); for (let i = N.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.ko[i], this.ko[j]] = [this.ko[j], this.ko[i]]; } } else this.ko = [navn]; this.neste();
   }
   async neste() {
     const navn = this.ko.shift(); this.ko.push(navn); const nr = ++this.gir; this.naa = navn; this.klar = false; this.a?.pause();
-    try { const u = this.urler[navn] ||= URL.createObjectURL(await fetch(LAATER[navn].fil).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); })); if (nr !== this.gir || !this.a) return; this.a.src = u; this.klar = true; this.feil = ''; if (this.paa) this.spill(); this.nytt = navn; const n = this.ko[0]; if (n !== navn) setTimeout(() => this.forhaand(n), 20000); }
+    try { const u = this.urler[navn] ||= URL.createObjectURL(await fetch(LAATER[navn].fil).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); })); if (nr !== this.gir || !this.a) return; if (this.rom) { this.lagret = { u, t: 0, navn }; return; } this.a.src = u; this.klar = true; this.feil = ''; if (this.paa) this.spill(); this.nytt = navn; const n = this.ko[0]; if (n !== navn) setTimeout(() => this.forhaand(n), 20000); }
     catch (e) { this.feil = 'lasting'; if (nr === this.gir) setTimeout(() => nr === this.gir && this.naa && this.neste(), 8000); }
   }
   /** Henter neste låt mens denne spiller, så det ikke blir et langt opphold. */
   async forhaand(n) { if (this.urler[n] || !LAATER[n]) return; try { const r = await fetch(LAATER[n].fil); if (r.ok) this.urler[n] ||= URL.createObjectURL(await r.blob()); } catch { } }
+  /** Eget stykke mens spilleren er i et rom, for eksempel orgel i kirken. Uten fil fortsetter låta der den var. */
+  async settRom(fil) {
+    fil ||= null; if (fil === (this.rom || null) || !this.a) return; const nr = this.romNr = (this.romNr || 0) + 1, a = this.a; if (fil && !this.rom) this.lagret = this.klar ? { u: a.src, t: a.currentTime } : null; this.rom = fil; this.skjult = true;
+    const vent = new Promise(r => setTimeout(r, 380)); try { const u = fil ? this.urler[fil] ||= URL.createObjectURL(await fetch(fil).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); })) : this.lagret?.u; await vent; if (nr !== this.romNr) return; a.pause(); a.loop = !!fil; if (u) { a.src = u; if (!fil && this.lagret.t) a.currentTime = this.lagret.t; this.klar = true; if (this.paa) this.spill(); } } catch { if (nr === this.romNr) this.feil = 'lasting'; } if (nr === this.romNr) this.skjult = false;
+  }
   spill() { if (this.a?.paused && this.klar) this.a.play().then(() => this.feil = '', e => { if (e.name !== 'AbortError') this.feil = e.name; }); }
   /** Kalles ved hvert trykk: starter igjen hvis telefonen har stanset avspillingen. */
   vekk() { if (this.paa) this.spill(); }
   oppdater(dt, { naer = 1, inne = false, meny = false, stille = false } = {}) {
     const t = this.c.currentTime, paa = !stille && !!this.naa; if (paa !== this.paa) { this.paa = paa; if (paa) this.spill(); else this.av = t; } if (!paa && this.a && !this.a.paused && t - this.av > .4) this.a.pause();
-    this.hoved.gain.setTargetAtTime(paa ? this.vol * (inne ? .35 : meny ? .8 : .30 + .70 * naer) : 0, t, .12); this.dor.frequency.setTargetAtTime(inne ? 750 : 20000, t, .15);
+    this.hoved.gain.setTargetAtTime(paa && !this.skjult ? this.vol * (this.rom ? .85 : inne ? .35 : meny ? .8 : .30 + .70 * naer) : 0, t, .12); this.dor.frequency.setTargetAtTime(inne && !this.rom ? 750 : 20000, t, .15);
   }
 }

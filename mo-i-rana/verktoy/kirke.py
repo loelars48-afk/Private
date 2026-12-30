@@ -1,7 +1,15 @@
 """Mo kirke som korskirke: grunnplan fra OpenStreetMap, saltak tilpasset laserhøydene (NHM, 1 m). Kjøres etter bygg_bygninger.py.
-Bruk: python kirke.py <mappe med dom.npy og dtm.npy> <data-mappe>"""
+Bruk: python kirke.py <mappe med dom.npy og dtm.npy> <data-mappe>, og deretter python kirke.py foto <data-mappe>.
+Det siste retter gesims på våpenhuset, deler sakristiet i to og fjerner takrytteren, etter foto. js/kirkebygg.js tegner resten."""
 import json, math, sys, numpy as np
-RA, UT = sys.argv[1:3]; W, H = 2560, 2304; D, T = np.load(f'{RA}/dom.npy'), np.load(f'{RA}/dtm.npy'); CX, CZ, A = 65.25, 320.6, -.0325
+RA, UT = sys.argv[1:3]
+if RA == 'foto':
+    J = json.load(open(f'{UT}/bygg.json')); b = next(q for q in J if q.get('navn') == 'Mo kirke'); g = b['g']; A = -.0325; pk = lambda u, v, y: [round(65.25 + u * math.cos(A) - v * math.sin(A), 2), round(320.6 + u * math.sin(A) + v * math.cos(A), 2), round(g + y, 2)]
+    def del_(u0, u1, v0, v1, gesims, mone, o=.3):
+        m = (v0 + v1) / 2; ned = gesims - (mone - gesims) / (v1 - m) * o; return dict(k=1, v=[[pk(u0, v1, gesims), pk(u1, v1, gesims), pk(u1, m, mone), pk(u1, v0, gesims), pk(u0, v0, gesims), pk(u0, m, mone)]], t=[[[pk(u0 - o, v1 + o, ned), pk(u1 + o, v1 + o, ned), pk(u1 + o, m, mone), pk(u0 - o, m, mone)]], [[pk(u0 - o, m, mone), pk(u1 + o, m, mone), pk(u1 + o, v0 - o, ned), pk(u0 - o, v0 - o, ned)]]], g=[[99] * 6])
+    b['d'] = b['d'][:2] + [del_(-19, -14.2, -3.2, 3.4, 4.25, 9.6), del_(13.4, 18.9, -2.9, 2.9, 4.6, 8.5), del_(18.9, 22.8, -2.35, 2.35, 2.95, 6.3)]; b['egen'] = 2
+    open(f'{UT}/bygg.json', 'w').write('[\n' + ',\n'.join(json.dumps(u, ensure_ascii=False, separators=(',', ':')) for u in J) + '\n]'); sys.exit(print('Kirken er formet etter foto'))
+W, H = 2560, 2304; D, T = np.load(f'{RA}/dom.npy'), np.load(f'{RA}/dtm.npy'); CX, CZ, A = 65.25, 320.6, -.0325
 ut = lambda u, v: (CX + u * math.cos(A) - v * math.sin(A), CZ + u * math.sin(A) + v * math.cos(A)); r2 = lambda v: round(float(v), 2)
 def hoyde(u, v): x, z = ut(u, v); return D[int(z + H / 2), int(x + W / 2)]
 def sal(u0, u1, v0, v1, langs, hopp=lambda u, v: False):
