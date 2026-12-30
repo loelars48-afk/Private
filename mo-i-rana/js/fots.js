@@ -1,13 +1,19 @@
 // Spilleren til fots: gå ut av bilen, gå rundt i byen, gå inn i husene som er åpne, og bære ting tilbake til bilen.
 import { FREM } from './bil.js';
+import { EGEN } from './folk.js';
 import { W, H, XM } from './delt.js';
 const kl = (v, a, b) => Math.min(b, Math.max(a, v)), vri = a => Math.atan2(Math.sin(a), Math.cos(a));
 const person = () => ({ spiller: 1, x: 0, z: 0, y: 0, yaw: 0, v: 0, vx: 0, vz: 0, fase: 0, A: 0, vink: 0, pause: 0, flukt: 0, sint: 0, synlig: 1, h: .98, br: 1, J: [.70, .070, .26], B: [.03, .035, .05], L: [.60, .58, .55], S: .1, re: 0 });
 export class Fots {
   /** ute: til fots. inne: i et rom (da gjelder rq, med rommets egne koordinater). dorer: innganger fra pizzabygg.js og kirkebygg.js. har: det spilleren bærer på. */
   constructor(ter, fys, folk, dorer) { Object.assign(this, { ter, fys, folk, dorer, sitter: null, q: person(), rq: person(), ute: false, inne: false, har: null, kYaw: 0, meter: 0 }); this.sjafor = { ...person(), A: -1 }; }
-  /** Klær etter anledningen: 'fest', 'sorg' eller null for vanlige klær. S under null gir hår i stedet for lue. */
-  kle(m) { if (m === this.moter) return; this.moter = m; const a = person(), S = m === 'sorg'; for (const q of [this.q, this.rq]) Object.assign(q, { J: a.J, B: a.B, L: a.L, S: a.S }); if (!m) return; const J = S ? [.022, .022, .026] : [.045, .06, .13]; Object.assign(this.rq, { J, B: [.02, .02, .025], L: S ? [.015, .015, .018] : [.62, .10, .30], S: -1.22 }); if (S) Object.assign(this.q, { S: 1.1, J, B: [.02, .02, .025], L: [.03, .03, .035] }); }
+  /** Klær etter anledningen: 'fest', 'sorg' eller null for klærne spilleren har valgt i klesskapet. Hår, ansikt og kropp er alltid spillerens egne. */
+  kle(m) {
+    if (m === this.moter) return; this.moter = m; const F = EGEN.fig, v = F?.valg; if (!v) return; const pen = ['dress', 'kaape'].includes(v.topp), sk = v.bunn === 'skjort';
+    F.sett(v, m === 'sorg' ? { topp: v.topp === 'dress' ? 'dress' : 'kaape', toppF: 0, bunn: sk ? 'skjort' : 'bukse', bunnF: 0, sko: sk ? 'stovel' : 'pen', skoF: 0, hode: 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : m === 'fest' ? { ...(!pen && { topp: 'dress', toppF: 14 }), ...(!pen && !sk && { bunn: 'bukse', bunnF: 14 }), ...(!sk && { sko: 'pen', skoF: 0 }), hode: v.hode === 'krone' ? 'krone' : 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : null);
+  }
+  /** Høyden følger valget i klesskapet. */
+  klaer(v) { this.q.h = this.rq.h = this.sjafor.h = v.hoyde; }
   get aktiv() { return this.inne ? this.rq : this.q; }
   /** Avstand fra spilleren til nærmeste side av bilen. */
   get tilBil() { const f = this.fys, q = this.q, x = q.x - f.x, z = q.z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw), a = Math.abs(x * s + z * c - FREM) - 2.27, b = Math.abs(x * c - z * s) - .97; return Math.hypot(Math.max(0, a), Math.max(0, b)); }

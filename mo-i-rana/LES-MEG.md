@@ -109,6 +109,15 @@ Låtene med CC BY må krediteres. Det gjøres nederst i menyen, som også viser 
 - **Lokalet** (`js/pizzarom.js`, `js/pizzeria.js`): oppdiktet innredning. Lyset er beregnet på forhånd av `verktoy/bak_pizza.js` (`node --experimental-default-type=module verktoy/bak_pizza.js 150`). Bildet av rommet bak glasset ute lages av `verktoy/bilde_pizza_inne.js`. Kjør begge på nytt hvis rommet endres.
 - **Før deling:** navnet og merket tilhører Pizzabakeren, og Googles vilkår begrenser bruk av Street View som grunnlag for modeller. Bytt gjerne forelegget med et eget bilde, og avklar navnebruken.
 
+## Klesskap
+
+Åpnes fra startskjermen, øverst i pausemenyen eller med **K**. Valgene lagres i nettleseren (`mir.klaer`).
+
+- **Figuren** (`js/klaer.js`): spilleren tegnes for seg, ikke sammen med folk i gatene (`js/folk.js`). Hver del (hode, hår, hodeplagg, overkropp, armer, bein, skjørt) beskrives som avstand til en flate og gjøres om til nett når den velges. Mønster, knapper, lommer og ansikt males i fargekoden (`KART`). Telefoner får et grovere nett.
+- **Nye valg** legges til i `UTVALG` og, hvis formen er ny, i `HAAR`, `HATT`, `torso`, `arm` eller `bein`. Rekkefølgen i `UTVALG` er nummeret fargekoden bruker, så nye valg skal stå sist i gruppen.
+- **Rommet** (`js/skap.js`) er en egen scene. På telefon frigis den når skapet lukkes.
+- **Pentøy:** `Fots.kle('fest' | 'sorg')` bytter klær i bryllupet og begravelsen, men beholder hår, ansikt og kropp. En dress, en kåpe eller et skjørt spilleren har valgt selv, beholdes så langt det passer.
+
 ## Mo kirke, ute og inne
 Man kan gå inn hoveddøra i vest, tenne lys i lysgloben, sette seg i en benk og se opp i hvelvingen. Antall tente lys huskes.
 
