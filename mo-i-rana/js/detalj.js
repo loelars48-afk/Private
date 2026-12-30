@@ -1,7 +1,7 @@
 // Detaljer med ekte dybde på husene: karmer, vannbrett med snø, inngangspartier, takrenner, istapper, markiser og balkonger.
 // Vinduene regnes ut på samme måte som i fasadeshaderen i bygg.js, så reglene må være like begge steder.
 import * as THREE from 'three';
-import { koble, h21 } from './delt.js';
+import { koble, h21, lett } from './delt.js';
 import { kjApninger, FL } from './kjente.js';
 const F = Math.fround, fr = v => v - Math.floor(v), kl = (v, a, b) => Math.min(b, Math.max(a, v)), R = 40;
 const hx = (a, b, s) => h21(Math.floor(a * 17 + .5) + Math.trunc(F(s * 7919)), Math.floor(b * 13 + .5) + Math.trunc(F(s * 104729)));
@@ -29,12 +29,28 @@ export class Nett {
   geo() { const g = new THREE.BufferGeometry(), n = this.p.length / 3, N = new Int8Array(n * 4), O = new Float32Array(this.o); for (let j = 0; j < n; j++) for (let k = 0; k < 3; k++) N[j * 4 + k] = Math.round(this.n[j * 3 + k] * 127); const ox = this.p[0] || 0, oz = this.p[2] || 0; g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aC', new THREE.Float32BufferAttribute(this.c, 4)); g.setAttribute('aO', new THREE.BufferAttribute(O, 3)); g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); g.computeBoundingSphere(); return g; }
 }
 let MAT = null; export const uRekke = { value: 90 };
-/** Felles materiale. aC.a: 0 malt, 1 snø, 2 is, 3 lampe, 4 metall, 5 glass, 6 duk. */
+/** Innsyn gjennom en åpen port: en tenkt smeltehall med ovn i enden, øse i kran og lamper i taket. Regnes ut fra synsvinkelen, så det blir dybde uten ekstra geometri. */
+const HALL = /* glsl */`vec3 smeltehall(vec3 p, vec3 c, vec3 wn){ vec2 tn=normalize(vec2(-wn.z,wn.x)); vec3 r=normalize(p-uKam), o=vec3(dot(p.xz-c.xz,tn),p.y-c.y,0.), d=vec3(dot(r.xz,tn),r.y,max(-dot(r,wn),.03));
+  d.x=abs(d.x)<1e-4?1e-4:d.x; d.y=abs(d.y)<1e-4?1e-4:d.y; float tx=((d.x>0.?8.:-8.)-o.x)/d.x, ty=((d.y>0.?10.5:0.)-o.y)/d.y, tz=19./d.z, t=min(tx,min(ty,tz)); vec3 h=o+d*t; float bl=.85+.15*vn(vec2(uTid*3.1,c.x)), sv=vn(vec2(c.x*.7,c.z*.7))*3.-1.5; vec3 F=vec3(-1.3+sv*.8,2.9,18.2), k=vec3(.13); float gl=0.;
+  if(t==ty&&d.y<0.) { k=vec3(.20,.19,.18)*(.6+.6*vn(h.xz*.8))*(.75+.5*vn(h.xz*3.1)); k*=1.-.75*(1.-smoothstep(.05,.16,abs(abs(h.x-2.4)-.75))); gl=.55*exp(-abs(h.x-F.x)*.55)*smoothstep(0.,22.,h.z); }
+  else if(t==ty) k=vec3(.07)*(.5+.5*step(.25,abs(fract(h.z/4.)-.5)));
+  else if(t==tx) k=vec3(.15,.14,.135)*(.55+.45*step(.10,abs(fract(h.z/6.)-.5)))*(.8+.3*vn(vec2(h.z*2.,h.y*.4)));
+  else k=vec3(.12)*(.7+.5*vn(h.xy*.9));
+  vec3 q=h-F; vec3 L=vec3(1.,.36,.09)*(10.*bl/(1.+dot(q,q)*.055)+gl*2.2)+vec3(1.,.72,.42)*.55; vec3 col=k*L;
+  if(t==tz){ vec2 e=abs(h.xy-vec2(F.x,3.))-vec2(2.5,1.9); float m=max(e.x,e.y); col=mix(mix(vec3(3.4,.85,.12),vec3(6.5,3.4,1.2),smoothstep(.0,-1.2,m)*(.6+.5*vn(h.xy*1.7+vec2(0.,-uTid*.8))))*bl,col+vec3(1.4,.36,.06)*exp(-max(m,0.)*1.3)*bl,smoothstep(-.04,.04,m)); col*=1.-.8*step(m,0.)*(1.-smoothstep(.03,.07,abs(abs(h.x-F.x)-.75))); }
+  if(t==ty&&d.y>0.){ vec2 g=abs(vec2(fract(h.x/5.+.5)-.5,fract(h.z/6.+.25)-.5)*vec2(5.,6.)); col+=vec3(2.6,1.9,1.15)*(1.-smoothstep(.3,.42,max(g.x,g.y*.55))); }
+  float s=10.5/d.z; if(s<t){ vec3 a=o+d*s; float w=a.x-(3.1+sv*.5), y=a.y, hw=1.05+.12*(y-2.); float inn=(1.-smoothstep(hw-.03,hw+.03,abs(w)))*step(2.1,y)*step(y,4.5); col=mix(col,vec3(.055,.05,.05)+vec3(.55,.17,.035)*smoothstep(-.2,-1.,w/hw)*bl+vec3(3.2,1.25,.3)*smoothstep(4.34,4.46,y)*bl,inn); float wire=max((1.-smoothstep(.03,.07,abs(abs(w)-.9)))*step(4.5,y)*step(y,8.6),step(8.6,y)*step(y,9.5)); col=mix(col,vec3(.05,.045,.04)+vec3(.12,.07,.0)*step(8.6,y),wire); col+=vec3(1.,.4,.1)*.30*exp(-length(vec2(w,y-4.7))*.9)*bl; }
+  return col*exp(-t*.012)+vec3(.030,.013,.006)*min(t*.05,1.); }
+`;
+/** Felles materiale. aC.a: 0 malt, 1 snø, 2 is, 3 lampe, 4 metall, 5 glass, 6 duk, 7 loddrette riller, 8 glødende ovn, 9 stålstenger, 10 vannrette riller. */
 export function detaljMat() {
   return MAT ||= koble(new THREE.MeshStandardMaterial({ roughness: .7 }), { navn: 'detalj', uniforms: { uRekke }, vpars: 'attribute vec4 aC; attribute vec3 aO; uniform float uRekke; varying vec4 vC;', vert: 'vC=aC; { float f=1.-smoothstep(uRekke*.78,uRekke*.97,distance(uKamV,position)); if(dot(aO,aO)>0.) transformed-=aO*(1.-f); }'.replace('uKamV', 'cameraPosition'),
-    pars: 'varying vec4 vC; float gT,gM;\n', kart: `{ gT=floor(vC.a+.5); gM=0.; vec3 c=vC.rgb; if(gT<.5||gT>3.5&&gT<4.5) c*=.84+.26*vn(vVP.xz*2.3+vVP.y*3.1); if(gT==1.) c=mix(vec3(.80,.84,.90),vec3(.91,.93,.96),vn(vVP.xz*2.+vVP.y)); if(gT==2.) c=vec3(.42,.52,.58); if(gT==5.) c=vec3(.05,.06,.065); if(gT==4.) gM=.5; diffuseColor.rgb=c; }`,
-    rough: 'roughnessFactor=gT==1.?.9:gT==2.?.10:gT==4.?.42:gT==5.?.07:gT==6.?.95:.62; ', normal: 'if(gT==1.){ vec3 q=vec3(vn(vVP.xz*7.+vVP.y*5.),vn(vVP.zx*7.+9.),vn(vVP.xy*7.+3.))-.5; normal=normalize(normal+(viewMatrix*vec4(q*.55,0.)).xyz); }',
-    emis: 'if(gT==3.) totalEmissiveRadiance+=vC.rgb*3.2; if(gT==2.) totalEmissiveRadiance+=vec3(.020,.032,.045);', ao: 'mix(flateD(vVP.xz).z*.7,1.,.45)' });
+    pars: 'varying vec4 vC; float gT,gM,gRib; vec3 gRd;\n' + HALL, kart: `{ gT=floor(vC.a+.5); gM=0.; vec3 c=vC.rgb; if(gT<.5||gT>3.5&&gT<4.5) c*=.84+.26*vn(vVP.xz*2.3+vVP.y*3.1); if(gT==1.) c=mix(vec3(.80,.84,.90),vec3(.91,.93,.96),vn(vVP.xz*2.+vVP.y)); if(gT==2.) c=vec3(.42,.52,.58); if(gT==5.) c=vec3(.05,.06,.065); if(gT==4.) gM=.5; gRib=0.; gRd=vec3(0.,1.,0.);
+      if(gT==8.) c=vec3(.02); else if(gT>6.5){ vec3 wn=normalize((vec4(vNormal,0.)*viewMatrix).xyz); vec2 tn=normalize(vec2(-wn.z,wn.x)+1e-5); float tt=gT==10.?dot(vVP.xz,vec2(.8,.6)):dot(vVP.xz,tn), s=gT==7.?tt/.30:gT==9.?vVP.y/.13:vVP.y/.36, k=(1.-smoothstep(.22,.7,fwidth(s)))*step(abs(wn.y),.7), p=fract(s)-.5; gRd=gT==7.?vec3(tn.x,0.,tn.y):vec3(0.,1.,0.);
+        gRib=(smoothstep(.12,.24,abs(p))-smoothstep(.36,.48,abs(p)))*sign(p)*k; c*=mix(.86,.62+.42*smoothstep(.10,.30,abs(p)),k); if(gT==9.) c*=.55+.95*vn(vec2(floor(s)*7.3,floor(tt*.9)))*vn(vVP.xz*2.1+vVP.y*3.)*1.5;
+        else { float st=vn(vec2(tt*2.3,vVP.y*.12)); c*=.74+.40*vn(vec2(tt*.21,vVP.y*.33)); c=mix(c,vec3(.13,.062,.035)*(.6+.8*st),smoothstep(.66,.92,st)*.5); } gM=gT==9.?.35:.25; } diffuseColor.rgb=c; }`,
+    rough: 'roughnessFactor=gT==1.?.9:gT==2.?.10:gT==4.?.42:gT==5.?.07:gT==6.?.95:gT==9.?.5:.62; ', normal: 'if(gRib!=0.) normal=normalize(normal+(viewMatrix*vec4(gRd*gRib*.55,0.)).xyz); if(gT==1.){ vec3 q=vec3(vn(vVP.xz*7.+vVP.y*5.),vn(vVP.zx*7.+9.),vn(vVP.xy*7.+3.))-.5; normal=normalize(normal+(viewMatrix*vec4(q*.55,0.)).xyz); }',
+    emis: 'if(gT==8.) totalEmissiveRadiance+=smeltehall(vVP,vC.rgb,normalize((vec4(vNormal,0.)*viewMatrix).xyz)); if(gT==3.) totalEmissiveRadiance+=vC.rgb*3.2; if(gT==2.) totalEmissiveRadiance+=vec3(.020,.032,.045);', ao: 'mix(flateD(vVP.xz).z*.7,1.,.45)' });
 }
 const SNO = [.86, .89, .94], LAMPE = [1, .72, .42];
 const inni = (x, z, R) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) if (R[i][1] > z !== R[j][1] > z && x < (R[j][0] - R[i][0]) * (z - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; return c; };
@@ -46,7 +62,7 @@ export function balkong(N, b, w, a) {
   k(u0 - .02, u1 + .02, v + .98, v + 1.03, D - .06, D + .02, [.32, .33, .34], 4); k(u0 - .02, u0 + .05, v + .98, v + 1.03, 0, D, [.32, .33, .34], 4, 14); k(u1 - .05, u1 + .02, v + .98, v + 1.03, 0, D, [.32, .33, .34], 4, 14); k(u0, u1, v + 1.03, v + 1.07 + .04 * a.h2, D - .05, D + .01, SNO, 1, 15);
 }
 export class Detaljer {
-  constructor(bygg, ter) { this.ter = ter; this.K = new Map(); this.r = 90; this.g = new THREE.Group(); for (const b of bygg) { if (b.egen) continue; const k = Math.floor(b.c[0] / R) * 4096 + Math.floor(b.c[1] / R); (this.K.get(k) || this.K.set(k, { l: [], m: null }).get(k)).l.push(b); } }
+  constructor(bygg, ter) { this.ter = ter; this.K = new Map(); this.r = 90; this.g = new THREE.Group(); for (const b of bygg) { if (b.egen || b.i) continue; const k = Math.floor(b.c[0] / R) * 4096 + Math.floor(b.c[1] / R); (this.K.get(k) || this.K.set(k, { l: [], m: null }).get(k)).l.push(b); } }
   hus(N, b) {
     const st = b.s, s = b.S, T = this.ter, r = (() => { let q = Math.floor(s * 1e6) + 7; return () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; })(), s2 = fr(s * 57.31), s3 = fr(s * 191.7), beslag = [.20, .21, .22], markise = st === 2 && fr(s * 313.7) < .40, mf = [[.30, .03, .03], [.05, .14, .09], [.05, .08, .17], [.42, .36, .26], [.06, .06, .065]][Math.floor(fr(s * 97.1) * 5)];
     let tre = st === 0 || st === 4 || (st === 1 && s2 < .30), list = st === 0 ? (s < .17 || (s > .75 && s < .84) ? [.12, .12, .13] : [.74, .74, .71]) : st === 2 ? [.06, .065, .07] : [.55, .55, .54], renne = tre && list[0] > .5 ? [.66, .66, .64] : [.09, .092, .095];
@@ -76,6 +92,6 @@ export class Detaljer {
     for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) { const c = this.K.get(i * 4096 + j); if (!c) continue; const d = Math.hypot(Math.max(0, i * R - p.x, p.x - (i + 1) * R), Math.max(0, j * R - p.z, p.z - (j + 1) * R)); if (c.m) { c.m.visible = d < this.r; if (d > this.r + 70) this.fjern(c); } else if (d < this.r + 14) { if (alt) this.lag(c); else if (d < bd) { bd = d; best = c; } } }
     if (best) this.lag(best); if ((this.ryd = (this.ryd || 0) + 1) % 120 === 0) for (const [k, c] of this.K) if (c.m && Math.abs(Math.round(k / 4096) - ci) + Math.abs(cj) >= 0 && c.m.geometry.boundingSphere.center.distanceTo(p) > this.r + 200) this.fjern(c);
   }
-  lag(c) { const N = new Nett(); for (const b of c.l) this.hus(N, b); if (!N.p.length) N.flate([[0, -99, 0], [0, -99, 0], [0, -99, 0]], [0, 1, 0], SNO, 0); c.m = new THREE.Mesh(N.geo(), detaljMat()); c.m.castShadow = c.m.receiveShadow = true; this.g.add(c.m); }
+  lag(c) { const N = new Nett(); for (const b of c.l) this.hus(N, b); if (!N.p.length) N.flate([[0, -99, 0], [0, -99, 0], [0, -99, 0]], [0, 1, 0], SNO, 0); c.m = new THREE.Mesh(N.geo(), detaljMat()); c.m.castShadow = c.m.receiveShadow = true; this.g.add(lett(c.m)); }
   fjern(c) { this.g.remove(c.m); c.m.geometry.dispose(); c.m = null; }
 }

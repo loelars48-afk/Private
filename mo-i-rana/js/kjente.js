@@ -2,8 +2,9 @@
 // En oppskrift sier hvordan en vegg ser ut. bygg.js tegner den i fasadeshaderen, detalj.js lager karmene. Tall i meter.
 import * as THREE from 'three';
 const lin = h => [h >> 16, h >> 8 & 255, h & 255].map(v => (v / 255) ** 2);
-export const FL = { BUTIKK: 1, BAND: 2, PANEL: 4, KONTOR: 8, SPREDT: 16, SOYLE: 32, PORT: 64 };
-const { BUTIKK, BAND, PANEL, KONTOR, SPREDT, SOYLE, PORT } = FL;
+export const FL = { BUTIKK: 1, BAND: 2, PANEL: 4, KONTOR: 8, SPREDT: 16, SOYLE: 32, PORT: 64, INDU: 128 };
+const { BUTIKK, BAND, PANEL, KONTOR, SPREDT, SOYLE, PORT, INDU } = FL;
+// Industrihallene: stålplater med lange vindusbånd i fabrikkglass, som på fotoene av jernverket.
 /** v: [vegg, materiale], n: [vegg nederst, materiale, høyde], c: farge mellom vinduer, k: karmer, r: vindu [bredde på feltet, halv bredde, halv høyde, midt over gulv], e: [etasjehøyde, start, antall], p: andel med lys.
  *  Materialer: 0 liggende panel, 1 stående panel, 2 og 3 tegl, 4 ru betong, 5 puss, 6 stålplater, 7 plater med fuger. */
 const O = {
@@ -37,6 +38,11 @@ const O = {
   midtre14: { v: [0xb32a22, 0], n: [0xb32a22, 0, 1], k: 0xf0f0ec, r: [3.6, 1.35, .95, 1.5], e: [3.3, .1, 2], p: .5, f: KONTOR },
   bakeri: { v: [0xdfd2b4, 0], n: [0xb9b2a4, 5, .6], k: 0x8a6d50, r: [2.3, .54, .66, 1.6], e: [3.1, .4, 4], p: .5, f: 0 },
   nav: { v: [0xdfd0ad, 5], n: [0x9c8f7a, 5, .7], k: 0x6a5846, r: [2.3, .52, .66, 1.6], e: [3.05, .6, 4], p: .3, f: KONTOR },
+  indMork: { v: [0x4d4644, 6], n: [0x77736b, 4, 1.3], k: 0x24282c, r: [3.4, 1.62, .95, 1.4], e: [7.6, 6.6, 4], p: .62, f: INDU },
+  indRust: { v: [0x6a4a42, 6], n: [0x6d6a64, 4, 1.3], k: 0x24282c, r: [3.4, 1.62, .8, 1.3], e: [8.4, 7.2, 3], p: .55, f: INDU },
+  indGraa: { v: [0xa3a5a4, 6], n: [0x7b7a75, 4, 1.1], k: 0x2b3036, r: [3.2, 1.45, .55, 1.2], e: [5.2, 5.4, 2], p: .5, f: INDU },
+  indBlaa: { v: [0x5b636b, 6], n: [0x76756f, 4, 1.3], k: 0x20262c, r: [3.6, 1.7, .9, 1.4], e: [8.8, 8.4, 4], p: .6, f: INDU },
+  indLav: { v: [0xb3b0a6, 6], n: [0x7b7a75, 4, .8], k: 0x2b3036, r: [4.6, .9, .4, 2.4], e: [3, 0, 1], p: .55, f: INDU | SPREDT },
 };
 const N0 = Object.keys(O); const rgb = c => c ?? 0x20242a;
 N0.forEach((k, i) => { const o = O[k], [bw, X, Y, my] = o.r, [fh, v0, nf] = o.e; Object.assign(o, { nr: i, navn: k, bw, X, Y, my, fh, v0, nf, fl: o.f, lag: o.v[1], list: lin(o.k), n: o.n || [o.v[0], o.v[1], 0] }); });
@@ -112,7 +118,8 @@ const B = [
   { c: [-679, -175.06], v: [], std: 'midtre4' }, { c: [-664.22, -256.21], v: [], std: 'midtre12' }, { c: [-691.08, -235.78], v: [], std: 'midtre12' }, { c: [-604.14, -222.47], v: [], std: 'midtre14' },
   { c: [-532.84, 53.12], v: [], std: 'bakeri', dor: 251, pynt: 'bakeriPipe' }, { c: [-267.91, 145.39], v: [], std: 'nav', dor: 262 }, { c: [-552.71, 40.33], usynlig: 1, pynt: 'paviljong' },
 ];
-export const kjent = b => { const k = B.find(q => Math.abs(q.c[0] - b.c[0]) < .6 && Math.abs(q.c[1] - b.c[1]) < .6); return k || null; };
+export const kjent = b => { const k = B.find(q => Math.abs(q.c[0] - b.c[0]) < .6 && Math.abs(q.c[1] - b.c[1]) < .6); return k || (b.i ? industri(b) : null); };
+const industri = b => { const x = b.c[0], s = Math.abs(Math.sin(x * 12.9 + b.c[1] * 78.2) * 43758.5) % 1; return { std: b.a > 20000 ? (x > 1300 ? 'indBlaa' : x > 1100 ? 'indMork' : 'indRust') : b.a > 5000 ? 'indGraa' : ['indGraa', 'indMork', 'indBlaa', 'indRust', 'indGraa'][Math.floor(s * 5)], lav: 'indLav', v: [] }; };
 /** Oppskriften for en vegg. maks: høyden på bygget, så lave fløyer kan få sin egen. */
 export function veggtype(k, r, L, h) { if (k.usynlig) return null; if (k.lav && h < 7) return O[k.lav]; for (const [a, t, n, l] of k.v) if (avv(a, r) <= t && (!l || Math.abs(l - L) < .8)) return O[n]; return O[k.std]; }
 export const retning = (nx, nz) => (Math.atan2(nx, -nz) * 180 / Math.PI + 360) % 360, likt = (a, b, t = 14) => avv(a, b) < t;

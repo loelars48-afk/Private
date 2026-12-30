@@ -84,6 +84,8 @@ export class Oppdrag {
     const h = this.s[Array.isArray(o.hent) ? v(o.hent.filter(k => Math.hypot(this.s[k][1] - this.fys.x, this.s[k][2] - this.fys.z) > 60)) : o.hent]; this.fra = h; if (o.til) { const L = (Array.isArray(o.til) ? o.til : [o.til]).filter(k => this.s[k] !== h); this.til = this.s[v(L)]; } else { const L = this.g.filter(q => { const d = Math.hypot(q[1] - h[1], q[2] - h[2]); return d > 280 && d < 900; }); this.til = v(L); this.til.pkt ||= this.r.naermest(this.til[1], this.til[2]); }
     this.settMaal(h, o.h.endsWith(' ') ? o.h + h[0] : o.h); if (o.folk) this.person = this.nyPerson(h);
   }
+  /** Tar opp et oppdrag igjen etter at spillet har stoppet: fram til samme trinn, med ny tidsfrist. */
+  gjenoppta(id, nr, steg) { if (!OPPDRAG[id]) return; this.start(id); if (!this.o.maal && this.o.slag !== 'leit') for (let i = 0; i < 8 && this.o && (this.nr < nr || this.steg < steg); i++) this.framme(); this.intro = null; this.holdIntro = false; }
   avst(s) { return Math.hypot(s[1] - this.fys.x, s[2] - this.fys.z); }
   /** Oppdrag i flere trinn: kjør til et sted, gå inn, gjør noe der, kjør videre. */
   trinn() { this.H = new HOYTID[this.o.hoytid](this); this.nr = -1; this.intro = this.o.intro; if (this.o.rolig) this.gp?.skjul(); this.nesteTrinn(); }

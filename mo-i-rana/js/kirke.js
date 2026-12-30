@@ -37,7 +37,7 @@ function materialer() {
 }
 const rorledd = (P, r, n = 6, s = 20) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(...p))), s, r, n), lathe = (P, n = 20) => new THREE.LatheGeometry(P.map(p => new THREE.Vector2(...p)), n);
 export class Kirke extends Rom {
-  static async last(r) { const [L, m] = await Promise.all([Rom.hent('kirke'), bilde('tex/kirke_malerier.webp')]); MALERI = m; return new Kirke(r, L); }
+  static async last(r) { const [L, m] = await Promise.all([Rom.hent('kirke'), bilde('tex/kirke_malerier.webp')]); MALERI = m; const k = new Kirke(r, L); MALERI = null; m.close(); return k; }
   constructor(r, L) {
     super(r, bygg(), materialer(), L, { styrke: .86, innenfor, hinder: HINDER, kloss: KLOSS, grense: [-KIRKE.A + .2, .75, KIRKE.O + .25, KIRKE.A - .2, 6.6, KIRKE.V - .15], gulv: (x, z) => z < -8.9 ? KIRKE.kor : 0 }); this.navn = 'Mo kirke'; this.start = { x: 0, z: 12.7, yaw: Math.PI }; this.lavt = -.78; this.tente = 0;
     const M = (f, r, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(...f), roughness: r, ...o }), messing = M([.80, .52, .17], .22, { metalness: 1 }), hvit = M([.86, .82, .72], .6, { envMapIntensity: 1.8 }), sv = M([.02, .02, .022], .5, { metalness: .4 }), flamme = new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 10.6, 5.0) }), S = this.scene, TAU4 = Math.PI / 2;

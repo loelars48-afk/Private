@@ -1,5 +1,6 @@
 // Spilleren til fots: gå ut av bilen, gå rundt i byen, gå inn i husene som er åpne, og bære ting tilbake til bilen.
 import { FREM } from './bil.js';
+import { W, H, XM } from './delt.js';
 const kl = (v, a, b) => Math.min(b, Math.max(a, v)), vri = a => Math.atan2(Math.sin(a), Math.cos(a));
 const person = () => ({ spiller: 1, x: 0, z: 0, y: 0, yaw: 0, v: 0, vx: 0, vz: 0, fase: 0, A: 0, vink: 0, pause: 0, flukt: 0, sint: 0, synlig: 1, h: .98, br: 1, J: [.70, .070, .26], B: [.03, .035, .05], L: [.60, .58, .55], S: .1, re: 0 });
 export class Fots {
@@ -26,7 +27,7 @@ export class Fots {
     for (let n = 0; n < 2; n++) { for (const b of F.kjoretoy()) { const dx = q.x - b.x, dz = q.z - b.z; if (Math.abs(dx) > 9 || Math.abs(dz) > 9 || Math.abs(b.y - q.y) > 2.5) continue; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), la = dx * s + dz * c, lb = dx * c - dz * s, ma = b.l + R, mb = b.b + R; if (Math.abs(la) >= ma || Math.abs(lb) >= mb) continue; if (mb - Math.abs(lb) < ma - Math.abs(la)) { const e = (lb >= 0 ? 1 : -1) * (mb - Math.abs(lb)); q.x += c * e; q.z -= s * e; } else { const e = (la >= 0 ? 1 : -1) * (ma - Math.abs(la)); q.x += s * e; q.z += c * e; } }
       const i0 = Math.floor(q.x / 8), j0 = Math.floor(q.z / 8); for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { for (const w of f.vh.get(i * 4096 + j) || []) { if (w[4] < q.y + .5) continue; const dx = w[2] - w[0], dz = w[3] - w[1], t = kl(((q.x - w[0]) * dx + (q.z - w[1]) * dz) / (dx * dx + dz * dz), 0, 1), ex = q.x - w[0] - dx * t, ez = q.z - w[1] - dz * t, e = Math.hypot(ex, ez); if (e < R && e > 1e-4) { q.x += ex / e * (R - e); q.z += ez / e * (R - e); } } for (const s of f.sh.get(i * 4096 + j) || []) { const ex = q.x - s[0], ez = q.z - s[1], e = Math.hypot(ex, ez), m = s[2] + .22; if (e < m && e > 1e-4) { q.x += ex / e * (m - e); q.z += ez / e * (m - e); } } }
       for (const D of this.dorer) if (Math.abs(q.x - D.x) < 9 && Math.abs(q.z - D.z) < 9) for (const p of D.stolper) { const ex = q.x - p[0], ez = q.z - p[1], e = Math.hypot(ex, ez); if (e < .24 && e > 1e-4) { q.x += ex / e * (.24 - e); q.z += ez / e * (.24 - e); } } }
-    if (F.vegg(q.x, q.z, .10) || this.vann(q.x, q.z, q.y) || Math.abs(q.x) > 1262 || Math.abs(q.z) > 1134) { q.x = this.x0; q.z = this.z0; } const y = this.hoyde(q.x, q.z, q.y); q.y += (y - q.y) * Math.min(1, dt * 12); this.etter(q, dt); this.meter += Math.hypot(q.x - this.x0, q.z - this.z0);
+    if (F.vegg(q.x, q.z, .10) || this.vann(q.x, q.z, q.y) || Math.abs(q.x - XM) > W / 2 - 18 || Math.abs(q.z) > H / 2 - 18) { q.x = this.x0; q.z = this.z0; } const y = this.hoyde(q.x, q.z, q.y); q.y += (y - q.y) * Math.min(1, dt * 12); this.etter(q, dt); this.meter += Math.hypot(q.x - this.x0, q.z - this.z0);
   }
   /** Setter seg på et ledig sete, eller reiser seg (null). */
   settDeg(p) { const q = this.rq; if (p) { this.sitter = { x: q.x, z: q.z }; Object.assign(q, { x: p.x, z: p.z, y: p.y ?? -.42, yaw: p.yaw ?? Math.PI, A: -1, v: 0, vink: -1 }); } else if (this.sitter) { Object.assign(q, { x: this.sitter.x, z: this.sitter.z, y: 0, A: 0, v: 0, vink: this.har ? -1 : 0 }); this.sitter = null; } }

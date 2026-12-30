@@ -30,7 +30,7 @@ export class Tur {
   }
 }
 /** Kjente steder i sentrum. Plassering fra OpenStreetMap; r er hvor nær du må komme (meter). */
-export const STEDER = [['Havmannen', -694.5, 285.5, 66], ['Moholmen', -607, 72, 40], ['Rana museum', -567, -45, 58], ['Meyergården', -325, 51, 45], ['Rådhuset', -130, 172, 42], ['Nordland teater', -119, 276, 40], ['Mo kirke', 68, 322, 48], ['Mo stasjon', -421, 350, 42]];
+export const STEDER = [['Havmannen', -694.5, 285.5, 66], ['Moholmen', -607, 72, 40], ['Rana museum', -567, -45, 58], ['Meyergården', -325, 51, 45], ['Rådhuset', -130, 172, 42], ['Nordland teater', -119, 276, 40], ['Mo kirke', 68, 322, 48], ['Mo stasjon', -421, 350, 42], ['Industriparken', 1240, 330, 120]];
 /** Nordlysets styrke 0–1: kommer raskt, blafrer og dør ut igjen i løpet av noen minutter. */
 export function nordStyrke(t, valg) {
   if (valg === 'Av') return 0; const blaff = .84 + .10 * Math.sin(t * .31) + .06 * Math.sin(t * .83 + 1); if (valg === 'Hele tiden') return blaff;

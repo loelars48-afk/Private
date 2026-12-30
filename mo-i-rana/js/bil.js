@@ -1,6 +1,6 @@
 // Bilfysikk: tohjulsmodell med friksjonssirkel, føreavhengig grep, fjæring og kollisjon mot hus, stolper og trær.
 import * as THREE from 'three';
-import { W, H, U, koble } from './delt.js';
+import { W, H, XM, U, koble } from './delt.js';
 import { Trafikk } from './trafikk.js';
 const kl = (v, a, b) => Math.min(b, Math.max(a, v)), G = 9.81, M = 1580, IZ = 2150, A = 1.54, B = 1.11, L = A + B, SPOR = .83, RH = .358;
 // Ferrari 458: midtmotor (omtrent 42/58 vektfordeling), bakhjulsdrift, V8 med 540 Nm og 570 hk, sju gir
@@ -68,7 +68,7 @@ export class Fysikk {
     for (const b of this.andre) { if (Math.abs(b.x - this.x) > 11 || Math.abs(b.z - this.z) > 11 || Math.abs(b.y - this.y) > 2.2) continue; const bs = Math.sin(b.yaw), bc = Math.cos(b.yaw);
       for (const o of [1.32 + FREM, FREM, -1.32 + FREM]) for (const u of b.t.o) { const px = this.x + s * o, pz = this.z + c * o, qx = b.x + bs * u, qz = b.z + bc * u, m = .97 + b.t.R; let nx = px - qx, nz = pz - qz; const q = Math.hypot(nx, nz); if (q >= m || q < 1e-3) continue; nx /= q; nz /= q; Trafikk.stot(this, M, IZ, b, qx + nx * b.t.R, qz + nz * b.t.R, nx, nz, m - q); } }
     const b = this.bro(this.x, this.z, this.y); if (b && b.e > b.w - .75) { this.vx *= .97; this.vz *= .97; }
-    const g = this.ter.bakke(this.x, this.z), ut = Math.abs(this.x) > W / 2 - 22 || Math.abs(this.z) > H / 2 - 22; if ((g < .25 && !b) || ut) { this.melding = ut ? 'Kartet slutter her' : 'Fjorden er kald. Tilbake på veien.'; if (this.trygg) this.sett(...this.trygg); } else if (this.kart && this.kart.sR < -.5 && Math.abs(this.x) < W / 2 - 60 && Math.abs(this.z) < H / 2 - 60 && (!this._t || performance.now() - this._t > 1500)) { this._t = performance.now(); this.trygg = this._n || [this.x, this.z, this.yaw]; this._n = [this.x, this.z, this.yaw]; }
+    const g = this.ter.bakke(this.x, this.z), ut = Math.abs(this.x - XM) > W / 2 - 22 || Math.abs(this.z) > H / 2 - 22; if ((g < .25 && !b) || ut) { this.melding = ut ? 'Kartet slutter her' : 'Fjorden er kald. Tilbake på veien.'; if (this.trygg) this.sett(...this.trygg); } else if (this.kart && this.kart.sR < -.5 && Math.abs(this.x - XM) < W / 2 - 60 && Math.abs(this.z) < H / 2 - 60 && (!this._t || performance.now() - this._t > 1500)) { this._t = performance.now(); this.trygg = this._n || [this.x, this.z, this.yaw]; this._n = [this.x, this.z, this.yaw]; }
   }
 }
 /** Bilen er en Ferrari 458 med taket nede. Modellen har fronten mot -z og er i ekte mål; i spillet er +z framover. */

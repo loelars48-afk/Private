@@ -154,5 +154,5 @@ export class Avskjed extends Hoytid {
   hoppet(fots, RF) { if (!this.baerer) return; if (!this.ute) this.utDora(fots, RF); this.s = S1; this.baerer = false; this.ny(6); }
   slutt() { this.av(); if (this.ute) { if (this.fase < 11) this.slipp(); } if (this.alba) this.alba.visible = false; }
 }
-let bT = null; export const baandT = () => bT ||= T(lerret(64, 256, (g, w, h) => { g.fillStyle = '#efeadd'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8a24e'; g.fillRect(3, 0, 3, h); g.fillRect(w - 6, 0, 3, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-PI / 2); g.fillStyle = '#2c2620'; g.font = 'italic 600 34px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Hvil i fred', 0, 2); g.restore(); }), true, false);
+let bT = null; export const baandT = () => bT ||= T(lerret(64, 256, (g, w, h) => { g.fillStyle = '#efeadd'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8a24e'; g.fillRect(3, 0, 3, h); g.fillRect(w - 6, 0, 3, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-PI / 2); g.fillStyle = '#2c2620'; g.font = 'italic 600 34px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Hvil i fred', 0, 2); g.restore(); }), true, false, true);
 export const HOYTID = { vielse: Vielse, avskjed: Avskjed };

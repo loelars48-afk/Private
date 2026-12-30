@@ -32,7 +32,7 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 - **Driftpoeng** (`js/moro.js`): vinkel × fart × tid, ganget med 1–5 etter hvor lenge skrensen varer. Poengene teller når bilen er rett igjen, og ryker ved krasj. Med «Kjørehjelp: På» holder `hold()` i `js/bil.js` skrensen: håndbrekk i sving starter den, gassen holder den, styringen velger vinkelen. Uten håndbrekk er kjøringen uendret, og med «Driftpoeng: Av» er også håndbrekket som før.
 - **Nordlys** (`NORD` i `js/delt.js`): bånd i et tenkt plan over byen, med svakt gjenskinn på snø og fjord. En syklus varer 200 sekunder.
 - **Havmannen** (`js/havmann.js`): plassering fra OpenStreetMap, bekreftet av et 6,4 m høyt laserpunkt under én meter unna. Samlet høyde 10,15 m (Store norske leksikon), ni steinblokker (Lokalhistoriewiki), ryggen mot byen. Kroppsformen, den nøyaktige retningen og flomlysene er tolket. Skulpturen er et opphavsrettslig vernet kunstverk av Antony Gormley; avklar bruken før spillet deles offentlig.
-- **Steder**: åtte kjente steder med plassering fra OpenStreetMap, listet i `STEDER` i `js/moro.js`.
+- **Steder**: ni kjente steder med plassering fra OpenStreetMap, listet i `STEDER` i `js/moro.js`.
 
 ## Jevn bildefrekvens
 
@@ -40,6 +40,25 @@ Alt er frivillig og kan slås av i menyen. Rekord og funne steder lagres i nettl
 - **Bildefrekvens: Vis** i menyen viser også tid på skjermkort (bare Chrome og Edge) og prosessor, og navnet på skjermkortet.
 - **Bakken** er delt i ruter, og de som er utenfor bildet hoppes over. Den tegnes etter husene, og himmel og fjord til slutt, så skjult flate ikke regnes ut. Støyen i snøen slås opp i lag 2 av `uNF` (`#define STOYT`) i stedet for å regnes ut. `vn` gjentar seg derfor hver 1024. rute, både i GLSL og JavaScript.
 - **Stolpene** til gatelysene tegnes bare foran kameraet og innen 600 meter. Lyset er med hele veien.
+
+## Minne på telefon
+
+iPhone laster siden på nytt når den bruker for mye minne. Slik holdes forbruket nede:
+
+- **Mindre kart og bilder** på telefon: `vei.webp` leses som 3072 piksler og `flate.webp` som 2048, og bildene i rommene er høyst 420 000 piksler (`settMaks` i `js/rom.js`).
+- **Kopier slippes** når dataene ligger på skjermkortet: bilder og lerreter (`tekstur`, `frigi`), utregnede piksler (`slippData`) og faste modeller (`lett`, i `js/delt.js`). Geometri som har vært gjennom `lett()`, kan ikke endres, og kan ikke brukes igjen etter `dispose()`.
+- **Rommene slippes** på telefon når du kjører mer enn 70 meter fra døra, og før neste rom lastes.
+- **Lagring underveis:** sted, poeng og oppdrag lagres hvert 2,5. sekund i `mir.liv`. Åpnes spillet igjen innen 30 minutter, fortsetter du samme sted. Stoppet det brått på en telefon, økes `mir.spar` (0–2), og kartene lastes enda mindre. Velger du grafikk i menyen, nullstilles den.
+
+## Mo industripark
+
+`js/industri.js` tegner det som ikke er hus: piper med røyk, siloer, rørgater, transportbånd, kraner, stabler, containere, master og porter. Husene kommer fra samme data som resten av byen, med egne oppskrifter i `js/kjente.js` (`INDU`).
+
+- **Kart og høyder** er utvidet 480 meter østover: `utvid_ost.py`, og deretter `bygg_industri.py`, som finner piper, rør og siloer i laserdataene og OpenStreetMap og legger stabler på åpne tomter.
+- **Ekte:** hallenes plassering, omriss og høyde, veiene, jernbanen og pipene i kart og laserdata.
+- **Tolket:** farger, vinduer, porter, røyk, lys, stabler og containere. Utformingen er tegnet etter arkivfoto av Norsk Jernverk på Wikimedia Commons, så dagens park kan se annerledes ut.
+- **Diktet:** de to portalkranene og firmanavnene Havmannstål, Polarsmelt, Nordlys Legering og Svartisen Valseverk.
+- **To avstander:** store former tegnes alltid, små bare nær deg.
 
 ## Motorlyd
 
@@ -136,10 +155,10 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `kjente.js` kjente bygg, `mistet.js` tingene til Havmannen og taxiskiltet, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `kjente.js` kjente bygg, `mistet.js` tingene til Havmannen og taxiskiltet, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `industri.js` industriparken, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
 - `data/`, `tex/`, `modell/`, `musikk/`, `lyd/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
-- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`, `bygg_satellitt.py`.
+- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`, `bygg_satellitt.py`, `utvid_ost.py`, `bygg_industri.py`.
 
 Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` finnes i GLSL og JavaScript, og de to må være like.
 
@@ -158,6 +177,7 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - **Bryllup og begravelse:** «Wagner Bridal Chorus» (`brudemarsj.mp3`), «Amazing Grace 2011» (`avskjed.mp3`) og «Music for Funeral Home - Part 11» (`stille.mp3`, de første 156 sekundene), alle av Kevin MacLeod, incompetech.com, CC BY 4.0. Styrken er jevnet ut.
 - **Kirkeklokke:** «Church Bell» av Ulrich Metzner, klippet av qubodup, https://opengameart.org/content/church-bell, CC BY-SA 3.0. Forkortet til ett slag; `musikk/klokke.mp3` har derfor samme lisens.
 - **Applaus:** «Applause in a large hall or church» av eXpl0it3r, OpenGameArt, CC0 (`musikk/applaus.mp3`).
+- **Maskindur i industriparken:** `lyd/verk.mp3` er satt sammen av `fan_reso_3` og `motor_2` fra «13 Ambient Machine Sounds» og `ambient_machine2` fra «12 Ambient Machine Sounds», OpenGameArt, av Michael Brigida og studenter, tilrettelagt av Richard Boulanger for OLPC, CC BY 3.0. Klippet, blandet og gjort sømløs med `verktoy/bygg_verk.py`. Det er opptak av vifter og maskiner, ikke av et stålverk.
 - **Mo kirke:** foto av Jiri Havran, Kirkebyggdatabasen (forlegg, ikke kopiert).
 
 Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.

@@ -4,9 +4,14 @@ import { tekstur, bilde, json } from './delt.js';
 import { figurInne } from './folk.js';
 import { fri, skyv } from './form.js';
 export const SKR = '"Overpass", "Helvetica Neue", Arial, sans-serif';
-export const lerret = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: !srgb }), w, h); return c; };
-export const T = (c, srgb = true, gj = true) => { const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = gj ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t; };
+const lerreter = [];   // alt som er tegnet siden sist frigi()
+export const lerret = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: !srgb }), w, h); lerreter.push(c); return c; };
+let maksP = 0, tegnet = []; /** Øvre grense for bildene i rommene, i piksler. 0 er ingen grense. */ export const settMaks = n => { maksP = n; };
+export const T = (c, srgb = true, gj = true, behold = false) => { if (maksP && c.width * c.height > maksP) { const k = Math.sqrt(maksP / (c.width * c.height)), u = c; c = lerret(Math.round(u.width * k), Math.round(u.height * k), (g, w, h) => { g.imageSmoothingQuality = 'high'; g.drawImage(u, 0, 0, w, h); }); }
+  const t = new THREE.CanvasTexture(c); if (behold) c.behold = true; else tegnet.push(t); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = gj ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 8; return t; };
 let fr = 7; export const R = () => (fr = (fr * 16807) % 2147483647) / 2147483647, graa = v => { const q = Math.max(0, Math.min(255, Math.round(v))); return `rgb(${q},${q},${q})`; };
+/** Legger alle nye rombilder på skjermkortet og slipper lerretene de ble tegnet på. Telefoner har lite minne. */
+export function frigi(r) { const L = tegnet; tegnet = []; for (const t of L) if (t.image?.width) r.initTexture(t); for (const c of lerreter.splice(0)) if (!c.behold) c.width = c.height = 0; }
 /** Normalkart fra et høydebilde i gråtoner som gjentar seg. */
 export function normaler(c, k) { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, u = lerret(w, h, () => { }, false), g = u.getContext('2d'), o = g.createImageData(w, h), H = (x, y) => d[(((y + h) % h) * w + (x + w) % w) * 4]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (H(x - 1, y) - H(x + 1, y)) * k, b = (H(x, y + 1) - H(x, y - 1)) * k, l = Math.hypot(a, b, 255), i = (y * w + x) * 4; o.data[i] = 127.5 + a / l * 127.5; o.data[i + 1] = 127.5 + b / l * 127.5; o.data[i + 2] = 127.5 + 127.5 * 255 / l; o.data[i + 3] = 255; } g.putImageData(o, 0, 0); return T(u, false); }
 export const korn = (g, w, h, n, a, r = 1.5) => { for (let i = 0; i < n; i++) { g.fillStyle = R() < .5 ? `rgba(0,0,0,${a * R()})` : `rgba(255,255,255,${a * R()})`; g.fillRect(R() * w, R() * h, 1 + R() * r, 1 + R() * r); } };
@@ -25,7 +30,7 @@ export class Rom {
       const G = new THREE.BufferGeometry(), A = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); A('position', g.P, 3); A('normal', g.N, 3); A('uv', g.U, 2); A('uv1', g.V, 2); G.setIndex(g.I); const e = new THREE.Mesh(G, m); e.name = g.m; S.add(e); this.E.push(e); }
     this.r = r; this.o = o; }
   /** Speilinger og lys på løse ting: et bilde av rommet selv. */
-  speil(x, y, z, n = 128) { const pm = new THREE.PMREMGenerator(this.r), rt = pm.fromScene(this.scene, 0, .05, 60, { size: n, position: new THREE.Vector3(x, y, z) }); pm.dispose(); this.scene.environment = rt.texture; for (const e of this.E) { e.material.envMap = rt.texture; e.material.needsUpdate = true; } }
+  speil(x, y, z, n = 128) { const pm = new THREE.PMREMGenerator(this.r), rt = pm.fromScene(this.scene, 0, .05, 60, { size: n, position: new THREE.Vector3(x, y, z) }); pm.dispose(); this.scene.userData.speil = rt; this.scene.environment = rt.texture; for (const e of this.E) { e.material.envMap = rt.texture; e.material.needsUpdate = true; } }
   legg(g, m, x = 0, y = 0, z = 0, ry = 0) { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.rotation.y = ry; this.scene.add(q); return q; }
   /** Mange like ting på én gang. L: [x, y, z, ry, skala, rx]. */
   mange(g, m, L) { const I = new THREE.InstancedMesh(g, m, L.length), d = new THREE.Object3D(); d.rotation.order = 'YXZ'; L.forEach((q, i) => { d.position.set(q[0], q[1], q[2]); d.rotation.set(q[5] || 0, q[3] || 0, 0); if (Array.isArray(q[4])) d.scale.set(...q[4]); else d.scale.setScalar(q[4] ?? 1); d.updateMatrix(); I.setMatrixAt(i, d.matrix); }); I.instanceMatrix.needsUpdate = true; I.frustumCulled = false; this.scene.add(I); return I; }

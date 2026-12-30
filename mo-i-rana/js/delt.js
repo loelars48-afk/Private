@@ -1,6 +1,6 @@
 // Felles for alle materialer: gatelys, himmelsynlighet, bilskygge og tåke.
 import * as THREE from 'three';
-export const W = 2560, H = 2304, CELLE = 20, CX = W / CELLE, CZ = Math.ceil(H / CELLE);
+export const W = 3040, H = 2304, X0 = -1280, XM = X0 + W / 2, CELLE = 20, CX = W / CELLE, CZ = Math.ceil(H / CELLE);
 export const NORD_GLOD = 215 * Math.PI / 180;          // retningen til det siste dagslyset (SSV)
 export const U = {
   uVei: { value: null }, uFlate: { value: null }, uH0: { value: null }, uHF: { value: null },
@@ -22,9 +22,9 @@ float vn(vec2 p){ vec2 f=floor(p), t=p-f; ivec2 i=ivec2(f)&1023, j=(ivec2(f)+1)&
 `;
 export const KART = /* glsl */`
 uniform sampler2D uVei, uFlate;
-const vec2 KM=vec2(${W}.,${H}.);
-vec2 kuv(vec2 p){ return p/KM+.5; }
-float inne(vec2 p){ vec2 a=abs(p)-KM*.5; return -max(a.x,a.y); }           // meter innenfor det detaljerte området
+const vec2 KM=vec2(${W}.,${H}.), KC=vec2(${XM}.,0.);
+vec2 kuv(vec2 p){ return (p-KC)/KM+.5; }
+float inne(vec2 p){ vec2 a=abs(p-KC)-KM*.5; return -max(a.x,a.y); }           // meter innenfor det detaljerte området
 // x: avstand til kjørebanekant, y: til senterlinje, z: trafikk
 vec3 veiD(vec2 p){ vec3 t=textureLod(uVei,kuv(p),0.).rgb; return inne(p)>1.?vec3((t.r*2.-1.)*8.,t.g*12.,t.b):vec3(8.,12.,0.); }
 vec3 flateD(vec2 p){ vec3 t=textureLod(uFlate,kuv(p),0.).rgb; return inne(p)>1.?vec3((t.r*2.-1.)*6.,(t.g*2.-1.)*6.,t.b):vec3(6.,6.,1.); }
@@ -84,7 +84,7 @@ float bilSkygge(vec3 L){                                                     // 
   return mix(1.,smoothstep(.55,1.45,pow(q.x+q.y+q.z,.25)),step(.004,t));
 }`;
 const LYS = /* glsl */`
-{ ivec2 cc=ivec2(floor((vVP.xz+KM*.5)/${CELLE}.)); bool nar=dot(vVP.xz-uBilPos.xz,vVP.xz-uBilPos.xz)<260.;
+{ ivec2 cc=ivec2(floor((vVP.xz-KC+KM*.5)/${CELLE}.)); bool nar=dot(vVP.xz-uBilPos.xz,vVP.xz-uBilPos.xz)<260.;
   if(cc.x>=0&&cc.y>=0&&cc.x<${CX}&&cc.y<${CZ}){ IncidentLight lk; lk.visible=true; bool slutt=false;
     for(int k=0;k<uMaksLys&&!slutt;k++){ uvec4 id=texelFetch(uCelle,ivec2(cc.x*4+k,cc.y),0);
       for(int j=0;j<4;j++){ int n=int(id[j]); if(n==0){ slutt=true; break; }
@@ -144,9 +144,13 @@ export async function bilde(u, bredde = 0) { const r = await fetch(u); if (!r.ok
 export function tekstur(b, { srgb = false, gjenta = true, mip = true, aniso = 8 } = {}) {
   const t = new THREE.Texture(b); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = gjenta ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
   t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
-  t.onUpdate = () => { t.onUpdate = null; if (b.close) b.close(); };                          // bildet ligger nå på skjermkortet; frigjør kopien (viktig på mobil)
+  t.onUpdate = () => { t.onUpdate = null; if (b.close) b.close(); else if (b.getContext) b.width = b.height = 0; };                          // bildet ligger nå på skjermkortet; frigjør kopien (viktig på mobil)
   return t;
 }
+/** Slipper utregnede piksler når de er kopiert til skjermkortet. */
+export const slippData = t => { t.onUpdate = () => { t.onUpdate = null; const { width, height, depth } = t.image; t.image = { data: null, width, height, depth }; }; return t; };
+/** Slipper kopien av faste modeller når de ligger på skjermkortet. Bare for geometri som aldri endres eller kastes og brukes om igjen. */
+export function lett(rot) { rot.traverse(o => { const g = o.geometry; if (!g?.attributes || g.lett) return; g.lett = true; if (!g.boundingSphere) g.computeBoundingSphere(); for (const a of [...Object.values(g.attributes), g.index]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage && a.array?.byteLength > 6000) a.onUpload(function () { this.array = null; }); }); return rot; }
 /** Leser ut fargekanaler som egne byte-tabeller. Går i striper, for telefoner har lite minne og en øvre grense for lerretstørrelse. */
 export function kanaler(b, K) {
   const w = b.width, h = b.height, S = 512, ut = K.map(() => new Uint8Array(w * h)); let c; try { c = new OffscreenCanvas(w, S); if (!c.getContext('2d', { willReadFrequently: true })) throw 0; } catch { c = document.createElement('canvas'); c.width = w; c.height = S; } const g = c.getContext('2d', { willReadFrequently: true }); g.globalCompositeOperation = 'copy';

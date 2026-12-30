@@ -1,6 +1,6 @@
 // Bygninger: vegger og tak fra bygg.json (omriss + laserdata). Fasadene tegnes i shaderen med rom bak vinduene.
 import * as THREE from 'three';
-import { koble, piksler } from './delt.js';
+import { koble, piksler, slippData } from './delt.js';
 import { Nett, apninger, balkong, detaljMat, skjult } from './detalj.js';
 import { uKj, kjent, veggtype, retning, likt, pynt, moholmen, FL } from './kjente.js';
 const FAS = /* glsl */`
@@ -50,7 +50,8 @@ Fas fasade(vec3 V){                                  // V: retning fra kamera i 
   float mu=lag==2.||lag==3.?1.25:lag==4.?.42:lag==6.?.62:lag>4.5?.4:ma*.62; vec2 tu=vec2(u,-v)*mu; vec3 tx=texture(tFas,vec3(tu,lag)).rgb, tn=texture(tFasN,vec3(tu,lag)).rgb;
   float lum=dot(tx,vec3(.3,.6,.1)); tx*=tx;
   if(lag<1.5) o.a=farge*mix(.62,1.12,smoothstep(lag<.5?.06:.45,lag<.5?.26:.78,lum)); else if(lag>4.5) o.a=farge*(.72+.5*lum); else if(kj) o.a=farge*clamp(lag==4.?.5+.96*lum:.35+1.85*lum*(lag==2.?1.:1.6),.25,1.3); else o.a=tx*farge*1.15;
-  o.r=mix(.55,.9,tn.b); float ns=lag==6.?2.6:1.7; o.n=vec3((tn.x-.5)*ns,(tn.y-.5)*ns,1.); if(lag==7.){ vec2 pl=abs(fract(vec2(u/1.2,v/.8))-.5); o.a*=1.-.6*max(1.-smoothstep(0.,.012+fw.x,.5-pl.x),1.-smoothstep(0.,.018+fw.y,.5-pl.y)); o.r=.45; }
+  o.r=mix(.55,.9,tn.b); float ns=lag==6.?2.6*(1.-.85*smoothstep(.018,.06,max(fw.x,fw.y))):1.7;   // bølgeplater på avstand ville ellers gitt moaré
+  o.n=vec3((tn.x-.5)*ns,(tn.y-.5)*ns,1.); if(lag==7.){ vec2 pl=abs(fract(vec2(u/1.2,v/.8))-.5); o.a*=1.-.6*max(1.-smoothstep(0.,.012+fw.x,.5-pl.x),1.-smoothstep(0.,.018+fw.y,.5-pl.y)); o.r=.45; }
   o.a*=1.-.22*vn(vec2(u*.35,v*.16+s*40.))*smoothstep(0.,6.,top-v); if(v<.35&&st!=3){ o.a=mix(vec3(.30,.30,.30)*(.72+.45*vn(vec2(u*.9,v*1.3+s*7.)))*(.9+.2*vn(vec2(u*23.,v*23.))),o.a,smoothstep(.30,.36,v)); o.n=vec3(0.,0.,1.); }
   if(st==0&&u<.12||st==0&&u>L-.12){ o.a=vec3(.70,.70,.67); o.n=vec3(0.,0.,1.); }
   // --- vindusinndeling ---
@@ -99,8 +100,10 @@ Fas fasade(vec3 V){                                  // V: retning fra kamera i 
       if(ty==0){ float gb=.16+.30*h2, g=smoothstep(hs.x-gb*hs.x*2.-.03,hs.x-gb*hs.x*2.+.03,abs(pq.x)+.02*sin(pq.y*3.)); vec3 gf=mix(vec3(.85,.80,.72),vec3(.75,.42,.28),step(.72,s3))*(.72+.28*sin(pq.x*62.+3.*vn(pq*5.))); if(h2>.82) g=1.; rc=mix(rc,gf*.42,g*.93); }
       else if(!butikk&&h2>.55){ float pb=step(hs.y-(h2-.55)*3.*hs.y,pq.y)*(.62+.38*step(.35,fract(pq.y*18.))); rc=mix(rc,vec3(.62)*.6,pb); }
       vec3 em=paa?rc*lf*(butikk?1.25:ty==2?.95:1.35)*(.65+.7*h1):vec3(.004,.006,.010)+rc*.010;
+      if((kf&128)!=0){ vec2 g=abs(fract(pq/vec2(.54,.475)+.5)-.5), rt=floor(pq/vec2(.54,.475)+.5)+vec2(bi*7.,fi*5.); float sm=h21(ivec2(rt)+int(s*31.)), gr=1.-(1.-smoothstep(.035,.035+fw.x*1.6,.5-g.x))*.8; gr*=1.-(1.-smoothstep(.04,.04+fw.y*1.8,.5-g.y))*.8; float rad=hx(floor(bi/4.),fi+3.); paa=rad<p; vec3 lys=mix(vec3(1.,.62,.27),vec3(.95,.93,.80),step(.55,fract(rad*37.)));   // fabrikkglass: matte ruter, noen skitne eller byttet
+        em=paa?lys*(.16+.34*vn(vec2(u*.23,fi*9.+s)))*(.45+.75*sm)*(sm<.08?.12:1.)*(.8+.3*q.y/hs.y):vec3(.006,.009,.015); em*=gr; }
       // adventsstjerne og sjuarmet stake
-      if((st<2||kj&&ty==0)&&!dor&&h2<.82&&hs.x>.5){ float jx=hx(bi+9.,fi+33.); vec2 z=pq-vec2(0.,.18); if(jx<.13){ float an=atan(z.x,z.y), rr=length(z)*(1.+.42*cos(an*5.)*-1.); float sj=1.-smoothstep(.17,.19+fw.x,rr*.82); em=mix(em,vec3(2.6,.92,.22)*(.75+.5*cos(an*5.)),sj); } 
+      if((st<2||kj&&ty==0&&(kf&128)==0)&&!dor&&h2<.82&&hs.x>.5){ float jx=hx(bi+9.,fi+33.); vec2 z=pq-vec2(0.,.18); if(jx<.13){ float an=atan(z.x,z.y), rr=length(z)*(1.+.42*cos(an*5.)*-1.); float sj=1.-smoothstep(.17,.19+fw.x,rr*.82); em=mix(em,vec3(2.6,.92,.22)*(.75+.5*cos(an*5.)),sj); } 
         else if(jx<.42){ vec2 k=pq-vec2(0.,-hs.y+.12); float i=floor(clamp(k.x/.095+3.5,0.,6.)); vec2 lp=vec2((i-3.)*.095,.31-.030*(i-3.)*(i-3.)*.72); float fl=exp(-dot(k-lp,k-lp)/(.00042+fw.x*fw.x*.5)); em+=vec3(5.,2.5,.9)*fl/(1.+fw.x*fw.x*900.); float bue=abs(k.y+.02-(.29-.030*pow(k.x/.095,2.)*.72)); em*=1.-.75*(1.-smoothstep(.008,.014+fw.y,bue))*step(abs(k.x),.31)*step(0.,k.y); } }
       o.a=mix(o.a,vec3(.012),gl); o.r=mix(o.r,.06,gl); o.n=mix(o.n,vec3((h1-.5)*.012,(h2-.5)*.012,1.),gl); o.e+=em*gl; o.w=gl;
       if(st==5) o.e+=vec3(1.,.62,.30)*.55*gl*(.6+.4*vn(pq*4.));
@@ -146,7 +149,7 @@ export function lagBygg(bygg, fas, fasN, ter) {
       if (d.k === 1 && (b.s === 0 || kj?.pipe) && i === 0 && b.a > 60) { let hy = null; for (const p of d.t[0][0]) if (!hy || p[2] > hy[2]) hy = p; const m = [hy[0] * .62 + cx * .38, hy[1] * .62 + cz * .38], r = .32; boks([[m[0] - r, m[1] - r], [m[0] + r, m[1] - r], [m[0] + r, m[1] + r], [m[0] - r, m[1] + r]], hy[2] - 1, 1.9, 4); }
     }); if (kj?.pynt) pynt(kj, pk2(cx, cz), b, lys);
   }
-  const arr = b => { const d = piksler(b), n = 512, o = new Uint8Array(n * n * 4 * 8); for (let l = 0; l < 8; l++) for (let y = 0; y < n; y++) { const s = ((l >> 2) * n + y) * b.width * 4 + (l & 3) * n * 4; o.set(d.subarray(s, s + n * 4), (l * n + y) * n * 4); } const t = new THREE.DataArrayTexture(o, n, n, 8); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
+  const arr = b => { const d = piksler(b), n = 512, o = new Uint8Array(n * n * 4 * 8); for (let l = 0; l < 8; l++) for (let y = 0; y < n; y++) { const s = ((l >> 2) * n + y) * b.width * 4 + (l & 3) * n * 4; o.set(d.subarray(s, s + n * 4), (l * n + y) * n * 4); } const t = new THREE.DataArrayTexture(o, n, n, 8); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return slippData(t); };
   const uniforms = { tFas: { value: arr(fas) }, tFasN: { value: arr(fasN) }, uKj: { value: uKj } };
   const mv = koble(new THREE.MeshStandardMaterial({ roughness: 1 }), {
     navn: 'fasade', uniforms, vpars: 'attribute vec4 aV,aTp,aSt; attribute vec2 aDor; attribute vec3 aT; varying vec4 vV; flat varying vec4 vTp, vSt; flat varying vec3 vT; flat varying vec2 vDor;',

@@ -6,11 +6,11 @@ from shapely.geometry import LineString, Polygon, Point
 from shapely.strtree import STRtree
 from osmlib import les
 import osmlib, xml.etree.ElementTree as ET
-RA, UT = sys.argv[1:3]; P, nt, _ = les(f'{RA}/osm.xml'); MX, MZ = 1236, 1108
+RA, UT = sys.argv[1:3]; P, nt, _ = les(f'{RA}/osm.xml'); MV, MO, MZ = -1236, 1716, 1108         # vest, øst, nord/sør
 BR = {'trunk': 8.5, 'trunk_link': 5.5, 'tertiary': 7, 'tertiary_link': 5.5, 'unclassified': 6.5, 'residential': 5.6, 'living_street': 5}; RANG = {'trunk': 4, 'trunk_link': 3, 'tertiary': 3, 'tertiary_link': 3, 'unclassified': 2, 'residential': 1, 'living_street': 1}
 FART = {'trunk': 60, 'trunk_link': 40, 'tertiary': 50, 'tertiary_link': 40, 'unclassified': 50, 'residential': 30, 'living_street': 15}; GANG = {'footway': 2.4, 'cycleway': 3.2, 'pedestrian': 3.2, 'path': 1.4}
 W = [({x.get('k'): x.get('v') for x in w.findall('tag')}, [n.get('ref') for n in w.findall('nd') if n.get('ref') in P]) for w in ET.parse(f'{RA}/osm.xml').getroot().findall('way')]
-inne = lambda i: abs(P[i][0]) < MX and abs(P[i][1]) < MZ
+inne = lambda i: MV < P[i][0] < MO and abs(P[i][1]) < MZ
 def bredde(t):
     h = t['highway']; w = BR[h]
     if t.get('width'):

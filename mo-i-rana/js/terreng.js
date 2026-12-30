@@ -1,6 +1,6 @@
 // Terreng fra Kartverkets laserdata (2 m nær, 10 m og 40 m i det fjerne) som klippekart rundt kameraet.
 import * as THREE from 'three';
-import { W, H, U, STOY, KART, koble, snoH } from './delt.js';
+import { W, H, X0, XM, U, STOY, KART, koble, snoH, slippData } from './delt.js';
 export const HOYDE = /* glsl */`
 uniform highp sampler2D uH0; uniform highp sampler2DArray uHF;                         // uHF: lag 0 = 10 m, lag 1 = 40 m
 float bil2(highp sampler2D t, vec2 p){ ivec2 s=textureSize(t,0); p=clamp(p,vec2(0.),vec2(s)-1.001); ivec2 i=ivec2(p); vec2 f=p-vec2(i);
@@ -9,7 +9,7 @@ float bilF(int l, vec2 p){ p=clamp(p,vec2(0.),vec2(1022.999)); ivec2 i=ivec2(p);
   return mix(mix(texelFetch(uHF,ivec3(i,l),0).r,texelFetch(uHF,ivec3(i+ivec2(1,0),l),0).r,f.x),mix(texelFetch(uHF,ivec3(i+ivec2(0,1),l),0).r,texelFetch(uHF,ivec3(i+ivec2(1,1),l),0).r,f.x),f.y); }
 float bakkeH(vec2 p){ float e=inne(p), m=5120.-max(abs(p.x),abs(p.y)); float h=0.;
   if(e<60.){ h=m>0.?bilF(0,(p+5120.)/10.-.5):0.; if(m<300.) h=mix(bilF(1,(p+20480.)/40.-.5),h,clamp(m/300.,0.,1.)); }
-  if(e>0.) h=mix(h,bil2(uH0,(p+KM*.5)/2.-.5),clamp(e/60.,0.,1.));
+  if(e>0.) h=mix(h,bil2(uH0,(p-KC+KM*.5)/2.-.5),clamp(e/60.,0.,1.));
   return h; }
 float topp(vec2 p){ float h=bakkeH(p); if(inne(p)>4.) h+=snoH(p,veiD(p),flateD(p))*smoothstep(.2,.7,h); return h; }
 `;
@@ -36,6 +36,10 @@ Fl flate(vec2 p, vec3 v, vec3 f, float sno, float lod){
     bar=max(bar,smoothstep(.93,1.,tr)*smoothstep(-.5,-1.3,v.x)*smoothstep(.1,.4,n2+.25)*.92);
     bar*=1.-max(park*(1.-smoothstep(.62,.8,n1*.5+n4*.5)*.8),gang);
     vec3 pakk=mix(vec3(.46,.48,.52),vec3(.74,.77,.82),n1*.35+strek*.35+fin*.16+n5*.14); pakk=mix(pakk,vec3(.40,.375,.35),(.18+.5*tr)*n2*spor*.8);
+    if(park>0.){                                                                                         // hjulspor på kryss og tvers over plassene, sot og stålstøv på verket
+      float ind=smoothstep(640.,700.,p.x)*smoothstep(700.,650.,p.y)*smoothstep(-160.,-110.,p.y); float ut=0.;
+      for(int i=0;i<2;i++){ vec2 q=(i==0?p:vec2(p.y,-p.x)+37.)*.021; float a=vn(q), e=.35, gx=(vn(q+vec2(e*.021,0.))-a)/e, gy=(vn(q+vec2(0.,e*.021))-a)/e, g=length(vec2(gx,gy))+1e-4, w=a*9., k=(fract(w)-.5)/(9.*g); k=abs(abs(k)-.86); ut=max(ut,(1.-smoothstep(.10,.30,k))*smoothstep(.004,.012,g)*smoothstep(.25,.5,h21(ivec2(int(floor(w)),i+7))+.2)); }
+      float sp=ut*(.55+.45*n2); pakk*=1.-sp*park*mix(.20,.34,ind); bar=max(bar,sp*park*ind*smoothstep(.45,.75,n1*.5+n4*.5)*.85); float sot=ind*(.35+.65*smoothstep(.3,.8,n4*.6+n1*.4)); pakk=mix(pakk,vec3(.30,.285,.27)*(.8+.4*n3),sot*.55*park); }
     float is=smoothstep(.55,.85,vn(p*.31+90.)*.7+spor*.32)*(1.-gang*.6); pakk*=1.-is*.28;
     float grus=gang<=0.?0.:smoothstep(.70,.92,vn(p*63.))*smoothstep(.35,.7,n2*.6+n4*.6)*gang; pakk=mix(pakk,vec3(.20,.18,.165),grus*.6*lod); pakk*=1.-.10*gang;              // strøsingel på fortau
     float vat=smoothstep(.25,.8,n1*.6+n4*.6+spor*.25);
@@ -51,19 +55,19 @@ export class Terreng {
   constructor(d) { Object.assign(this, d); }
   bil2(a, w, h, x, y) { x = Math.min(Math.max(x, 0), w - 1.001); y = Math.min(Math.max(y, 0), h - 1.001); const i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * w + i; return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + w] * (1 - u) + a[k + w + 1] * u) * v; }
   bakke(x, z) {
-    const e = Math.min(W / 2 - Math.abs(x), H / 2 - Math.abs(z)); let h = 0;
+    const e = Math.min(W / 2 - Math.abs(x - XM), H / 2 - Math.abs(z)); let h = 0;
     if (e < 60) h = this.bil2(this.h1, 1024, 1024, (x + 5120) / 10 - .5, (z + 5120) / 10 - .5);
-    if (e > 0) { const t = Math.min(1, e / 60); h = h * (1 - t) + this.bil2(this.h0, W / 2, H / 2, (x + W / 2) / 2 - .5, (z + H / 2) / 2 - .5) * t; }
+    if (e > 0) { const t = Math.min(1, e / 60); h = h * (1 - t) + this.bil2(this.h0, W / 2, H / 2, (x - X0) / 2 - .5, (z + H / 2) / 2 - .5) * t; }
     return h;
   }
   /** kart-verdier i et punkt: sR vei, c senterlinje, tr trafikk, sG gang, sP parkering, sv himmelsynlighet */
   kart(x, z) {
-    if (Math.abs(x) > W / 2 - 1 || Math.abs(z) > H / 2 - 1) return { sR: 8, c: 12, tr: 0, sG: 6, sP: 6, sv: 1 };
-    const u = (x / W + .5) * this.kw - .5, v = (z / H + .5) * this.kh - .5, f = a => this.bil2(a, this.kw, this.kh, u, v) / 255;
-    return { sR: (f(this.kR) * 2 - 1) * 8, c: f(this.kC) * 12, tr: f(this.kT), sG: (f(this.kG) * 2 - 1) * 6, sP: (f(this.kP) * 2 - 1) * 6 };
+    if (Math.abs(x - XM) > W / 2 - 1 || Math.abs(z) > H / 2 - 1) return { sR: 8, c: 12, tr: 0, sG: 6, sP: 6, sv: 1 };
+    const u = ((x - X0) / W) * this.kw - .5, v = (z / H + .5) * this.kh - .5, uf = ((x - X0) / W) * this.fw - .5, vf = (z / H + .5) * this.fh - .5, f = a => this.bil2(a, this.kw, this.kh, u, v) / 255, fl = a => this.bil2(a, this.fw, this.fh, uf, vf) / 255;
+    return { sR: (f(this.kR) * 2 - 1) * 8, c: f(this.kC) * 12, tr: f(this.kT), sG: (fl(this.kG) * 2 - 1) * 6, sP: (fl(this.kP) * 2 - 1) * 6 };
   }
   topp(x, z, k = this.kart(x, z)) { const h = this.bakke(x, z), t = Math.min(1, Math.max(0, (h - .2) / .5)); return h + snoH(x, z, k.sR, k.tr, k.sG, k.sP) * t * t * (3 - 2 * t); }
-  static lag(d, w, h, n, format, type, filter) { const t = new THREE.DataArrayTexture(d, w, h, n); t.format = format; t.type = type; if (filter) { t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; } t.needsUpdate = true; return t; }
+  static lag(d, w, h, n, format, type, filter) { const t = new THREE.DataArrayTexture(d, w, h, n); t.format = format; t.type = type; if (filter) { t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; } t.needsUpdate = true; return slippData(t); }
   static hoydeTekstur(a, w, h) { const t = new THREE.DataTexture(a, w, h, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
   static normaler(a, w, h, r, o = new Uint16Array(w * h * 2)) {
     const f = THREE.DataUtils.toHalfFloat;
@@ -71,7 +75,7 @@ export class Terreng {
     return o;
   }
   static normalTekstur(a, w, h, r) {
-    const t = new THREE.DataTexture(Terreng.normaler(a, w, h, r), w, h, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new THREE.DataTexture(Terreng.normaler(a, w, h, r), w, h, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return slippData(t);
   }
   lagMesh(tx, N = 160) {
     const g = (hull) => {
