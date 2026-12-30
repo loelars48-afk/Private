@@ -5,6 +5,8 @@ const person = () => ({ spiller: 1, x: 0, z: 0, y: 0, yaw: 0, v: 0, vx: 0, vz: 0
 export class Fots {
   /** ute: til fots. inne: i et rom (da gjelder rq, med rommets egne koordinater). dorer: innganger fra pizzabygg.js og kirkebygg.js. har: det spilleren bærer på. */
   constructor(ter, fys, folk, dorer) { Object.assign(this, { ter, fys, folk, dorer, sitter: null, q: person(), rq: person(), ute: false, inne: false, har: null, kYaw: 0, meter: 0 }); this.sjafor = { ...person(), A: -1 }; }
+  /** Klær etter anledningen: 'fest', 'sorg' eller null for vanlige klær. S under null gir hår i stedet for lue. */
+  kle(m) { if (m === this.moter) return; this.moter = m; const a = person(), S = m === 'sorg'; for (const q of [this.q, this.rq]) Object.assign(q, { J: a.J, B: a.B, L: a.L, S: a.S }); if (!m) return; const J = S ? [.022, .022, .026] : [.045, .06, .13]; Object.assign(this.rq, { J, B: [.02, .02, .025], L: S ? [.015, .015, .018] : [.62, .10, .30], S: -1.22 }); if (S) Object.assign(this.q, { S: 1.1, J, B: [.02, .02, .025], L: [.03, .03, .035] }); }
   get aktiv() { return this.inne ? this.rq : this.q; }
   /** Avstand fra spilleren til nærmeste side av bilen. */
   get tilBil() { const f = this.fys, q = this.q, x = q.x - f.x, z = q.z - f.z, s = Math.sin(f.yaw), c = Math.cos(f.yaw), a = Math.abs(x * s + z * c - FREM) - 2.27, b = Math.abs(x * c - z * s) - .97; return Math.hypot(Math.max(0, a), Math.max(0, b)); }

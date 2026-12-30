@@ -67,17 +67,22 @@ export class Kirke extends Rom {
     // salmebøker i benkene
     { const B = []; BENKER.forEach(([a, b, z], i) => { for (let x = a + .35; x < b - .2; x += .62) if ((i * 7 + x * 10 | 0) % 3) B.push([x, .465, z + .02 + (R() - .5) * .1, (R() - .5) * .8]); }); this.mange(new THREE.BoxGeometry(.11, .03, .17), M([.05, .07, .16], .6), B); }
     this.speil(0, 2.4, 3.6); const pers = (x, z, yaw, J, B, L, h = 1, o = {}) => ({ x, z, y: 0, yaw, v: 0, fase: R() * 6, A: 0, vink: 0, h, br: 1, J, B, L, S: .1, re: 0, ...o }), sitt = (x, rad, ...a) => pers(x, BENKER[rad][2] - .02, Math.PI, ...a, { y: -.42, A: -1, vink: -1, S: x > 0 ? -.42 : -.13 });
-    this.andre = [pers(-1.9, -10.2, .5, [.045, .045, .05], [.03, .03, .035], [.10, .06, .04], 1.02, { S: -.13 }), sitt(-1.7, 4, [.10, .16, .30], [.05, .06, .08], [.20, .13, .08], .98), sitt(-2.3, 4, [.42, .10, .10], [.06, .05, .05], [.42, .38, .34], .95), sitt(2.6, 13, [.16, .22, .14], [.05, .05, .06], [.07, .05, .04], 1), sitt(2.9, 8 + 9, [.30, .28, .26], [.04, .05, .07], [.50, .47, .44], .96)].filter(Boolean); this.folk(this.andre.length); this.sett(0);
+    this.andre = [pers(-1.9, -10.2, .5, [.045, .045, .05], [.03, .03, .035], [.10, .06, .04], 1.02, { S: -.13 }), sitt(-1.7, 4, [.10, .16, .30], [.05, .06, .08], [.20, .13, .08], .98), sitt(-2.3, 4, [.42, .10, .10], [.06, .05, .05], [.42, .38, .34], .95), sitt(2.6, 13, [.16, .22, .14], [.05, .05, .06], [.07, .05, .04], 1), sitt(2.9, 8 + 9, [.30, .28, .26], [.04, .05, .07], [.50, .47, .44], .96)].filter(Boolean); this.folk(32); this.sett(0);
   }
   /** Hvor mange lys som er tent i lysgloben. */
   sett(n) { this.tente = Math.min(this.PL.length, Math.max(5, n)); this.voks.count = this.ild.count = this.tente; }
   /** Nærmeste ledige sete, sett fra der spilleren står. */
   sete(q) { let b = null; for (const [x0, x1, z] of BENKER) { const x = Math.min(x1 - .30, Math.max(x0 + .30, q.x)), d = Math.hypot(x - q.x, (z - q.z) * 1.2); if (d < 1.0 && (!b || d < b.d) && !this.andre.some(p => p.A < 0 && Math.hypot(p.x - x, p.z - z) < .5)) b = { d, x, z: z - .02 }; } return b; }
   vedGloben(q) { return Math.hypot(q.x - GLOBE[0], q.z - GLOBE[1]) < 1.35; }
-  musikk = 'musikk/kirke.mp3'; hilsen = 'Velkommen inn. Tenn et lys foran til venstre, eller sett deg.';
+  /** Vielsen eller begravelsen som pågår (hoytid.js), eller null på en vanlig dag. */
+  settH(h, RF) { if (this.H && this.H !== h) this.H.av(); this.H = h; h?.paa(this, RF); }
+  get hoy() { return this.H?.rom ? this.H : null; }
+  get musikk() { return this.hoy?.musikk || 'musikk/kirke.mp3'; }
+  get hilsen() { return this.hoy?.hilsen || 'Velkommen inn. Tenn et lys foran til venstre, eller sett deg.'; }
+  flytt(q, m) { super.flytt(q, m); this.hoy?.skyv(q); }
   /** Det ene man kan gjøre der man står. f: { fots, vis, lagre }. */
   lagret(hent) { this.sett(5 + (+hent('lys', 0) || 0)); }
-  handling(q, f) { if (f.fots.sitter) return { t: 'Reis deg', f: () => f.fots.settDeg(null) }; if (this.vedGloben(q)) return this.tente < this.PL.length ? { t: 'Tenn et lys', viktig: 1, f: () => { this.sett(this.tente + 1); f.lagre('lys', this.tente - 5); f.vis('Du tente et lys. Nå brenner det ' + this.tente + '.'); } } : null; const s = this.sete(q); return s ? { t: 'Sett deg', f: () => f.fots.settDeg(s) } : null; }
-  ut(q) { return q.z > KIRKE.V - .62 && Math.abs(q.x) < .75; }
-  oppdater(dt, meg) { this.t += dt; const t = this.t; this.skip.rotation.y = Math.sin(t * .23) * .10; const k = this.andre[0], d = Math.atan2(meg.x - k.x, meg.z - k.z), n = Math.hypot(meg.x - k.x, meg.z - k.z) < 4.5; k.fase += dt * 3; k.yaw += Math.sin((n ? d : .5) - k.yaw) * Math.min(1, dt * 3); for (const p of this.andre) p.fase += dt * .6; const f = 1 + .10 * Math.sin(t * 8.1) + .08 * Math.sin(t * 13.7); this.ild.material.color.setRGB(14 * f, 7.6 * f, 2.6 * f); this.settFolk([meg, ...this.andre]); }
+  handling(q, f) { if (this.hoy) return this.hoy.handling(q, f); if (f.fots.sitter) return { t: 'Reis deg', f: () => f.fots.settDeg(null) }; if (this.vedGloben(q)) return this.tente < this.PL.length ? { t: 'Tenn et lys', viktig: 1, f: () => { this.sett(this.tente + 1); f.lagre('lys', this.tente - 5); f.vis('Du tente et lys. Nå brenner det ' + this.tente + '.'); } } : null; const s = this.sete(q); return s ? { t: 'Sett deg', f: () => f.fots.settDeg(s) } : null; }
+  ut(q, f) { if (!(q.z > KIRKE.V - .62 && Math.abs(q.x) < .75)) return false; if (!this.hoy || this.hoy.kanUt()) return true; if (this.t - (this.sagt || -9) > 6) { this.sagt = this.t; f?.si('Vent til seremonien er over.', 3); } return false; }
+  oppdater(dt, meg) { this.t += dt; const t = this.t; this.skip.rotation.y = Math.sin(t * .23) * .10; const k = this.andre[0], d = Math.atan2(meg.x - k.x, meg.z - k.z), n = Math.hypot(meg.x - k.x, meg.z - k.z) < 4.5; k.fase += dt * 3; k.yaw += Math.sin((n ? d : .5) - k.yaw) * Math.min(1, dt * 3); for (const p of this.andre) p.fase += dt * .6; const f = 1 + .10 * Math.sin(t * 8.1) + .08 * Math.sin(t * 13.7); this.ild.material.color.setRGB(14 * f, 7.6 * f, 2.6 * f); if (this.hoy) { this.hoy.oppdater(dt, meg); this.hoy?.ring.tid(t); this.settFolk([meg, ...(this.hoy?.folk || [])]); return; } this.settFolk([meg, ...this.andre]); }
 }

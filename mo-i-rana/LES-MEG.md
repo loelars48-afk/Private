@@ -103,6 +103,19 @@ Man kan gå inn hoveddøra i vest, tenne lys i lysgloben, sette seg i en benk og
 3. `js/kirke.js` legger på materialer og løst inventar, og sier hva man kan gjøre der. Den bygger på `Rom` i `js/rom.js`.
 4. `js/kirkebygg.js` er utsiden, og gir inngangen til `js/fots.js` og `js/hoved.js`.
 
+### Alteret
+Altertavla, kneleringen og alterduken følger bildet brukeren sendte. De tre maleriene er egne, forenklede tolkninger av motivene, laget med `python verktoy/mal_kirke.py <ut.webp>`. Ingen piksler er hentet fra fotoet. Endres formene i `js/kirkerom.js`, må lyset regnes ut på nytt (steg 2 over).
+
+## Inne på Coop Prix
+Laget på samme måte som kirken: rommet ligger i `js/butikkrom.js` og oppførselen i `js/butikk.js`. Plasseringen i Amfi kommer fra kartet. Innredning, inngangsparti og varer er egne utkast; merkevarene i hyllene er oppdiktet.
+
+## Bryllup og begravelse
+- `js/hoytid.js` styrer seremoniene i faser. `Vielse`: ringene, sett deg, bruden kommer, løftene, paret går ut. `Avskjed`: kransen, seremonien, bær kista ut, senk den, jordpåkastelse, rose, stillhet.
+- `js/blomst.js` har kiste, krans, kjole, prestekjole, bukett og gravplassen. Alt er løst inventar, så rommet trenger ikke nytt lys.
+- Oppdragene ligger i `js/oppdrag.js` med `slag: 'trinn'`. Begravelsen er merket `rolig`: ingen frist, ingen poeng, ingen lyder fra spillet ellers, og radioen er av utendørs.
+- Graven ligger ved kirken (`GRAV` i `js/hoytid.js`). Hullet i snøen slås på i `js/terreng.js` når kista skal ut, og lukkes når spilleren har kjørt 60 m unna. Stien dit er det andre feltet i `verktoy/bygg_kirkeplass.py`.
+- Seremoniene, replikkene og stedet for graven er diktet opp. Den døde har ikke navn.
+
 ## Trafikk og folk
 
 Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 biler og 12 personer rundt spilleren, på «Høy» 26 og 26.
@@ -142,6 +155,9 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Trafikkbiler: småbil (også brukt som SUV), pickup, buss og hjul fra [Gazebo Models](https://github.com/osrf/gazebo_models) (© 2012 Nathan Koenig, CC BY 3.0). Prius fra [car_demo](https://github.com/osrf/car_demo) (Open Source Robotics Foundation, Apache 2.0). Forenklet, samlet i ett teksturark og gitt nye lakkfarger.
 - three.js: MIT, se `lib/LICENSE-three.txt`
 - **Musikk i kirken:** «Jesu, Joy of Man's Desiring» (J. S. Bach, BWV 147), innspilt av Kevin MacLeod, incompetech.com, CC BY 4.0. Dempet, lagt i litt etterklang og komprimert til `musikk/kirke.mp3`.
+- **Bryllup og begravelse:** «Wagner Bridal Chorus» (`brudemarsj.mp3`), «Amazing Grace 2011» (`avskjed.mp3`) og «Music for Funeral Home - Part 11» (`stille.mp3`, de første 156 sekundene), alle av Kevin MacLeod, incompetech.com, CC BY 4.0. Styrken er jevnet ut.
+- **Kirkeklokke:** «Church Bell» av Ulrich Metzner, klippet av qubodup, https://opengameart.org/content/church-bell, CC BY-SA 3.0. Forkortet til ett slag; `musikk/klokke.mp3` har derfor samme lisens.
+- **Applaus:** «Applause in a large hall or church» av eXpl0it3r, OpenGameArt, CC0 (`musikk/applaus.mp3`).
 - **Mo kirke:** foto av Jiri Havran, Kirkebyggdatabasen (forlegg, ikke kopiert).
 
 Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.

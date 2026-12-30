@@ -88,15 +88,18 @@ export class Terreng {
       float sk=modelMatrix[0][0]; float mo=clamp((max(abs(position.x),abs(position.z))-${(N * .36).toFixed(1)})/${(N * .11).toFixed(1)},0.,1.);
       vec2 od=mod(abs(position.xz),2.)*sign(position.xz); vec2 pq=(modelMatrix*vec4(position.x-od.x*mo,0.,position.z-od.y*mo,1.)).xz;
       transformed=vec3(position.x-od.x*mo,topp(pq),position.z-od.y*mo);`;
-    const uniforms = tx;
+    const uniforms = { ...tx, uGr: this.uGr = { value: new THREE.Vector4() } };
     const m = koble(new THREE.MeshStandardMaterial({ roughness: 1 }), {
       navn: 'terreng', def: '#define STOYT\n', uniforms, vpars: STOY + KART + HOYDE, vert,
       pars: FLATE + /* glsl */`
         vec2 bakkeN(vec2 p){ float e=inne(p), m=5120.-max(abs(p.x),abs(p.y)); vec2 n=vec2(0.);
           if(e<60.){ n=texture(uNF,vec3(clamp((p+5120.)/10240.,.0005,.9995),0.)).xy; if(m<300.) n=mix(texture(uNF,vec3(clamp((p+20480.)/40960.,.0005,.9995),1.)).xy,n,clamp(m/300.,0.,1.)); }
           vec2 q=texture2D(uN0,kuv(p)).xy; return mix(n,q,clamp(e/60.,0.,1.)); }
-        vec3 tN,tNM; float tR,tW,tSV;`,
+        vec3 tN,tNM; float tR,tW,tSV; uniform vec4 uGr;`,
       kart: /* glsl */`
+        #ifdef GRAV
+          if(abs(vVP.x-uGr.x)<uGr.z&&abs(vVP.z-uGr.y)<uGr.w) discard;
+        #endif
         { vec2 p=vVP.xz; float av=distance(vVP,uKam); vec3 v=veiD(p), f=flateD(p); float lod=1.-smoothstep(25.,140.,av); vec2 bn=bakkeN(p); float br=length(bn); Fl o;
           if(av<700.&&inne(p)>2.){ o=flate(p,v,f,0.,lod);
             float s=min(v.x,min(f.x,f.y)); if(av<160.&&v.x>-1.13&&s<3.33&&(s>-.13||v.x<1.43)){ float e=.12, s0=snoH(p,v,f); vec2 px=p+vec2(e,0.), pz=p+vec2(0.,e); vec2 g=vec2(snoH(px,veiD(px),flateD(px))-s0,snoH(pz,veiD(pz),flateD(pz))-s0)/e; bn-=clamp(g,-1.25,1.25)*(1.-smoothstep(90.,160.,av)); }
@@ -122,6 +125,8 @@ export class Terreng {
     for (let i = 0; s * N / 2 < 21000; i++, s *= 2) { const q = new THREE.Group(); q.scale.set(s, 1, s); q.deler = (i ? g1 : g0).map(({ G, b }) => { const d = new THREE.Mesh(G, m); d.frustumCulled = false; d.receiveShadow = s < 5; d.renderOrder = 5; d.b = b; q.add(d); return d; }); this.niva.push(q); this.gruppe.add(q); }
     this.materiale = m; return this.gruppe;
   }
+  /** Åpning i bakken [x, z, halv bredde, halv lengde], eller null. Terrenget tegnes uten denne prøven når det ikke er noen åpning. */
+  grav(q) { const m = this.materiale, paa = !!m.defines?.GRAV; if (q) this.uGr.value.set(...q); if (!!q === paa) return; m.defines = { ...m.defines }; if (q) m.defines.GRAV = 1; else delete m.defines.GRAV; m.needsUpdate = true; }
   /** Flytter klippekartet til p. Med kamera (oppdaterte matriser) skjules rutene som er utenfor bildet. */
   oppdater(p, kam) {
     if (kam) FR.setFromProjectionMatrix(MA.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse));
