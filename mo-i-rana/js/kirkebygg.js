@@ -1,9 +1,9 @@
 // Mo kirke utvendig, formet etter Jiri Havrans foto i Kirkebyggdatabasen. Grunnplan og høyder kommer fra kart- og laserdata, tårnet og detaljene er målt ut av bildene.
 import * as THREE from 'three';
-import { koble } from './delt.js';
+import { koble, engang } from './delt.js';
 import { Nett, detaljMat } from './detalj.js';
 const TAU = 6.28319, HV = [.80, .80, .77], SNO = [.86, .89, .94], JERN = [.022, .022, .025], STEIN = [.115, .105, .10], S = (c, r, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(...c), roughness: r, ...o });
-const lerret = (w, h, f, srgb = true, gjenta = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (gjenta) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const lerret = (w, h, f, srgb = true, gjenta = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (gjenta) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return engang(t); };
 /** Bygger kirken. b: bygget fra bygg.json, ter: terrenget. Gir { g, dør …} slik at spillet kan bruke den som inngang. */
 export function lagKirke(b, ter) {
   const G = new THREE.Group(), N = new Nett(), g0 = b.g, B0 = b.b - .4, lys = [], vegger = [], stolper = [], biler = []; let q = 91; const R = () => (q = (q * 16807) % 2147483647) / 2147483647;

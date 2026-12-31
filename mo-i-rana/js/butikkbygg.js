@@ -1,10 +1,10 @@
 // Inngangen til dagligvarebutikken i sørveggen på Amfi: et glasshus med skyvedører under skiltet. Plasseringen kommer fra kartet, utformingen er min egen.
 import * as THREE from 'three';
-import { koble } from './delt.js';
+import { koble, engang } from './delt.js';
 import { Nett, detaljMat } from './detalj.js';
 import { BUTIKK } from './butikkrom.js';
 const SKR = '"Overpass", "Helvetica Neue", Arial, sans-serif', SNO = [.86, .89, .94], SV = [.030, .032, .036], GRAA = [.42, .43, .45], S = (c, r, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(...c), roughness: r, ...o });
-const lerret = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const lerret = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return engang(t); };
 /** inne: bilde av butikken (tex/butikk_inne.jpg). */
 export function lagButikkbygg(ter, inne) {
   const A = [-330.97, 318.15], E = [-297.59, 313.82], L = Math.hypot(E[0] - A[0], E[1] - A[1]), tx = (E[0] - A[0]) / L, tz = (E[1] - A[1]) / L, w = { x: A[0], y: 7.93, z: A[1], tx, tz, nx: -tz, nz: tx, L }, G = new THREE.Group(), N = new Nett(), lys = [], vegger = [], U0 = 19.85, U1 = 25.4, M = 22.6, D = 1.42, H = 3.10, P = (u, v, d = 0) => [w.x + tx * u + w.nx * d, w.y + v, w.z + tz * u + w.nz * d];

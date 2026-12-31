@@ -1,10 +1,10 @@
 // Pizzabakeren i Mo i Rana, bygget for hånd etter et bilde av fasaden. Omriss og høyder kommer fra kart- og laserdata.
 import * as THREE from 'three';
-import { koble } from './delt.js';
+import { koble, engang } from './delt.js';
 import { Nett, detaljMat } from './detalj.js';
 import { ROM } from './pizzarom.js';
 const SKR = '"Overpass", "Helvetica Neue", Arial, sans-serif', SNO = [.86, .89, .94], DU = 2.52, DX = .9;   // DU: midten av døra langs fasaden, DX: samme punkt i rommet innenfor
-const lerret = (w, h, f, srgb = true, gjenta = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (gjenta) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+const lerret = (w, h, f, srgb = true, gjenta = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (gjenta) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return engang(t); };
 const S = (c, r, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(...c), roughness: r, ...o });
 /** Fasadematerialer satt sammen av de fotograferte materialene i tex/fasade.jpg (lag 0 er liggende panel, 5 er puss, 7 er betong). */
 function materialer(fas, fasN, slitt) {

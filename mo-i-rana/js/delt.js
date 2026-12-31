@@ -150,6 +150,9 @@ export function tekstur(b, { srgb = false, gjenta = true, mip = true, aniso = 8 
 /** Slipper utregnede piksler når de er kopiert til skjermkortet. */
 export const slippData = t => { t.onUpdate = () => { t.onUpdate = null; const { width, height, depth } = t.image; t.image = { data: null, width, height, depth }; }; return t; };
 /** Slipper kopien av faste modeller når de ligger på skjermkortet. Bare for geometri som aldri endres eller kastes og brukes om igjen. */
+/** For bilder som tegnes én gang: lerretet slippes når bildet ligger på skjermkortet, og leggUt() sender dem dit under oppstart. */
+const ENGANG = []; export const engang = t => { t.onUpdate = () => { t.onUpdate = null; t.image.width = t.image.height = 0; }; ENGANG.push(t); return t; };
+export async function leggUt(r, pause) { for (const t of ENGANG.splice(0)) { if (t.onUpdate) r.initTexture(t); await pause(); } }
 export function lett(rot) { rot.traverse(o => { const g = o.geometry; if (!g?.attributes || g.lett) return; g.lett = true; if (!g.boundingSphere) g.computeBoundingSphere(); for (const a of [...Object.values(g.attributes), g.index]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage && a.array?.byteLength > 6000) a.onUpload(function () { this.array = null; }); }); return rot; }
 /** Leser ut fargekanaler som egne byte-tabeller. Går i striper, for telefoner har lite minne og en øvre grense for lerretstørrelse. */
 export function kanaler(b, K) {

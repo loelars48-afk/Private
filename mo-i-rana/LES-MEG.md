@@ -53,7 +53,10 @@ iPhone laster siden på nytt når den bruker for mye minne. Slik holdes forbruke
 ## Gå inn i husene
 
 - Mo kirke, Pizzabakeren og Coop Prix kan åpnes. Står figuren nær nok (`naer` i `kirkebygg.js`, `pizzabygg.js` og `butikkbygg.js`), kommer knappen «Gå inn», og E gjør det samme. Man kan også gå rett inn i døra. Sidedøra i kirka virker som hoveddøra (`flere`).
-- Rommet lastes første gang man går inn. På telefon, og på PC-er der grafikken har stoppet, beholdes bare det siste rommet.
+- Rommet lastes første gang man går inn, og bare det siste rommet beholdes. Byen tegnes ikke mens skjermen er svart (`dekket`).
+- **Åpnes i små steg** (`gaInn` og `varm` i `js/hoved.js`): hent, bygg, legg bildene på skjermkortet noen få om gangen, bygg grafikkprogrammene i små puljer, tegn tingene i små puljer på et hjørne av bildet, og vis rommet. Mellom stegene venter spillet til skjermkortet er ferdig (`hvil`). Én lang, ubrutt jobb kan få skjermkortet til å gi opp eller telefonen til å stenge siden.
+- **Gjenskinnet er regnet ut på forhånd** (`data/<rom>_speil.bin`). Kjør `node verktoy/bak_speil.js` på nytt når et rom får nye materialer eller nytt lys. Mangler fila, regnes det ut i spillet, men da bygges nesten dobbelt så mange grafikkprogrammer.
+- **Hvis spillet stopper i et hus:** `mir.romsteg` husker hus og steg (1 rydd, 2 hent og bygg, 3 bilder, 4 programmer, 5 første tegning, 6 vis, 7 inne). Neste gang står det på startskjermen, og huset åpnes i en lettere utgave (`mir.lett_<hus>` 1–3, `forenkle` i `js/rom.js` og `romBilde` i `js/hoved.js`). Velger spilleren grafikk i menyen, nullstilles det.
 - Et oppdrag viser bare «Gå inn på …» når man er i nærheten av den døra (`tilFots` i `oppdrag.js`).
 
 ## Når spillet ikke starter
