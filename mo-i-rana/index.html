@@ -51,7 +51,7 @@
     <div><dt>N</dt><dd>bytt musikk</dd></div>
     <div><dt>Esc</dt><dd>meny</dd></div>
   </dl>
-  <p class="utg">Versjon 18</p>
+  <p class="utg">Versjon 18.1</p>
 </main>
 <section id="meny" hidden aria-label="Meny">
   <h2>Pause</h2>
@@ -80,6 +80,14 @@
   <p id="skapT">Dra sideveis for å snu deg rundt</p>
   <div id="skapP"><header><h2>Klesskap</h2><button id="skapFerdig" type="button">Ferdig</button></header><div id="skapF" role="tablist" aria-label="Hva vil du endre?"></div><div id="skapI"></div></div>
 </section>
+<script>
+// Kommer ikke spillet i gang, skal det stå hvorfor, og ikke bare «Laster byen».
+(() => { const i = d => document.getElementById(d); let sagt = false; const si = (t, h) => { if (window.spill && window.spill.klar) return; if (sagt && !h) return; sagt = true; i('under').textContent = t; }, HJELP = window.enkeltfil ? ' Last ned fila og åpne den i Chrome eller Edge.' : ' Last siden på nytt, eller prøv Chrome eller Edge.';
+  addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'SCRIPT') si('Spillet får ikke startet her.' + HJELP, 1); else if (e.message) si('Noe stoppet spillet: ' + e.message + '.' + HJELP, 1); }, true);
+  addEventListener('unhandledrejection', e => si('Noe stoppet spillet: ' + (e.reason && e.reason.message || e.reason) + '.' + HJELP, 1));
+  addEventListener('securitypolicyviolation', e => { if (/^(script|connect|worker)/.test(e.effectiveDirective)) si('Denne visningen sperrer spillet (' + e.effectiveDirective + ').' + HJELP, 1); });
+  setTimeout(() => { if (!window.spill) si('Spillet får ikke startet her.' + HJELP); }, 15000); setTimeout(() => { if (i('kjorT').textContent.startsWith('Laster byen')) si('Lastingen tar lang tid. Det kan skyldes tregt nett, men stopper prosenten helt opp, så hjelper det å laste på nytt.'); }, 40000); })();
+</script>
 <script type="module" src="js/hoved.js"></script>
 </body>
 </html>
