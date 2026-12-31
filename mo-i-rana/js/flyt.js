@@ -3,7 +3,7 @@
 export const TRINN = { pc: [['Lav', .5], ['Lav', .62], ['Middels', .62], ['Middels', .75], ['Høy', .75], ['Høy', .87], ['Høy', 1]], mobil: [['Lav', .4], ['Lav', .5], ['Lav', .6], ['Lav', .7], ['Middels', .75], ['Middels', .9]] };
 export class Flyt {
   /** bytt(kvalitet, oppløsning) tar trinnet i bruk. T er egne trinn når spilleren har valgt kvalitet selv. */
-  constructor(mobil, start, bytt, T) { this.T = T || TRINN[mobil ? 'mobil' : 'pc']; this.lavt = mobil ? 29 : 42; this.hoyt = mobil ? 50 : 56; this.i = Math.min(this.T.length - 1, Math.max(0, start ?? (mobil ? 3 : 4))); this.bytt = bytt; this.sperre = {}; this.ganger = {}; this.nullstill(); }
+  constructor(mobil, start, bytt, T) { this.T = T || TRINN[mobil ? 'mobil' : 'pc']; this.lavt = mobil ? 29 : 42; this.hoyt = mobil ? 50 : 56; this.i = Math.min(this.T.length - 1, Math.max(0, start ?? (mobil ? 3 : 2))); this.bytt = bytt; this.sperre = {}; this.ganger = {}; this.nullstill(); }
   nullstill() { this.hvile = 2; this.ro = 0; this.for = 0; this.nytte0 = 0; this.fast = 0; this.opp = 0; this.lav = 0; }
   sett(i) { this.i = i; this.hvile = 1; this.ro = this.lav = 0; this.bytt(...this.T[i]); }
   steng(t) { const g = this.ganger[this.i] = (this.ganger[this.i] || 0) + 1; this.sperre[this.i] = t + 20 * 3 ** Math.min(g - 1, 4); }   // vent stadig lenger før trinnet prøves igjen

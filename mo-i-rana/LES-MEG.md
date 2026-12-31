@@ -50,6 +50,13 @@ iPhone laster siden på nytt når den bruker for mye minne. Slik holdes forbruke
 - **Rommene slippes** på telefon når du kjører mer enn 70 meter fra døra, og før neste rom lastes.
 - **Lagring underveis:** sted, poeng og oppdrag lagres hvert 2,5. sekund i `mir.liv`. Åpnes spillet igjen innen 30 minutter, fortsetter du samme sted. Stoppet det brått på en telefon, økes `mir.spar` (0–2), og kartene lastes enda mindre. Velger du grafikk i menyen, nullstilles den.
 
+## Når spillet ikke starter
+
+- **Uten 3D-grafikk:** nettleseren kan slå av WebGL når skjermkortet har stoppet flere ganger, eller når grafikkakselerasjon er avslått. Da viser startskjermen hva spilleren kan gjøre, og meldingen fra nettleseren (`utenGrafikk` i `js/hoved.js`).
+- **Forsiktig start på PC:** stoppet grafikken eller lastingen sist (`mir.trygg` 1–2), starter spillet med mindre bilder og lavere trinn. Velger spilleren kvalitet selv i menyen, nullstilles det.
+- **Alt annet som stopper lastingen** fanges av skriptet nederst i `index.html` og vises under tittelen.
+- **Én fil:** `python verktoy/bygg_enkeltfil.py . ut.html <esbuild>` pakker spillet til én HTML som kan åpnes uten nett og konto. Koden er ett vanlig skript, fordi forhåndsvisninger ofte sperrer moduler og blob-skript.
+
 ## Mo industripark
 
 `js/industri.js` tegner det som ikke er hus: piper med røyk, siloer, rørgater, transportbånd, kraner, stabler, containere, master og porter. Husene kommer fra samme data som resten av byen, med egne oppskrifter i `js/kjente.js` (`INDU`).

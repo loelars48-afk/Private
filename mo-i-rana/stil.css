@@ -8,7 +8,7 @@ button:focus-visible{outline:3px solid var(--varm);outline-offset:3px}
 #start{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px);display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,72px);background:linear-gradient(to top,rgba(8,14,26,.86),rgba(8,14,26,.32) 46%,transparent 72%);transition:opacity .7s}
 #start.borte{opacity:0;pointer-events:none}
 h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;letter-spacing:-.025em;text-shadow:0 2px 40px rgba(0,0,0,.35)}
-#under{margin:14px 0 26px;font-size:clamp(17px,1.7vw,22px);max-width:34ch}
+#under{white-space:pre-line;margin:14px 0 26px;font-size:clamp(17px,1.7vw,22px);max-width:34ch}
 #kjor{position:relative;align-self:flex-start;width:min(300px,100%);height:60px;background:rgba(255,255,255,.16);border-radius:6px;overflow:hidden;font-size:20px}
 #kjor:disabled{cursor:progress}
 #fyll{position:absolute;inset:0;background:var(--varm);transform-origin:0 50%;transform:scaleX(0);transition:transform .25s}
@@ -16,6 +16,7 @@ h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;le
 #kjor:not(:disabled) b{color:#1b1206}
 #kjor:not(:disabled):hover #fyll{background:#ffcb8e}
 #taster{display:flex;flex-wrap:wrap;gap:8px 30px;margin:28px 0 0;font-size:15px}
+.stopp :is(#taster,#grep,#bSkap){display:none!important}.stopp #under{max-width:62ch}
 #taster div{display:flex;gap:9px}dt{font-weight:700}dd{margin:0;opacity:.86}
 #maal{position:fixed;inset:0;pointer-events:none;visibility:hidden}
 #hud{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px);pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.55)}
