@@ -64,7 +64,7 @@ export function lagPizzabygg(b, ter, fas, fasN, inne) {
   const at = d => { const q = P(nord, L - DU, 0, d); return [q[0], q[2]]; }, [x, z] = at(.95), [ux, uz] = at(2.0), post = [[4.0, 1.3], [4.0, .66], [4.0, .1]].map(([a, d]) => { const q = P(nord, L - a, 0, d); return [q[0], q[2]]; });
   /** Høyden på trappa i et punkt, eller null utenfor. */
   const trapp = (X, Z) => { const dx = X - nord.x, dz = Z - nord.z, l = dx * nord.tx + dz * nord.tz, d = dx * nord.nx + dz * nord.nz; return l > L - 4.05 && l < L - 1.15 && d > -.1 && d < 1.42 ? y0 : null; };
-  return { id: 'pizza', navn: 'Pizzabakeren', g: G, x, z, ux, uz, nx: nord.nx, nz: nord.nz, y: y0, yaw: Math.atan2(nord.nx, nord.nz), trapp, stolper: post, lys, vegger, biler: stolper };
+  return { id: 'pizza', navn: 'Pizzabakeren', inn: 'Gå inn på Pizzabakeren', naer: 9, g: G, x, z, ux, uz, nx: nord.nx, nz: nord.nz, y: y0, yaw: Math.atan2(nord.nx, nord.nz), trapp, stolper: post, lys, vegger, biler: stolper };
 }
 const MAT = {};
 /** Liten gul varebil med avrundede hjørner. Nesen peker mot +z. */

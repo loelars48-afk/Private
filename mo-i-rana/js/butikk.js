@@ -26,7 +26,7 @@ const kasseG = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export class Butikk extends Rom {
   static async last(r) { return new Butikk(r, await Rom.hent('butikk')); }
   constructor(r, L) {
-    const F = bygg(); super(r, F, materialer(), L, { styrke: .30, innenfor, hinder: HINDER, kloss: KLOSS, grense: [-BUTIKK.X + .2, .6, -BUTIKK.Z + .2, BUTIKK.X - .2, 3.05, BUTIKK.Z - .15] }); this.navn = 'Coop Prix'; this.start = { x: BUTIKK.dor, z: 6.7, yaw: Math.PI }; this.lavt = -.62; const LL = { lys: L.lys, maks: L.maks * .30 }, stor = innerWidth * devicePixelRatio > 900 && navigator.maxTouchPoints < 2;
+    const F = bygg(); super(r, F, materialer(), L, { styrke: .30, innenfor, hinder: HINDER, kloss: KLOSS, grense: [-BUTIKK.X + .2, .6, -BUTIKK.Z + .2, BUTIKK.X - .2, 3.05, BUTIKK.Z - .15] }); this.navn = 'Coop Prix'; this.dor = [BUTIKK.dor, BUTIKK.Z - .3]; this.start = { x: BUTIKK.dor, z: 6.7, yaw: Math.PI }; this.lavt = -.62; const LL = { lys: L.lys, maks: L.maks * .30 }, stor = innerWidth * devicePixelRatio > 900 && navigator.maxTouchPoints < 2;
     const M = (f, ru, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(...f), roughness: ru, ...o }), sv = M([.02, .02, .023], .4), graaM = M([.30, .31, .32], .5), blaa = M([.02, .08, .32], .5), S = this.scene;
     const H = fyllHyller(this, F, RADER, LL, stor); this.varer = H.ant; this.varer += fyllFrukt(this, F, FRUKT, LL, stor); const bnd = F.B.findIndex(b => b.m === 'band'); losVarer(this, F, H.mat, bnd, [['helmelk', .94, .88, 3.32, .3], ['kneipp', 1.10, .88, 3.62, 1.2], ['kaffe', .96, .88, 3.72, -.2], ['smaagodt', 1.12, .88, 4.0, .4, -1.35], ['gulost', .95, .88, 4.08, .2], ['cola', 1.18, .88, 3.18, 0]]);
     // kassene: skjerm, betalingsterminal og skanner

@@ -50,6 +50,12 @@ iPhone laster siden på nytt når den bruker for mye minne. Slik holdes forbruke
 - **Rommene slippes** på telefon når du kjører mer enn 70 meter fra døra, og før neste rom lastes.
 - **Lagring underveis:** sted, poeng og oppdrag lagres hvert 2,5. sekund i `mir.liv`. Åpnes spillet igjen innen 30 minutter, fortsetter du samme sted. Stoppet det brått på en telefon, økes `mir.spar` (0–2), og kartene lastes enda mindre. Velger du grafikk i menyen, nullstilles den.
 
+## Gå inn i husene
+
+- Mo kirke, Pizzabakeren og Coop Prix kan åpnes. Står figuren nær nok (`naer` i `kirkebygg.js`, `pizzabygg.js` og `butikkbygg.js`), kommer knappen «Gå inn», og E gjør det samme. Man kan også gå rett inn i døra. Sidedøra i kirka virker som hoveddøra (`flere`).
+- Rommet lastes første gang man går inn. På telefon, og på PC-er der grafikken har stoppet, beholdes bare det siste rommet.
+- Et oppdrag viser bare «Gå inn på …» når man er i nærheten av den døra (`tilFots` i `oppdrag.js`).
+
 ## Når spillet ikke starter
 
 - **Uten 3D-grafikk:** nettleseren kan slå av WebGL når skjermkortet har stoppet flere ganger, eller når grafikkakselerasjon er avslått. Da viser startskjermen hva spilleren kan gjøre, og meldingen fra nettleseren (`utenGrafikk` i `js/hoved.js`).

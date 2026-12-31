@@ -63,7 +63,7 @@ export class Pizzeria {
   /** Hindringer på gulvet: [x0, z0, x1, z1]. */
   static HINDER = [[-3.05, 2.84, -.35, 4.4], [2.2, 2.84, 3.6, 4.4], [3.10, 1.92, 3.6, 2.44]];
   flytt(q, m = .30) { q.x = Math.min(ROM.x1 - .06 - m, Math.max(ROM.x0 + .06 + m, q.x)); q.z = Math.min(ROM.z1 - .10 - m, Math.max(ROM.disk + .02 + m, q.z)); for (const [a, b, c, d] of Pizzeria.HINDER) { const e = [q.x - a + m, c + m - q.x, q.z - b + m, d + m - q.z], n = Math.min(...e); if (n > 0) { if (n === e[0]) q.x = a - m; else if (n === e[1]) q.x = c + m; else if (n === e[2]) q.z = b - m; else q.z = d + m; } } }
-  navn = 'Pizzabakeren'; start = { x: .9, z: 2.3, yaw: Math.PI }; lavt = -.12;
+  navn = 'Pizzabakeren'; dor = [.9, 3.7]; start = { x: .9, z: 2.3, yaw: Math.PI }; lavt = -.12;
   ut(q) { return q.z > 3.45 && Math.abs(q.x - .9) < .6; }
   lengde(x, y, z, dx, dy, dz, L) { for (const [o, d, a, b] of [[x, dx, -3.42, 3.42], [y, dy, .3, 2.72], [z, dz, -3.4, 4.24]]) if (Math.abs(d) > 1e-4) L = Math.min(L, Math.max(.35, ((d > 0 ? b : a) - o) / d)); return L; }
   get vedDisk() { return this.m ? Math.hypot(this.m.x - .95, this.m.z + .05) < .62 : false; }

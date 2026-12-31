@@ -117,7 +117,8 @@ export class Oppdrag {
   get varme() { const q = this.ting[this.leter], f = this.P, d = Math.hypot(q[4] - f.x, q[5] - f.z); return d < 200 ? 'Varmt!' : d < 420 ? 'Lunkent' : d < 750 ? 'Kaldt' : 'Iskaldt'; }
   /** Stedet spilleren ser fra: bilen, eller spilleren selv til fots. */
   get P() { const f = this.fot; return f?.ute ? { x: f.q.x, z: f.q.z, yaw: f.kYaw } : this.fys; }
-  get tilFots() { return !!(this.fot?.ute && this.dorId); }
+  /** Holder spilleren på med steget til fots? Bare i riktig hus, med noe i hendene, eller i nærheten av døra. Ellers gjelder kjøringen. */
+  get tilFots() { const f = this.fot; if (!f?.ute || !this.dorId) return false; if (f.inne) return this.hus === this.dorId; if (f.har) return true; const d = this.dor; return Math.hypot(f.q.x - d.x, f.q.z - d.z) < 80; }
   /** Døra spilleren må inn for å hente noe til oppdraget, ellers null. */
   get dorId() { return this.inne?.dor || null; }
   /** Beskrivelsen fra INNE av det som skal gjøres til fots i dette steget, ellers null. */
