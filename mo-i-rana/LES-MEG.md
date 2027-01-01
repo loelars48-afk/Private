@@ -124,7 +124,7 @@ Låtene med CC BY må krediteres. Det gjøres nederst under Innstillinger i meny
 ## Poeng og oppdrag
 
 - **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
-- **Oppdrag** (`js/oppdrag.js`): 19 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+- **Oppdrag** (`js/oppdrag.js`): 20 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
 
 - **Menyen** har tre faner: Oppdrag, Steder og Innstillinger, og åpner alltid på Oppdrag. Hvert oppdrag får hake når det er gjort, lagret i `mir.klart` som `id:1` (klart, men for sent) eller `id:2` (i tide). Forklaringen på hvert oppdrag er `om` i `OPPDRAG`.
 - **Meldinger på telefon på tvers** legger seg under oppdraget (`--oB`), så det alltid kan leses. På svært små skjermer vises én av dem om gangen.
@@ -209,6 +209,18 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 
 `apninger()` i `js/detalj.js` og `fasade()` i `js/bygg.js` regner ut de samme vindusplassene, den ene i JavaScript og den andre i GLSL. De to må være like.
 
+## Malmtoget og jernbanen
+
+- **Linja** (`data/tog.json`, laget med `verktoy/bygg_tog.py`): hovedsporet fra OpenStreetMap, jevnet til ett punkt hver fjerde meter med høyde. 6,2 km, høyst 9,5 promille stigning. Scriptet rydder også sporet i `data/hoyde2m.bin`, fjerner trær i sporet og legger Midtre gate og Koksverksgata på bruer over jernbanen, slik de er i virkeligheten. Det er kjørt, og skal bare kjøres på nytt med de opprinnelige filene fra versjon 23.
+- **Mellom Selfors og Gullsmedvik** går linja utenfor nordkanten av kartet i rundt 870 meter. Den biten er forenklet.
+- **Sporet** (`js/bane.js`): pukk, sviller, skinner, tre jernbanebruer, plattform og stasjonsskilt. `hoyde(x, z, y)` gir overflaten bilen og figuren går på.
+- **Toget** (`js/tog.js`, formene i `js/togform.js`): ett diesellokomotiv og 30 vogner, 18 på telefon. Det går av seg selv: lastet gjennom byen mot sørvest, tomt tilbake, med pauser på ett til to minutter. Det tuter før plattformen og når noen står i sporet. Det stopper ikke for bilen, men skyver den til side.
+- **Oppdraget** (`malm` i `js/oppdrag.js`): tut to ganger utenfor huset på Selfors, og kjør lokføreren til Mo stasjon før toget stopper der. Toget holder 52 km/t hele veien. Autopiloten brukte 191–212 sekunder i vanlig tempo og 265 sekunder når den aldri kjørte fortere enn 50 km/t. Toget bruker rundt 250 sekunder. I tide gir 5 000 poeng, for sent 2 500.
+- **Ekte:** Rana Gruber kjører malm med tog fra Ørtfjell til Gullsmedvik. **Diktet:** selskapet, vaktbyttet og at malmtoget går videre til passasjerstasjonen.
+- **Rekkverkene** på veibruene stopper nå bilen (`kollisjon` i `js/bil.js`).
+- **Tre veibruer til** (`verktoy/bygg_bruer.py`, kjøres etter `bygg_tog.py`): Svenskveien og E6 over Tverråga, og Tungtransportveien over Terminalveien. De manglet, så veien gikk ned i dype groper. De to kjørebanene på E6 er samlet på ett dekke. Scriptet merker også i `data/trafikk.json` hvilke veier som går over en bru.
+- **Høyde på bruer:** `sett(x, z, yaw, y)` i `js/bil.js` får med høyden, så «Til veien», lagring og kjøretøybytte setter bilen oppå brua og ikke under den.
+
 ## Hva er ekte, og hva er tolket?
 
 - **Fra kart- og måledata:** gater, gatenavn, kjøreretning, gangveier, husenes plassering, omriss, høyde og takform, terreng, fjell (med satellittfoto fra Sentinel-2), trær, jernbane, bruer og navn på virksomheter.
@@ -250,6 +262,7 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - **Motoren i lastebilen:** «garbage_truck» og «idle truck» av Corsica_S (CC BY), «Diesel Truck Idling Front» av ibirdfilm (CC0), «Diesel-drive» av fastson (CC0) og «Diesel_start_idle2» av phenoxy (CC BY), alle fra Freesound via datasettet [ESC-50](https://github.com/karolpiczak/ESC-50). Klippet, stemt og gjort sømløst med `verktoy/bygg_lastebil.py`.
 - **Stål mot stål:** «Metal Impact Sounds» av Hazmat Harry og «Metal clang sounds» av HaelDB, OpenGameArt, CC0. Blandet med `verktoy/bygg_stal.py`.
 - **Maskindur i industriparken:** `lyd/verk.mp3` er satt sammen av `fan_reso_3` og `motor_2` fra «13 Ambient Machine Sounds» og `ambient_machine2` fra «12 Ambient Machine Sounds», OpenGameArt, av Michael Brigida og studenter, tilrettelagt av Richard Boulanger for OLPC, CC BY 3.0. Klippet, blandet og gjort sømløs med `verktoy/bygg_verk.py`. Det er opptak av vifter og maskiner, ikke av et stålverk.
+- **Malmtoget:** lokomotiv, vogner og horn fra «[WWS Locomotive664-118 REAGAN](https://commons.wikimedia.org/wiki/File:WWS_Locomotive664-11882118220REAGAN8221.ogg)» og bilhornet fra «[WWS VolkswagenBeetle – horn](https://commons.wikimedia.org/wiki/File:WWS_VolkswagenBeetle8211horn.ogg)», begge av Boštjan Troha, Technical Museum of Slovenia / Work With Sounds. Togbremsene fra «[WWS TrainStoppingAtTheTrainStation](https://commons.wikimedia.org/wiki/File:WWS_TrainStoppingAtTheTrainStation.ogg)» av Laura Vaara, Werstas / Work With Sounds. Alle CC BY 4.0. Klippet, jevnet ut og gjort om til løkker med `verktoy/bygg_toglyd.py`.
 - **Mo kirke:** foto av Jiri Havran, Kirkebyggdatabasen (forlegg, ikke kopiert).
 
 Grafikkgrense å huske på: telefoner tåler vanligvis 16 teksturer per shader, og bakkeshaderen bruker alle 16.

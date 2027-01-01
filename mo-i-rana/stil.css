@@ -102,6 +102,8 @@ body.pause :is(#styre,#pedaler,#kart){visibility:hidden}
 #oppdrag[hidden]{display:none}
 #oppdrag p{margin:0;line-height:1.25}
 #oT{display:block;font-size:18px;font-weight:700}
+/* kappløpet mot toget: du er den hvite prikken, toget er den røde streken */
+#oK{display:block;position:relative;width:210px;max-width:100%;height:12px;margin-top:5px;--a:0;--b:0}#oK[hidden]{display:none}#oK::before{content:'';position:absolute;left:0;right:0;top:5px;height:2px;border-radius:1px;background:rgba(255,255,255,.45)}#oK b,#oK em{position:absolute;box-shadow:0 0 0 1.5px rgba(8,16,30,.75)}#oK b{width:12px;height:12px;top:0;border-radius:50%;background:#fff;left:calc((100% - 12px)*var(--a));z-index:1}#oK em{width:22px;height:6px;top:3px;border-radius:2px;background:#e5342b;left:calc((100% - 22px)*var(--b))}
 #oU{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 #oP{flex:none;width:40px;height:40px;transition:transform .12s linear}
 #oP circle{fill:rgba(10,18,32,.62)}#oP path{fill:var(--varm)}
