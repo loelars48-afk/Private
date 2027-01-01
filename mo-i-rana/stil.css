@@ -16,7 +16,7 @@ h1{margin:0;font-weight:800;font-size:clamp(46px,8.5vw,118px);line-height:.95;le
 #kjor:not(:disabled) b{color:#1b1206}
 #kjor:not(:disabled):hover #fyll{background:#ffcb8e}
 #taster{display:flex;flex-wrap:wrap;gap:8px 30px;margin:28px 0 0;font-size:15px}
-.stopp :is(#taster,#grep,#bSkap){display:none!important}.stopp #under{max-width:62ch}
+.stopp :is(#taster,#grep,#bSkap,#bUte){display:none!important}.stopp #under{max-width:62ch}
 #taster div{display:flex;gap:9px}dt{font-weight:700}dd{margin:0;opacity:.86}
 #maal{position:fixed;inset:0;pointer-events:none;visibility:hidden}
 #hud{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px);pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.55)}
@@ -144,7 +144,7 @@ body.pause #skrens{visibility:hidden}
 
 /* til fots og inne */
 #svart{position:fixed;inset:0;background:#05070b;opacity:0;pointer-events:none;transition:opacity .24s}
-#svart.vis{opacity:1}
+#svart.vis,.rett #svart{opacity:1}.rett #start{display:none}
 #svartT{position:absolute;inset:0;margin:auto;height:1.4em;text-align:center;font-size:20px;font-weight:600;color:var(--hvit)}
 #handling{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;border-radius:10px;background:var(--hvit);color:#101826;font-size:19px;font-weight:700;pointer-events:auto;text-shadow:none;white-space:nowrap;touch-action:manipulation}
 #handling kbd{font:inherit;font-size:15px;padding:3px 9px 1px;border-radius:5px;background:#101826;color:var(--hvit)}
@@ -175,8 +175,8 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 
 /* klesskap */
 #startK{display:flex;flex-direction:column;gap:12px}
-#bSkap{align-self:flex-start;width:min(300px,100%);height:50px;border-radius:6px;background:rgba(255,255,255,.16);font-size:18px;font-weight:600}
-#bSkap:disabled{opacity:.45;cursor:default}#bSkap:not(:disabled):hover{background:rgba(255,255,255,.26)}
+:is(#bSkap,#bUte){align-self:flex-start;width:min(300px,100%);height:50px;border-radius:6px;background:rgba(255,255,255,.16);font-size:18px;font-weight:600}
+#bSkap:disabled{opacity:.45;cursor:default}#bSkap:not(:disabled):hover,#bUte:hover{background:rgba(255,255,255,.26)}
 #mSkap{width:100%;min-height:50px;margin:-10px 0 22px;padding:6px 14px;border-radius:6px;background:rgba(255,255,255,.16);font-weight:600;font-size:17px;line-height:1.2}
 .iskap #hud{visibility:hidden}
 #skap{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px)}
@@ -199,3 +199,6 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 .touch #skapI{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 @media(orientation:portrait) and (max-width:820px){#skapP{left:0;top:auto;width:auto;height:min(50%,440px);border-radius:16px 16px 0 0}#skapP header{padding:12px 16px 8px}#skapP h2{font-size:24px}#skapFerdig{height:44px}#skapF{flex-wrap:nowrap;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none;touch-action:pan-x}#skapF::-webkit-scrollbar{display:none}#skapF button{flex:none}#skapI{padding:14px 16px 20px}#skapT{left:0;right:0;top:14px;text-align:center;font-size:15px}}
 @media(orientation:landscape) and (max-height:480px){#skapP{width:min(400px,52vw)}#skapP header{padding:10px 16px 6px}#skapP h2{font-size:22px}#skapFerdig{height:44px;font-size:17px}#skapF{flex-wrap:nowrap;overflow-x:auto;padding:0 12px 6px;scrollbar-width:none;touch-action:pan-x}#skapF::-webkit-scrollbar{display:none}#skapF button{flex:none}#skapI{padding:10px 16px 14px}#skapT{left:16px;top:12px;font-size:14px}#startK{flex-direction:row}#bSkap{width:auto;height:60px;padding:0 24px}}
+#tekn{margin-top:16px;font-size:13px;line-height:1.35;opacity:.72;max-width:110ch;overflow-wrap:anywhere}.merknad #under{max-width:62ch}
+@media(max-height:430px){.merknad #grep{display:none!important}.merknad #under{font-size:16px}.merknad #tekn{max-width:70%;margin-top:12px}}
+@media(min-width:761px){.merknad #startK{flex-flow:row wrap;align-items:flex-start}}

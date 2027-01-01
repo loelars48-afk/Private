@@ -140,11 +140,16 @@ export function stoyTekstur(N = 256) {
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 export async function json(u) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); }
-export async function bilde(u, bredde = 0) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(bredde ? { resizeWidth: bredde, resizeQuality: 'high' } : {}) }); }
+export async function bilde(u, bredde = 0) { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); const q = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(bredde ? { resizeWidth: bredde, resizeQuality: 'high' } : {}) }); q.kilde = [u, bredde]; return q; }
+/** Når et hus åpnes alene, skal ikke bybildene ligge i minnet. leggTilSide slipper dem som ennå ikke er på skjermkortet, og hentTilbake henter dem når byen trengs. */
+export const SIDE = { samle: false, L: [] };
+const lukk = (t, b) => { t.onUpdate = () => { t.onUpdate = null; b.close(); }; };
+export function leggTilSide() { SIDE.samle = false; SIDE.L = SIDE.L.filter(q => { const b = q.t.image; if (!q.t.onUpdate || !b?.close) return false; b.close(); q.t.onUpdate = null; q.t.image = null; return true; }); return SIDE.L.length; }
+export async function hentTilbake() { for (const { t, kilde } of SIDE.L.splice(0)) { const b = await bilde(...kilde); t.image = b; lukk(t, b); t.needsUpdate = true; } }
 export function tekstur(b, { srgb = false, gjenta = true, mip = true, aniso = 8 } = {}) {
   const t = new THREE.Texture(b); t.flipY = false; t.premultiplyAlpha = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = gjenta ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
   t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
-  t.onUpdate = () => { t.onUpdate = null; if (b.close) b.close(); else if (b.getContext) b.width = b.height = 0; };                          // bildet ligger nå på skjermkortet; frigjør kopien (viktig på mobil)
+  if (SIDE.samle && b.kilde) SIDE.L.push({ t, kilde: b.kilde }); t.onUpdate = () => { t.onUpdate = null; if (b.close) b.close(); else if (b.getContext) b.width = b.height = 0; };                          // bildet ligger nå på skjermkortet; frigjør kopien (viktig på mobil)
   return t;
 }
 /** Slipper utregnede piksler når de er kopiert til skjermkortet. */
