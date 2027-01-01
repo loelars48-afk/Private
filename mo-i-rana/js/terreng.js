@@ -1,6 +1,13 @@
 // Terreng fra Kartverkets laserdata (2 m nær, 10 m og 40 m i det fjerne) som klippekart rundt kameraet.
 import * as THREE from 'three';
 import { W, H, X0, XM, U, STOY, KART, koble, snoH, slippData } from './delt.js';
+const NYSNO = /* glsl */`
+#ifdef NYSNO
+uniform sampler2D uNy; uniform vec4 uNyB;                                            // nysnøen i Brøytevakta (broyt.js): hjørne, 1/bredde og høyde
+float nyS(vec2 p){ vec2 u=(p-uNyB.xy)*uNyB.z; return u.x<=0.||u.y<=0.||u.x>=1.||u.y>=1.?0.:textureLod(uNy,u,0.).r; }
+float nyH(vec2 p){ float s=nyS(p); return s*uNyB.w*(1.+smoothstep(.45,.7,s)*(vn(p*3.1)*.55+vn(p*7.3)*.35-.35)); }
+#endif
+`;
 export const HOYDE = /* glsl */`
 uniform highp sampler2D uH0; uniform highp sampler2DArray uHF;                         // uHF: lag 0 = 10 m, lag 1 = 40 m
 float bil2(highp sampler2D t, vec2 p){ ivec2 s=textureSize(t,0); p=clamp(p,vec2(0.),vec2(s)-1.001); ivec2 i=ivec2(p); vec2 f=p-vec2(i);
@@ -66,7 +73,7 @@ export class Terreng {
     const u = ((x - X0) / W) * this.kw - .5, v = (z / H + .5) * this.kh - .5, uf = ((x - X0) / W) * this.fw - .5, vf = (z / H + .5) * this.fh - .5, f = a => this.bil2(a, this.kw, this.kh, u, v) / 255, fl = a => this.bil2(a, this.fw, this.fh, uf, vf) / 255;
     return { sR: (f(this.kR) * 2 - 1) * 8, c: f(this.kC) * 12, tr: f(this.kT), sG: (fl(this.kG) * 2 - 1) * 6, sP: (fl(this.kP) * 2 - 1) * 6 };
   }
-  topp(x, z, k = this.kart(x, z)) { const h = this.bakke(x, z), t = Math.min(1, Math.max(0, (h - .2) / .5)); return h + snoH(x, z, k.sR, k.tr, k.sG, k.sP) * t * t * (3 - 2 * t); }
+  topp(x, z, k = this.kart(x, z)) { const h = this.bakke(x, z), t = Math.min(1, Math.max(0, (h - .2) / .5)); return h + snoH(x, z, k.sR, k.tr, k.sG, k.sP) * t * t * (3 - 2 * t) + (this.ny ? this.ny.dybde(x, z) : 0); }
   static lag(d, w, h, n, format, type, filter) { const t = new THREE.DataArrayTexture(d, w, h, n); t.format = format; t.type = type; if (filter) { t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; } t.needsUpdate = true; return slippData(t); }
   static hoydeTekstur(a, w, h) { const t = new THREE.DataTexture(a, w, h, THREE.RedFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
   static normaler(a, w, h, r, o = new Uint16Array(w * h * 2)) {
@@ -91,11 +98,15 @@ export class Terreng {
     const vert = /* glsl */`
       float sk=modelMatrix[0][0]; float mo=clamp((max(abs(position.x),abs(position.z))-${(N * .36).toFixed(1)})/${(N * .11).toFixed(1)},0.,1.);
       vec2 od=mod(abs(position.xz),2.)*sign(position.xz); vec2 pq=(modelMatrix*vec4(position.x-od.x*mo,0.,position.z-od.y*mo,1.)).xz;
-      transformed=vec3(position.x-od.x*mo,topp(pq),position.z-od.y*mo);`;
-    const uniforms = { ...tx, uGr: this.uGr = { value: new THREE.Vector4() } };
-    const m = koble(new THREE.MeshStandardMaterial({ roughness: 1 }), {
-      navn: 'terreng', def: '#define STOYT\n', uniforms, vpars: STOY + KART + HOYDE, vert,
-      pars: FLATE + /* glsl */`
+      float hT=topp(pq);
+      #ifdef NYSNO
+        hT+=nyH(pq);
+      #endif
+      transformed=vec3(position.x-od.x*mo,hT,position.z-od.y*mo);`;
+    const uniforms = { ...tx, uGr: this.uGr = { value: new THREE.Vector4() }, uNy: this.uNy = { value: null }, uNyB: this.uNyB = { value: new THREE.Vector4() } };
+    const lag = ny => { const m = koble(new THREE.MeshStandardMaterial({ roughness: 1 }), {
+      navn: ny ? 'terrengn' : 'terreng', def: '#define STOYT\n', uniforms, vpars: STOY + KART + HOYDE + NYSNO, vert,
+      pars: FLATE + NYSNO + /* glsl */`
         vec2 bakkeN(vec2 p){ float e=inne(p), m=5120.-max(abs(p.x),abs(p.y)); vec2 n=vec2(0.);
           if(e<60.){ n=texture(uNF,vec3(clamp((p+5120.)/10240.,.0005,.9995),0.)).xy; if(m<300.) n=mix(texture(uNF,vec3(clamp((p+20480.)/40960.,.0005,.9995),1.)).xy,n,clamp(m/300.,0.,1.)); }
           vec2 q=texture2D(uN0,kuv(p)).xy; return mix(n,q,clamp(e/60.,0.,1.)); }
@@ -107,8 +118,16 @@ export class Terreng {
         { vec2 p=vVP.xz; float av=distance(vVP,uKam); vec3 v=veiD(p), f=flateD(p); float lod=1.-smoothstep(25.,140.,av); vec2 bn=bakkeN(p); float br=length(bn); Fl o;
           if(av<700.&&inne(p)>2.){ o=flate(p,v,f,0.,lod);
             float s=min(v.x,min(f.x,f.y)); if(av<160.&&v.x>-1.13&&s<3.33&&(s>-.13||v.x<1.43)){ float e=.12, s0=snoH(p,v,f); vec2 px=p+vec2(e,0.), pz=p+vec2(0.,e); vec2 g=vec2(snoH(px,veiD(px),flateD(px))-s0,snoH(pz,veiD(pz),flateD(pz))-s0)/e; bn-=clamp(g,-1.25,1.25)*(1.-smoothstep(90.,160.,av)); }
+            #ifdef NYSNO
+              { float q=nyS(p), d=smoothstep(.06,.30,q); if(q>.012&&av<420.){ float e=.16, h0=nyH(p); vec2 g=vec2(nyH(p+vec2(e,0.))-h0,nyH(p+vec2(0.,e))-h0)/e; bn-=clamp(g,-1.1,1.1)*(1.-smoothstep(70.,150.,av)); float k1=vn(p*2.1), k2=vn(p*9.), kl=smoothstep(.47,.62,q); vec3 sN=texture2D(tSnoN,p*.31).xyz; o.a=mix(o.a,vec3(.83,.865,.92)*(.90+.10*k1)*(1.-kl*.16*k2),d); o.r=mix(o.r,.9,d); o.w*=1.-d; o.n=mix(o.n,vec3((sN.x-.5)*.55+(k2-.5)*kl*.9,0.,(sN.y-.5)*.55+(vn(p*9.+40.)-.5)*kl*.9)*lod,d); } }
+            #endif
           } else { o.a=mix(vec3(.80,.84,.90),vec3(.5,.52,.55),smoothstep(.4,-.6,min(v.x,min(f.x,f.y)))); o.r=.85; o.n=vec3(0.); o.w=0.; }
-          vec3 bA=texture2D(tFjell,p*.12).rgb; float ute=smoothstep(-4.,-60.,inne(p)); if(br>.2||inne(p)<-2.){ float hh=vVP.y, nz=vn(p*.011)*.6+vn(p*.047)*.4, nf=vn(p*.21);
+          #ifdef NYSNO
+            vec3 bA=texture(tAS,vec3(p*.09,0.)).rgb*1.25;                                  // plassen til snøkartet: høyst 16 bilder i ett materiale på telefon
+          #else
+            vec3 bA=texture2D(tFjell,p*.12).rgb;
+          #endif
+          float ute=smoothstep(-4.,-60.,inne(p)); if(br>.2||inne(p)<-2.){ float hh=vVP.y, nz=vn(p*.011)*.6+vn(p*.047)*.4, nf=vn(p*.21);
           // skog, bjørkebelte og berg i fjellsidene
           float skog=(1.-smoothstep(230.,430.,hh+nz*190.))*smoothstep(-2.,-40.,inne(p))*smoothstep(3.,14.,hh)*smoothstep(.27,.52,nz+nf*.16+br*.22);
           o.a=mix(o.a,mix(vec3(.045,.058,.055),vec3(.30,.33,.37),smoothstep(.45,.9,nf*.7+vn(p*.9)*.3)),skog*.93);
@@ -125,12 +144,17 @@ export class Terreng {
     const org = m.onBeforeCompile; m.onBeforeCompile = s => { org(s); s.fragmentShader = s.fragmentShader.replace('float bilSkygge(vec3 L){', /* glsl */`
       float nar2(){ vec3 a=(uBilInv*vec4(vVP,1.)).xyz; vec2 q=abs(a.xz)-vec2(uBilS.x-.30,uBilS.z-.35); float d=length(max(q,0.))+min(max(q.x,q.y),0.); return a.y>2.||a.y<-2.?1.:smoothstep(-.45,.62,d); }
       float bilSkygge(vec3 L){`); };
+    if (ny) m.defines = { ...m.defines, NYSNO: 1 }; return m; }, m = lag(false); this.lagNy = () => this.snomat ||= lag(true);
     this.niva = []; const g0 = g(false), g1 = g(true); this.gruppe = new THREE.Group(); let s = N >= 160 ? .125 : .25;
     for (let i = 0; s * N / 2 < 21000; i++, s *= 2) { const q = new THREE.Group(); q.scale.set(s, 1, s); q.deler = (i ? g1 : g0).map(({ G, b }) => { const d = new THREE.Mesh(G, m); d.frustumCulled = false; d.receiveShadow = s < 5; d.renderOrder = 5; d.b = b; q.add(d); return d; }); this.niva.push(q); this.gruppe.add(q); }
     this.materiale = m; return this.gruppe;
   }
   /** Åpning i bakken [x, z, halv bredde, halv lengde], eller null. Terrenget tegnes uten denne prøven når det ikke er noen åpning. */
-  grav(q) { const m = this.materiale, paa = !!m.defines?.GRAV; if (q) this.uGr.value.set(...q); if (!!q === paa) return; m.defines = { ...m.defines }; if (q) m.defines.GRAV = 1; else delete m.defines.GRAV; m.needsUpdate = true; }
+  grav(q) { if (q) this.uGr.value.set(...q); for (const m of [this.materiale, this.snomat]) { if (!m || !!q === !!m.defines?.GRAV) continue; m.defines = { ...m.defines }; if (q) m.defines.GRAV = 1; else delete m.defines.GRAV; m.needsUpdate = true; } }
+  /** Nysnø oppå bakken i Brøytevakta, eller null. Snølaget har sitt eget materiale (lagNy), så det kan bygges ferdig mens spillet går. */
+  nysno(q) { this.ny = q; if (q) { this.uNy.value = q.tex; this.nyHoyde(1); } const m = q ? this.lagNy() : this.materiale; for (const n of this.niva) for (const d of n.deler) d.material = m; }
+  /** Plassering og høyde på snølaget. k: 1 er full høyde. */
+  nyHoyde(k) { const q = this.ny; if (q) this.uNyB.value.set(q.x0, q.z0, 1 / q.bredde, q.hoyde * k); }
   /** Flytter klippekartet til p. Med kamera (oppdaterte matriser) skjules rutene som er utenfor bildet. */
   oppdater(p, kam) {
     if (kam) FR.setFromProjectionMatrix(MA.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse));
