@@ -87,7 +87,7 @@ try{let r;try{r=localStorage.getItem('mir.rett')}catch{r=/"mir\.rett":"1"/.test(
 </section>
 <script>
 // Kommer ikke spillet i gang, skal det stå hvorfor, og ikke bare «Laster byen».
-(() => { const i = d => document.getElementById(d); let sagt = false; const si = (t, h) => { if (window.harFeil || window.spill && window.spill.klar) return; if (sagt && !h) return; sagt = true; document.documentElement.classList.remove('rett'); i('under').textContent = t; }, HJELP = window.enkeltfil ? ' Last ned fila og åpne den i Chrome eller Edge.' : ' Last siden på nytt, eller prøv Chrome eller Edge.';
+(() => { const i = d => document.getElementById(d); let sagt = false; const si = (t, h) => { if (window.harFeil || window.spill && window.spill.klar) return; if (sagt && !h) return; sagt = true; document.documentElement.classList.remove('rett'); i('under').textContent = t; }, HJELP = !window.enkeltfil && location.protocol === 'file:' ? ' Mappen kan ikke startes med dobbeltklikk. Se START-HER.txt.' : window.enkeltfil ? ' Last ned fila og åpne den i Chrome eller Edge.' : ' Last siden på nytt, eller prøv Chrome eller Edge.';
   addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'SCRIPT') si('Spillet får ikke startet her.' + HJELP, 1); else if (e.message) si('Noe stoppet spillet: ' + e.message + '.' + HJELP, 1); }, true);
   addEventListener('unhandledrejection', e => si('Noe stoppet spillet: ' + (e.reason && e.reason.message || e.reason) + '.' + HJELP, 1));
   addEventListener('securitypolicyviolation', e => { if (/^(script|connect|worker)/.test(e.effectiveDirective)) si('Denne visningen sperrer spillet (' + e.effectiveDirective + ').' + HJELP, 1); });
