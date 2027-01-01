@@ -152,12 +152,17 @@ Låtene med CC BY må krediteres. Det gjøres nederst under Innstillinger i meny
 
 ## Klesskap
 
-Åpnes fra startskjermen, øverst i pausemenyen eller med **K**. Valgene lagres i nettleseren (`mir.klaer`).
+Åpnes fra startskjermen, øverst i pausemenyen eller med **K**. Valgene lagres i nettleseren (`mir.klaer`), og egne antrekk i `mir.mine` (høyst seks, med et lite bilde av figuren).
 
-- **Figuren** (`js/klaer.js`): spilleren tegnes for seg, ikke sammen med folk i gatene (`js/folk.js`). Hver del (hode, hår, hodeplagg, overkropp, armer, bein, skjørt) beskrives som avstand til en flate og gjøres om til nett når den velges. Mønster, knapper, lommer og ansikt males i fargekoden (`KART`). Telefoner får et grovere nett.
-- **Nye valg** legges til i `UTVALG` og, hvis formen er ny, i `HAAR`, `HATT`, `torso`, `arm` eller `bein`. Rekkefølgen i `UTVALG` er nummeret fargekoden bruker, så nye valg skal stå sist i gruppen.
+- **Figuren** (`js/klaer.js`): spilleren tegnes for seg, ikke sammen med folk i gatene (`js/folk.js`). Telefoner får et grovere nett og mindre bilder.
+  - *Hode og hender* er en ferdig modell med åtte ansikter: `modell/menneske.bin` og `tex/hud.webp`, laget av `verktoy/bygg_menneske.py` fra MakeHuman. Figuren blunker, puster og flytter blikket av seg selv (`vis` og `GANG`).
+  - *Klær, hår og hodeplagg* beskrives som avstand til en flate og gjøres om til nett når de velges. Skulderreimene på sekken legges utenpå klærne av `reim`.
+  - *Stoffene* er fotografier: `tex/stoff.webp`, laget av `verktoy/bygg_stoff.py`. Sømmer, lommer, glidelåser og folder regnes ut i fargekoden (`KART`) som høyder, og gir skygger gjennom `NORMAL`.
+  - *Strikkemønstrene* står i `STRIKK`: 32 masker rundt og 64 omganger opp.
+- **Nye valg** legges til i `UTVALG` og, hvis formen er ny, i `HAAR`, `HATT`, `torso`, `arm` eller `bein`. Rekkefølgen i `UTVALG` er nummeret fargekoden bruker, så nye valg skal stå sist i gruppen. `rens` gjør gamle lagrede valg trygge.
+- **Bildene på knappene** ligger i `tex/skap.webp`. Kjør `node verktoy/bygg_skapbilder.js` når noe er lagt til eller endret, og gjør resultatet om til webp. Rekkefølgen er `BILDER` i `js/skap.js`.
 - **Rommet** (`js/skap.js`) er en egen scene. På telefon frigis den når skapet lukkes.
-- **Pentøy:** `Fots.kle('fest' | 'sorg')` bytter klær i bryllupet og begravelsen, men beholder hår, ansikt og kropp. En dress, en kåpe eller et skjørt spilleren har valgt selv, beholdes så langt det passer.
+- **Pentøy:** `Fots.kle('fest' | 'sorg')` bytter klær i bryllupet og begravelsen, men beholder hår, ansikt og kropp. Skjerf, votter og sekk tas av. En dress, en kåpe eller et skjørt spilleren har valgt selv, beholdes så langt det passer.
 
 ## Mo kirke, ute og inne
 Man kan gå inn hoveddøra i vest, tenne lys i lysgloben, sette seg i en benk og se opp i hvelvingen. Antall tente lys huskes.
@@ -217,6 +222,8 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - Kart: © OpenStreetMap-bidragsytere (ODbL) og Overture Maps Foundation
 - Høyder, terreng og laserdata: © Kartverket
 - Materialer, himmel og gran: Poly Haven (CC0)
+- **Ansikt og hender:** grunnmodellen og ansiktsformene fra [MakeHuman](https://github.com/makehumancommunity/makehuman) og maskene for lepper, bryn og skjegg fra [MPFB2](https://github.com/makehumancommunity/mpfb2), begge CC0. Satt sammen og tilpasset med `verktoy/bygg_menneske.py`.
+- **Stoffet i klærne:** knitted_fleece, cotton_jersey, denim_fabric, denim_fabric_05, poly_wool_herringbone, caban, bi_stretch, fabric_leather_02, curly_teddy_natural og terry_cloth fra [Poly Haven](https://polyhaven.com/textures) (CC0). Satt sammen med `verktoy/bygg_stoff.py`.
 - Fjellene: inneholder endrede Copernicus Sentinel-data fra 2019
 - Musikk: se tabellen over
 - Forelegg for kjente bygg: foto på Wikimedia Commons, mest av Magne Tor Ingvald Aga (CC BY-SA 4.0), Sandivas (CC BY-SA 3.0), Ranværing (CC BY-SA 4.0) og Wolfmann (CC BY-SA 4.0)

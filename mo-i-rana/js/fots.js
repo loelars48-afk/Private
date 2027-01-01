@@ -9,7 +9,7 @@ export class Fots {
   /** Klær etter anledningen: 'fest', 'sorg' eller null for klærne spilleren har valgt i klesskapet. Hår, ansikt og kropp er alltid spillerens egne. */
   kle(m) {
     if (m === this.moter) return; this.moter = m; const F = EGEN.fig, v = F?.valg; if (!v) return; const pen = ['dress', 'kaape'].includes(v.topp), sk = v.bunn === 'skjort';
-    F.sett(v, m === 'sorg' ? { topp: v.topp === 'dress' ? 'dress' : 'kaape', toppF: 0, bunn: sk ? 'skjort' : 'bukse', bunnF: 0, sko: sk ? 'stovel' : 'pen', skoF: 0, hode: 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : m === 'fest' ? { ...(!pen && { topp: 'dress', toppF: 14 }), ...(!pen && !sk && { bunn: 'bukse', bunnF: 14 }), ...(!sk && { sko: 'pen', skoF: 0 }), hode: v.hode === 'krone' ? 'krone' : 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : null);
+    const uten = { toppF2: 0, skjerf: 'ingen', haender: 'ingen', sekk: 'ingen' }; F.sett(v, m === 'sorg' ? { ...uten, topp: v.topp === 'dress' ? 'dress' : 'kaape', toppF: 0, bunn: sk ? 'skjort' : 'bukse', bunnF: 0, sko: sk ? 'stovel' : 'pen', skoF: 0, hode: 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : m === 'fest' ? { ...uten, ...(!pen && { topp: 'dress', toppF: 14 }), ...(!pen && !sk && { bunn: 'bukse', bunnF: 14 }), ...(!sk && { sko: 'pen', skoF: 0 }), hode: v.hode === 'krone' ? 'krone' : 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : null);
   }
   /** Høyden følger valget i klesskapet. */
   klaer(v) { this.q.h = this.rq.h = this.sjafor.h = v.hoyde; }
