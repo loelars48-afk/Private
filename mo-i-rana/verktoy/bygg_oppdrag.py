@@ -10,7 +10,8 @@ STEDER = {'pizza': ('Pizzabakeren', 767, -542), 'stasjon': ('Mo stasjon', -421, 
           'teater': ('Nordland teater', -119, 276), 'kino': ('Rana Kino', -119, 219), 'kirke': ('Mo kirke', 68, 322), 'museum': ('Rana museum', -567, -45), 'hallen': ('Ranahallen', 421, 198),
           'obs': ('Obs', 298, 686), 'floriss': ('Floriss', -286, 312), 'bakeri': ('Helgeland Bakeri', -531, 731),
           'prix': ('Coop Prix', -313, 297), 'circlek': ('Circle K', 348, 563), 'bibliotek': ('Rana bibliotek', -192, 160), 'narvesen': ('Narvesen', -287, 250)}
-FAST = {'pizza': ['Pizzabakeren', 765.67, -555.43, -1.23, 767.52, -547.6],   # ved den riktige inngangen, satt for hånd etter bilde
+FAST = {'nb': ['Nasjonalbiblioteket', -923.4, 1094.5, .588, -923.4, 1094.5],   # plassen foran fjellporten, se bygg_fjellport.py
+        'pizza': ['Pizzabakeren', 765.67, -555.43, -1.23, 767.52, -547.6],   # ved den riktige inngangen, satt for hånd etter bilde
         'prix': ['Coop Prix', -297, 327, -1.7, -300, 319.5],                 # ute på plassen, så det er rom til å snu
         'havmann': ['Havmannen', -640, 284, -1.55, -648, 288],
         # lastebiloppdraget: ringen under krana i stållageret og ringen på kaia. Må stemme med LOFT og KAI i js/kai.js
@@ -18,7 +19,8 @@ FAST = {'pizza': ['Pizzabakeren', 765.67, -555.43, -1.23, 767.52, -547.6],   # v
         # Skjør last og Rygg inn til porten. Må stemme med TORG og RAMPE i js/gods.js
         'torg': ['Nytorget', -169.2, 205.6, .165, 0, 0], 'rampe': ['rampa', 819.72, 267.77, 1.244, 0, 0]}                # strandpromenaden, utenfor rutekartet. Ruta følger gatene så langt de går
 # siste stykke utenfor rutekartet {sted: punkter fra veien til stedet}. Funnet ved å lete etter bredeste åpne trasé mellom hus, trær og sjø i spillet
-STI = {'havmann': [(-478, 273), (-611.5, 270), (-640, 283.5)],
+STI = {'nb': [(-930.0, 1084.6), (-923.4, 1094.5)],
+       'havmann': [(-478, 273), (-611.5, 270), (-640, 283.5)],
        'lager': [(797.4, 400.5), (817.4, 364.3), (836.6, 295.9), (857.4, 299.4), (893.4, 309.2), (1094.3, 375.3), (1178.2, 404.1), (1193.8, 406.6), (1199.3, 407.0), (1214.7, 403.9), (1226.3, 397.5), (1234.8, 390.5), (1241.1, 383.6), (1248.6, 371.5), (1257.4, 351.5), (1263.2, 329.6), (1272, 306), (1282, 299)],
        'rampe': [(797.4, 400.5), (817.4, 364.3), (836.6, 295.9), (834, 276), (819.72, 267.77)],
        'kai': [(-734, -233.4), (-846, -237), (-856.5, -231.5), (-853.12, -219)]}

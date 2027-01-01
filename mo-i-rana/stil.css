@@ -225,3 +225,16 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 #oppdrag.fare #oU{color:#ffc36b}
 @media(max-height:480px){#meny{padding-top:0}#meny h2{display:none}#menyT{top:0;padding-top:10px;margin-bottom:14px}#fortsett,#mSkap{height:46px}#menyF{margin-top:6px}}
 @media(orientation:landscape) and (max-width:600px){.touch #melding{top:60px;max-width:206px}.touch #oppdrag{max-width:calc(100vw - 362px)}.touch #oT{font-size:14px}}
+/* Kveldens film på kinoen */
+#film{position:fixed;inset:0;cursor:pointer;color:#ece7da;font-weight:700;text-align:center;touch-action:manipulation}
+#film[hidden]{display:none}.filmvis #hud{visibility:hidden}.filmvis #hud *{visibility:hidden}
+#film b{position:absolute;left:0;right:0;bottom:11%;padding:0 24px;font-size:clamp(22px,3.6vw,40px);text-shadow:0 2px 10px #000}
+#film span{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));font-size:15px;font-weight:600;opacity:.75;text-shadow:0 1px 6px #000}
+#film.ned,#film.slutt{display:grid;place-items:center;background:#0c0b0a}
+#film.ned{background:repeating-conic-gradient(from 0deg at 50% 50%,#0000 0 25%,#0003 0 50%),conic-gradient(from 0deg at 50% 50%,#8d877a var(--v),#57534a 0)}
+#film.ned::before,#film.ned::after{content:"";position:absolute;left:50%;top:50%;width:62vmin;height:62vmin;border:3px solid #191714;border-radius:50%;transform:translate(-50%,-50%)}#film.ned::after{width:50vmin;height:50vmin}
+#film.ned b{position:relative;inset:auto;font-size:34vmin;line-height:1;color:#191714;text-shadow:none}#film.ned span{color:#191714;text-shadow:none}
+#film.slutt b{position:relative;inset:auto;font-size:clamp(40px,9vw,110px);letter-spacing:.06em}
+/* Robotkrana i fjellhallen: meldingene legger seg under oppdraget, så de ikke dekker krana */
+body.kran:is(.touch,:not(.touch)) #melding{bottom:auto;top:calc(var(--oB,120px) + 10px);left:16px;transform:none;text-align:left;max-width:min(330px,calc(100vw - 32px));font-size:17px}
+@media(orientation:landscape) and (max-height:430px){body.kran.touch #melding{top:auto;bottom:14px;left:166px;max-width:calc(100vw - 364px);font-size:16px;line-height:1.3}}

@@ -124,7 +124,7 @@ Låtene med CC BY må krediteres. Det gjøres nederst under Innstillinger i meny
 ## Poeng og oppdrag
 
 - **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
-- **Oppdrag** (`js/oppdrag.js`): 18 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+- **Oppdrag** (`js/oppdrag.js`): 19 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
 
 - **Menyen** har tre faner: Oppdrag, Steder og Innstillinger, og åpner alltid på Oppdrag. Hvert oppdrag får hake når det er gjort, lagret i `mir.klart` som `id:1` (klart, men for sent) eller `id:2` (i tide). Forklaringen på hvert oppdrag er `om` i `OPPDRAG`.
 - **Meldinger på telefon på tvers** legger seg under oppdraget (`--oB`), så det alltid kan leses. På svært små skjermer vises én av dem om gangen.
@@ -180,6 +180,15 @@ Man kan gå inn hoveddøra i vest, tenne lys i lysgloben, sette seg i en benk og
 ### Alteret
 Altertavla, kneleringen og alterduken følger bildet brukeren sendte. De tre maleriene er egne, forenklede tolkninger av motivene, laget med `python verktoy/mal_kirke.py <ut.webp>`. Ingen piksler er hentet fra fotoet. Endres formene i `js/kirkerom.js`, må lyset regnes ut på nytt (steg 2 over).
 
+## Nattskift i fjellet
+
+- **Oppdraget** (`natt` i `js/oppdrag.js`): hent kveldens film i fjellhallen til Nasjonalbiblioteket og kjør den til Rana Kino. Klokka går først når filmen er i bilen, og fristen er 45 sekunder pluss ruta i 9,5 m/s. Autopiloten brukte 139–141 sekunder på 1,3 km. I tide gir 5 000 poeng, for sent 2 500.
+- **Porten** (`js/fjellbygg.js`): Finsetveien 2 ligger rundt 80 meter utenfor sørkanten av kartet. Inngangen er derfor lagt til Langneset, rundt 130 meter unna. Porten, knausen og plassen er diktet. `verktoy/bygg_fjellport.py` jevnet ut og brøytet plassen i `data/hoyde2m.bin` og `data/flate.webp`. Den er kjørt, og skal ikke kjøres på nytt på de samme filene.
+- **Hallen** (`js/fjellrom.js`, `js/fjell.js`): formene er mine. Reolene er 11 flater med kassene tegnet i skyggeleggeren, så 25 000 kasser koster nesten ingenting. Lyset er bakt med `verktoy/bak_rom.js fjell 60`, og gjenskinnet med `verktoy/bak_speil.js fjell`. Endres formene i `fjellrom.js`, må lyset bakes på nytt.
+- **Krana:** `styr` flytter den i gangen (u) og i høyden (y). `kameraEgen` flytter kameraet, og `hud` skriver oppgaven øverst til venstre. Rullene som er hentet, lagres (`mir.rull`), så jobben fortsetter etter en omlasting.
+- **Filmen på kinoen** (`js/kino.js`): nedtelling, tre klipp av byen i svart-hvitt og en slutt-tekst. Klippene filmes direkte i spillet, med korn og riper i `js/post.js`. Trykk eller en tast hopper over.
+- **Lydene** i `lyd/` heter `hall`, `kranmotor`, `kranrull`, `gaffel`, `klakk`, `bane`, `bryter` og `framviser`.
+
 ## Inne på Coop Prix
 Laget på samme måte som kirken: rommet ligger i `js/butikkrom.js` og oppførselen i `js/butikk.js`. Plasseringen i Amfi kommer fra kartet. Innredning, inngangsparti og varer er egne utkast; merkevarene i hyllene er oppdiktet.
 
@@ -234,6 +243,8 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - **Bryllup og begravelse:** «Wagner Bridal Chorus» (`brudemarsj.mp3`), «Amazing Grace 2011» (`avskjed.mp3`) og «Music for Funeral Home - Part 11» (`stille.mp3`, de første 156 sekundene), alle av Kevin MacLeod, incompetech.com, CC BY 4.0. Styrken er jevnet ut.
 - **Kirkeklokke:** «Church Bell» av Ulrich Metzner, klippet av qubodup, https://opengameart.org/content/church-bell, CC BY-SA 3.0. Forkortet til ett slag; `musikk/klokke.mp3` har derfor samme lisens.
 - **Applaus:** «Applause in a large hall or church» av eXpl0it3r, OpenGameArt, CC0 (`musikk/applaus.mp3`).
+- **Fjellhallen og kinoen:** «[30 CC0 SFX loops](https://opengameart.org/content/30-cc0-sfx-loops)» og «[100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2)» av rubberduck, og «Old elevator door» av sinny, OpenGameArt, alle CC0. Klippet og gjort om til løkker.
+- **Berg, betong og gulv i fjellhallen:** rough_concrete, rock_face_03, concrete_layers_02 og concrete_floor_worn_001 fra [Poly Haven](https://polyhaven.com/textures) (CC0), satt sammen til `tex/fjellhall.webp`.
 - **Is og kasser:** «[Ice breaking/shattering](https://opengameart.org/content/ice-breakingshattering)» av IgnasD og «[75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx)» av rubberduck, begge CC0 fra OpenGameArt. Satt sammen med `verktoy/bygg_is.py`.
 - **Brøyteskjæret:** «[Scrapes](https://opengameart.org/content/scrapes)» av AntumDeluge (CC0), satt sammen til en løkke med `verktoy/bygg_skrap.py`.
 - **Motoren i lastebilen:** «garbage_truck» og «idle truck» av Corsica_S (CC BY), «Diesel Truck Idling Front» av ibirdfilm (CC0), «Diesel-drive» av fastson (CC0) og «Diesel_start_idle2» av phenoxy (CC BY), alle fra Freesound via datasettet [ESC-50](https://github.com/karolpiczak/ESC-50). Klippet, stemt og gjort sømløst med `verktoy/bygg_lastebil.py`.
