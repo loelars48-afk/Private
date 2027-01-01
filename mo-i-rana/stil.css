@@ -202,3 +202,4 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 #tekn{margin-top:16px;font-size:13px;line-height:1.35;opacity:.72;max-width:110ch;overflow-wrap:anywhere}.merknad #under{max-width:62ch}
 @media(max-height:430px){.merknad #grep{display:none!important}.merknad #under{font-size:16px}.merknad #tekn{max-width:70%;margin-top:12px}}
 @media(min-width:761px){.merknad #startK{flex-flow:row wrap;align-items:flex-start}}
+#adr{align-self:flex-start;margin:-10px 0 26px;padding:10px 18px;border-radius:6px;background:rgba(255,255,255,.14);font-size:24px;font-weight:700;user-select:all;-webkit-user-select:all;cursor:text}.stopp #kjor{flex:none}
