@@ -215,5 +215,6 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 #vOppdrag .klart i::before{content:'✓ '}#vOppdrag button[aria-pressed=true]{background:rgba(255,184,102,.2);box-shadow:inset 0 0 0 2px var(--varm)}#vOppdrag button[aria-pressed=true] i{color:var(--varm)}#vOppdrag button[aria-pressed=true] i::before{content:''}
 @media(hover:hover){#vOppdrag button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.16)}}
 #oppdrag.ferdig #oT{color:#7fe0b0}
+#oppdrag.fare #oU{color:#ffc36b}
 @media(max-height:480px){#meny{padding-top:0}#meny h2{display:none}#menyT{top:0;padding-top:10px;margin-bottom:14px}#fortsett,#mSkap{height:46px}#menyF{margin-top:6px}}
 @media(orientation:landscape) and (max-width:600px){.touch #melding{top:60px;max-width:206px}.touch #oppdrag{max-width:calc(100vw - 362px)}.touch #oT{font-size:14px}}

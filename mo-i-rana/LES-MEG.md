@@ -87,6 +87,9 @@ Spilleren kan kjøre to biler: sin egen og en lastebil som står i stållageret 
 - **`js/lastebil.js`** lager modellen i kode, uten modellfil. Mål, motor og gir ligger i `LASTEBIL` øverst i `js/bil.js`. Tallene er satt etter en vanlig treakslet lastebil, ikke en bestemt modell. Stålet veier 12 tonn og gjør bilen tregere og bremselengden lengre.
 - **`js/kai.js`** lager kaikanten, skipet, skipskrana og løftene. `verktoy/bygg_kai.py` jevner ut og rydder kaia i høydekartet. `KAI` og `LOFT` der må stemme med `lager` og `kai` i `verktoy/bygg_oppdrag.py`.
 - **Oppdraget «Stål til kaia»** (`tung` i `js/oppdrag.js`) har tre trinn: hent lastebilen, last under krana, lever på kaia. Går spilleren ut underveis, peker ruta tilbake til lastebilen. Spillerens egen bil blir flyttet ned til kaia imens.
+- **`js/gods.js`** lager lasten til de to andre lastebiloppdragene (isskulpturen og kassene), rampa «Skrue & Mutter» (oppdiktet navn) og gaffeltrucken som losser. `RAMPE` og `TORG` der må stemme med `rampe` og `torg` i `verktoy/bygg_oppdrag.py`. `verktoy/bygg_torg.py` ryddet snø på Nytorget, så skulpturen har et sted å stå.
+- **«Skjør last»:** isen tåler rolig kjøring. Over 2,6 m/s² i brems eller sving, og ved støt, synker «hel». Under 88, 66, 43 og 20 prosent mister skulpturen en del. Grensene står i `skjorSteg` i `js/oppdrag.js` og er satt ved prøving, ikke etter målinger på is.
+- **«Rygg inn til porten»:** nær rampa går kameraet rett ovenfra, og to gule linjer viser hvor bakenden havner med rattet slik det står. Kameraknappen slår det av og på. Poengene trekkes etter avstand fra midten og skjevhet, og et lett dunk mot støtputene teller ikke som krasj.
 - **Andre oppdrag** gjøres med spillerens egen bil. Velges et av dem i lastebilen, bytter spillet bil.
 - **Ekte:** kaias plassering og form fra kartet. **Diktet:** skipet, krana, stållageret og firmaet Havmannstål.
 
@@ -117,7 +120,7 @@ Låtene med CC BY må krediteres. Det gjøres nederst under Innstillinger i meny
 ## Poeng og oppdrag
 
 - **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
-- **Oppdrag** (`js/oppdrag.js`): 15 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+- **Oppdrag** (`js/oppdrag.js`): 17 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
 
 - **Menyen** har tre faner: Oppdrag, Steder og Innstillinger, og åpner alltid på Oppdrag. Hvert oppdrag får hake når det er gjort, lagret i `mir.klart` som `id:1` (klart, men for sent) eller `id:2` (i tide). Forklaringen på hvert oppdrag er `om` i `OPPDRAG`.
 - **Meldinger på telefon på tvers** legger seg under oppdraget (`--oB`), så det alltid kan leses. På svært små skjermer vises én av dem om gangen.
@@ -220,6 +223,7 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - **Bryllup og begravelse:** «Wagner Bridal Chorus» (`brudemarsj.mp3`), «Amazing Grace 2011» (`avskjed.mp3`) og «Music for Funeral Home - Part 11» (`stille.mp3`, de første 156 sekundene), alle av Kevin MacLeod, incompetech.com, CC BY 4.0. Styrken er jevnet ut.
 - **Kirkeklokke:** «Church Bell» av Ulrich Metzner, klippet av qubodup, https://opengameart.org/content/church-bell, CC BY-SA 3.0. Forkortet til ett slag; `musikk/klokke.mp3` har derfor samme lisens.
 - **Applaus:** «Applause in a large hall or church» av eXpl0it3r, OpenGameArt, CC0 (`musikk/applaus.mp3`).
+- **Is og kasser:** «[Ice breaking/shattering](https://opengameart.org/content/ice-breakingshattering)» av IgnasD og «[75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx)» av rubberduck, begge CC0 fra OpenGameArt. Satt sammen med `verktoy/bygg_is.py`.
 - **Motoren i lastebilen:** «garbage_truck» og «idle truck» av Corsica_S (CC BY), «Diesel Truck Idling Front» av ibirdfilm (CC0), «Diesel-drive» av fastson (CC0) og «Diesel_start_idle2» av phenoxy (CC BY), alle fra Freesound via datasettet [ESC-50](https://github.com/karolpiczak/ESC-50). Klippet, stemt og gjort sømløst med `verktoy/bygg_lastebil.py`.
 - **Stål mot stål:** «Metal Impact Sounds» av Hazmat Harry og «Metal clang sounds» av HaelDB, OpenGameArt, CC0. Blandet med `verktoy/bygg_stal.py`.
 - **Maskindur i industriparken:** `lyd/verk.mp3` er satt sammen av `fan_reso_3` og `motor_2` fra «13 Ambient Machine Sounds» og `ambient_machine2` fra «12 Ambient Machine Sounds», OpenGameArt, av Michael Brigida og studenter, tilrettelagt av Richard Boulanger for OLPC, CC BY 3.0. Klippet, blandet og gjort sømløs med `verktoy/bygg_verk.py`. Det er opptak av vifter og maskiner, ikke av et stålverk.

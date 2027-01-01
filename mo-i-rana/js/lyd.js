@@ -51,6 +51,8 @@ export class Lyd {
   /** Stål mot stål når lasten løftes og settes ned. */
   stal(v = 1, tungt = 0) { this.prov('lyd/stal1.mp3', .55 * v); if (tungt) this.prov('lyd/stal2.mp3', .7 * v, .12); }
   /** Korte opptak: hentes og pakkes ut første gang de trengs. */
+  /** Is som sprekker. n under 1: bare et lite knekk, ellers faller en del av. */
+  isbrudd(n = 1) { if (n < 1) this.prov('lyd/is1.mp3', .55); else { this.prov('lyd/is2.mp3', .95); this.prov('lyd/is1.mp3', .5, .22); } }
   async prov(fil, styrke = 1, om = 0) { if (this.av) return; const c = this.c, t = c.currentTime + om; try { const b = await ((this.opptak ||= {})[fil] ||= fetch(fil).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(d => c.decodeAudioData(d))); if (this.av) return; const q = c.createBufferSource(), g = c.createGain(); q.buffer = b; g.gain.value = styrke; q.connect(g).connect(this.kp); q.start(Math.max(c.currentTime, t)); } catch (e) { delete this.opptak[fil]; console.warn('Fikk ikke lyden', fil, e.message); } }
   /** Kirkeklokken: n slag med gitt mellomrom. */
   klokke(n = 1, mellom = 2, styrke = .5) { for (let i = 0; i < n; i++) this.prov('musikk/klokke.mp3', styrke, i * mellom); }

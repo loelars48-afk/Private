@@ -5,7 +5,7 @@ import { nett, sm, kap, ell } from './nett.js';
 export const HAV = { x: -694.5, z: 285.5, yaw: Math.atan2(-1, .22), topp: 7.35, h: 10.15 };       // ryggen mot byen, blikket ut fjorden
 const FOT = HAV.topp - HAV.h, LYS = [[-660.5, 3.9, 276.5], [-660.5, 3.9, 289.5]];
 // Kroppen beskrives som avstand til en myk form (meter, føttene i y=0) og gjøres om til et nett når spillet starter
-function kropp(X, y, z) {
+export function kropp(X, y, z) {
   const x = Math.abs(X); let d = kap(x, y, z, .50, 0, 0, .53, 4.9, 0, .50, .63);                    // bein
   d = sm(d, ell(x, y, z, 5.15, -.04, 1.10, .85, .76), .5); d = sm(d, ell(x, y, z, 6.25, .02, .98, 1.5, .66), .5);   // hofter og mage
   d = sm(d, ell(x, y, z, 7.3, .03, 1.24, 1.12, .76), .5); d = sm(d, kap(x, y, z, 0, 8.02, -.02, 1.12, 7.88, 0, .44, .42), .45);   // bryst og skuldre
