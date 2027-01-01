@@ -56,29 +56,40 @@ try{let r;try{r=localStorage.getItem('mir.rett')}catch{r=/"mir\.rett":"1"/.test(
     <div><dt>Esc</dt><dd>meny</dd></div>
   </dl>
   <p id="tekn" hidden></p>
-  <p class="utg">Versjon 18.6</p>
+  <p class="utg">Versjon 18.7</p>
 </main>
 <section id="meny" hidden aria-label="Meny">
   <h2>Pause</h2>
-  <button id="fortsett" type="button">Kjør videre</button>
-  <button id="mSkap" type="button">Klesskap: bytt klær, hår og farger</button>
+  <div id="menyT">
+    <div id="menyK"><button id="fortsett" type="button">Kjør videre</button><button id="mSkap" type="button">Klesskap</button></div>
+    <div id="menyF" role="tablist" aria-label="Meny"><button type="button" role="tab" data-f="fOppdrag" aria-controls="fOppdrag">Oppdrag</button><button type="button" role="tab" data-f="fSteder" aria-controls="fSteder">Steder</button><button type="button" role="tab" data-f="fInn" aria-controls="fInn">Innstillinger</button></div>
+  </div>
+  <div id="fOppdrag" role="tabpanel">
+  <p id="opN"></p>
+  <p class="om" id="oS">Trykk på et oppdrag for å starte det. Følg den blå streken på kartet, og stopp i ringen.</p>
+  <div id="vOppdrag"></div>
+  <fieldset><legend>Poeng</legend><p class="om" id="sT"></p><p class="om" id="sR"></p></fieldset>
+  </div>
+  <div id="fSteder" role="tabpanel" hidden>
+  <fieldset><legend>Start fra</legend><div class="valg" id="vSted"></div></fieldset>
+  <fieldset><legend id="stN">Steder å finne</legend><div class="valg" id="vSteder"></div><ul id="stL"></ul></fieldset>
+  </div>
+  <div id="fInn" role="tabpanel" hidden>
+  <fieldset><legend>Billakk</legend><div class="valg" id="vFarge"></div></fieldset>
   <fieldset><legend>Grafikk</legend><div class="valg" id="vKval"></div><p class="om" id="kS"></p></fieldset>
   <fieldset><legend>Lyd</legend><div class="valg"><span class="valg" id="vLyd"></span><button id="bTut" type="button">Test lyd</button></div><p id="lydS" role="status"></p><div class="valg" id="lydV" hidden><button id="lydJa" type="button">Ja</button><button id="lydNei" type="button">Nei, prøv en annen måte</button></div></fieldset>
   <fieldset><legend>Musikk</legend><div class="valg" id="vMus"></div><p class="hint" id="mNaa"></p></fieldset>
   <fieldset><legend>Musikkstyrke</legend><div class="valg" id="vMS"></div></fieldset>
-  <fieldset><legend>Oppdrag</legend><div class="valg" id="vOppdrag"></div><p class="om" id="oS"></p></fieldset>
+  <fieldset><legend>Kjørehjelp</legend><div class="valg" id="vHjelp"></div></fieldset>
   <fieldset><legend>Trafikk</legend><div class="valg" id="vTrafikk"></div></fieldset>
   <fieldset><legend>Folk i gatene</legend><div class="valg" id="vFolk"></div><p class="om">Folk hopper unna. Du kan ikke kjøre på dem.</p></fieldset>
   <fieldset><legend>Snøfall</legend><div class="valg" id="vSno"></div></fieldset>
-  <fieldset><legend>Billakk</legend><div class="valg" id="vFarge"></div></fieldset>
-  <fieldset><legend>Kjørehjelp</legend><div class="valg" id="vHjelp"></div></fieldset>
-  <fieldset><legend>Poeng</legend><div class="valg" id="vDrift"></div><p class="om" id="sT"></p><p class="om" id="sR"></p></fieldset>
   <fieldset><legend>Nordlys</legend><div class="valg" id="vNord"></div></fieldset>
-  <fieldset><legend id="stN">Steder å finne</legend><div class="valg" id="vSteder"></div><ul id="stL"></ul></fieldset>
-  <fieldset><legend>Start fra</legend><div class="valg" id="vSted"></div></fieldset>
+  <fieldset><legend>Tell poeng</legend><div class="valg" id="vDrift"></div></fieldset>
   <fieldset><legend>Bildefrekvens</legend><div class="valg" id="vFps"></div></fieldset>
   <button id="bFull" type="button" hidden>Fullskjerm</button>
   <p id="kilder">Kart: © OpenStreetMap-bidragsytere og Overture Maps. Høyder og bygninger: © Kartverket (laserdata). Materialer, himmel og gran: Poly Haven (CC0). Bil: «Ferrari 458 Italia» av vicent091036 (Sketchfab), via three.js, tilpasset. Uoffisielt; ikke tilknyttet Ferrari eller butikkene i spillet. Andre biler: småbil, pickup og buss fra Gazebo Models av Nathan Koenig (CC BY 3.0) og Prius fra car_demo av Open Source Robotics Foundation (Apache 2.0), tilpasset. Motorlyd: bearbeidet fra <a href="https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_bGvBhSWv1dw).opus" target="_blank" rel="noopener">opptak av en Ferrari 458 Italia</a> av FiExhaust, via Wikimedia Commons (CC BY 3.0). Mo kirke: formet etter foto av Jiri Havran i Kirkebyggdatabasen; maleriene er fritt tolket. Musikk i kirken: «Jesu, Joy of Man’s Desiring» (Bach), av Kevin MacLeod, incompetech.com (CC BY 4.0). Bryllup og begravelse: «Wagner Bridal Chorus», «Amazing Grace 2011» og «Music for Funeral Home - Part 11», også av Kevin MacLeod (CC BY 4.0). Kirkeklokke: «<a href="https://opengameart.org/content/church-bell" target="_blank" rel="noopener">Church Bell</a>» av Ulrich Metzner, klippet av qubodup (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), forkortet. Applaus: eXpl0it3r, OpenGameArt (CC0). Maskindur i industriparken: bearbeidet fra «<a href="https://opengameart.org/content/13-ambient-machine-sounds" target="_blank" rel="noopener">Ambient Machine Sounds</a>» av Michael Brigida og studenter, tilrettelagt av Richard Boulanger for OLPC (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Annen musikk: «Chillwave Nightdrive» (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) og «Into the Night» (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) av Bogart VGM, «Newer Wave» og «Backbay Lounge» av Kevin MacLeod, incompetech.com (CC BY 4.0), «Midnight Cruiser» av Zane Little Music (CC0) og «Chill Lofi Inspired» av omfgdude (CC0). Styrken er jevnet ut, og noen er klippet i start eller slutt. Fjellene: inneholder endrede Copernicus Sentinel-data fra 2019. Havmannen er en forenklet tolkning av Antony Gormleys skulptur. Rundt 25 kjente bygg er formet etter foto på Wikimedia Commons av blant andre Magne Tor Ingvald Aga, Sandivas, Ranværing og Wolfmann (CC BY-SA). Industriparken er tegnet etter kart, laserdata og arkivfoto av jernverket på Wikimedia Commons. Firmanavnene der er diktet. Bildene er brukt som forelegg og er ikke med i spillet. Resten av fasadene er tolkninger.</p>
+  </div>
 </section>
 <section id="skap" hidden aria-label="Klesskap">
   <div id="skapD"></div>

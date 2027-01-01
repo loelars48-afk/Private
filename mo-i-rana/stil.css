@@ -46,7 +46,7 @@ fieldset{border:0;margin:0 0 18px;padding:0}legend{padding:0 0 7px;font-weight:6
 .valg{display:flex;flex-wrap:wrap;gap:8px}
 .valg button{padding:0 14px;border-radius:6px;background:rgba(255,255,255,.12);font-size:16px}
 .valg button[aria-pressed=true]{background:var(--hvit);color:#101826;font-weight:700}
-#fortsett{width:100%;height:54px;margin:0 0 22px;border-radius:6px;background:var(--varm);color:#1b1206;font-weight:700;font-size:18px}
+#fortsett{height:54px;border-radius:6px;background:var(--varm);color:#1b1206;font-weight:700;font-size:18px}
 #kilder{font-size:13px;line-height:1.5;opacity:.8;margin:0}
 @media(max-width:700px){#kart{width:130px;height:130px;left:14px;bottom:14px}#fart{font-size:58px}#maler{right:16px;bottom:14px}#skilt{top:76px}#gate{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -94,7 +94,7 @@ body.pause :is(#styre,#pedaler,#kart){visibility:hidden}
 .utg{margin:16px 0 0;font-size:13px;opacity:.7}
 #lydS{margin:8px 0 0;font-size:14px}#lydS:empty{display:none}
 .touch #melding{font-size:18px;padding:9px 16px;border-radius:8px;background:rgba(10,18,32,.72);width:max-content!important;max-width:90%}
-@media(max-height:430px){.touch #melding{bottom:auto;top:78px}.touch .utg{position:absolute;right:20px;bottom:14px;margin:0}}
+@media(max-height:430px){.touch #melding{bottom:auto;top:max(108px,calc(var(--oB,0px) + 7px));font-size:16px;line-height:1.3}.touch .utg{position:absolute;right:20px;bottom:14px;margin:0}}
 @media(prefers-reduced-motion:reduce){#pGass,#styre,#poeng,#oppdrag{animation:none!important}}
 
 /* oppdrag */
@@ -110,9 +110,8 @@ body.pause :is(#styre,#pedaler,#kart){visibility:hidden}
 body.pause #oppdrag{visibility:hidden}
 .touch #oppdrag{left:138px;top:64px;gap:9px;max-width:calc(100vw - 334px)}
 .touch #oP{width:34px;height:34px}.touch #oT{font-size:16px}.touch #oU{font-size:14px}
-@media(orientation:landscape){.touch #melding.vis~#oppdrag{opacity:0}}
 @media(orientation:portrait){.touch #oppdrag{left:14px;top:212px;max-width:calc(100vw - 28px)}}
-@media(orientation:portrait) and (max-height:600px){.touch #melding.vis~#oppdrag{opacity:0}}
+@media(orientation:portrait) and (max-height:520px),(orientation:portrait) and (max-width:340px),(orientation:landscape) and (max-width:600px){.touch #melding.vis~#oppdrag{opacity:0}}
 @media(max-height:340px){.touch #oppdrag{top:59px}.touch #oT{font-size:15px}.touch #oU{font-size:13px}}
 
 /* poeng, skrens og steder */
@@ -138,8 +137,8 @@ body.pause #skrens{visibility:hidden}
 .touch #sP{font-size:30px}.touch #sX{font-size:15px;margin-top:2px}
 @media(orientation:portrait){.touch #skrens{right:14px;top:168px}.touch #sP{font-size:27px}.touch #sX{font-size:14px}}
 @media(max-width:340px) and (orientation:portrait){.touch #sP{font-size:26px}}
-@media(max-height:430px){.touch #melding{left:calc(50% - 26px);max-width:calc(100vw - 338px)}}
-@media(max-height:340px){.touch #poeng{top:62px}.touch #pS{font-size:26px}.touch #skrens{top:92px;display:flex;gap:7px;align-items:baseline}.touch #sP{font-size:20px}.touch #sX{font-size:13px;margin:0}.touch #melding{top:62px;max-width:236px;font-size:15px;line-height:1.35;padding:5px 12px}}
+@media(max-height:430px){.touch #melding{left:138px;transform:none;text-align:left;max-width:calc(100vw - 390px)}}
+@media(max-height:340px){.touch #poeng{top:62px}.touch #pS{font-size:26px}.touch #skrens{top:92px;display:flex;gap:7px;align-items:baseline}.touch #sP{font-size:20px}.touch #sX{font-size:13px;margin:0}.touch #melding{top:max(97px,calc(var(--oB,0px) + 5px));font-size:15px;line-height:1.35;padding:5px 12px}}
 
 
 /* til fots og inne */
@@ -177,7 +176,7 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 #startK{display:flex;flex-direction:column;gap:12px}
 :is(#bSkap,#bUte){align-self:flex-start;width:min(300px,100%);height:50px;border-radius:6px;background:rgba(255,255,255,.16);font-size:18px;font-weight:600}
 #bSkap:disabled{opacity:.45;cursor:default}#bSkap:not(:disabled):hover,#bUte:hover{background:rgba(255,255,255,.26)}
-#mSkap{width:100%;min-height:50px;margin:-10px 0 22px;padding:6px 14px;border-radius:6px;background:rgba(255,255,255,.16);font-weight:600;font-size:17px;line-height:1.2}
+#mSkap{height:54px;padding:6px 14px;border-radius:6px;background:rgba(255,255,255,.16);font-weight:600;font-size:17px;line-height:1.2}
 .iskap #hud{visibility:hidden}
 #skap{position:fixed;inset:var(--opp,0px) 0 var(--ned,0px)}
 #skapD{position:absolute;inset:0;touch-action:none;cursor:grab}#skapD:active{cursor:grabbing}
@@ -203,3 +202,18 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 @media(max-height:430px){.merknad #grep{display:none!important}.merknad #under{font-size:16px}.merknad #tekn{max-width:70%;margin-top:12px}}
 @media(min-width:761px){.merknad #startK{flex-flow:row wrap;align-items:flex-start}}
 #adr{align-self:flex-start;margin:-10px 0 26px;padding:10px 18px;border-radius:6px;background:rgba(255,255,255,.14);font-size:24px;font-weight:700;user-select:all;-webkit-user-select:all;cursor:text}.stopp #kjor{flex:none}
+/* menyen: knapper og faner følger med når du blar */
+#menyT{position:sticky;top:-30px;z-index:1;margin:0 calc(-1*clamp(20px,4vw,34px)) 18px;padding:12px clamp(20px,4vw,34px) 0;background:#0d1524;border-bottom:1px solid rgba(255,255,255,.14)}
+#menyK{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#menyF{display:flex;gap:4px;margin:10px -12px 0}
+#menyF button{flex:1 1 auto;padding:0 10px;background:none;font-size:16px;font-weight:600;white-space:nowrap;border-radius:6px 6px 0 0;box-shadow:inset 0 0 0 0 var(--varm)}
+#menyF button[aria-selected=true]{background:rgba(255,255,255,.14);box-shadow:inset 0 -3px 0 0 var(--varm)}
+#opN{margin:0;font-size:20px;font-weight:700;line-height:1.2}#oS{margin:6px 0 14px}
+#vOppdrag{display:grid;gap:8px;margin:0 0 24px}
+#vOppdrag button{display:grid;grid-template-columns:1fr auto;gap:1px 12px;align-items:baseline;width:100%;min-height:60px;padding:9px 14px 10px;border-radius:8px;background:rgba(255,255,255,.1);text-align:left;line-height:1.3}
+#vOppdrag b{font-size:17px;font-weight:700}#vOppdrag span{grid-column:1/-1;font-size:14px;opacity:.85}#vOppdrag i{grid-area:1/2;font-style:normal;font-size:14px;font-weight:700;color:#7fe0b0;white-space:nowrap}
+#vOppdrag .klart i::before{content:'✓ '}#vOppdrag button[aria-pressed=true]{background:rgba(255,184,102,.2);box-shadow:inset 0 0 0 2px var(--varm)}#vOppdrag button[aria-pressed=true] i{color:var(--varm)}#vOppdrag button[aria-pressed=true] i::before{content:''}
+@media(hover:hover){#vOppdrag button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.16)}}
+#oppdrag.ferdig #oT{color:#7fe0b0}
+@media(max-height:480px){#meny{padding-top:0}#meny h2{display:none}#menyT{top:0;padding-top:10px;margin-bottom:14px}#fortsett,#mSkap{height:46px}#menyF{margin-top:6px}}
+@media(orientation:landscape) and (max-width:600px){.touch #melding{top:60px;max-width:206px}.touch #oppdrag{max-width:calc(100vw - 362px)}.touch #oT{font-size:14px}}

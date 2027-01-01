@@ -100,13 +100,16 @@ Motoren er et ekte opptak av en Ferrari 458 Italia, ikke syntese. `verktoy/bygg_
 | `midnight-cruiser.mp3` | Midnight Cruiser | Zane Little Music (OpenGameArt) | CC0 |
 | `chill-lofi.mp3` | Chill Lofi Inspired | omfgdude (OpenGameArt) | CC0 |
 
-Låtene med CC BY må krediteres. Det gjøres nederst i menyen, som også viser hva som spilles.
+Låtene med CC BY må krediteres. Det gjøres nederst under Innstillinger i menyen, som også viser hva som spilles.
 
 ## Poeng og oppdrag
 
 - **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
-- **Oppdrag** (`js/oppdrag.js`): tolv oppdrag med blå rute på kartet. Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+- **Oppdrag** (`js/oppdrag.js`): 14 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
 
+- **Menyen** har tre faner: Oppdrag, Steder og Innstillinger, og åpner alltid på Oppdrag. Hvert oppdrag får hake når det er gjort, lagret i `mir.klart` som `id:1` (klart, men for sent) eller `id:2` (i tide). Forklaringen på hvert oppdrag er `om` i `OPPDRAG`.
+- **Meldinger på telefon på tvers** legger seg under oppdraget (`--oB`), så det alltid kan leses. På svært små skjermer vises én av dem om gangen.
+- **Startplassene** ved Mo kirke og Havmannen (`STED` i `js/hoved.js`) har fri bane på 30 og om lag 40 meter.
 - **«Æ ska bare på butikken»:** fire ærend på vei til og fra Coop Prix, men spilleren får bare vite om ett om gangen. Den korteste av tre trukne turer velges. Klokka får mer tid for hvert ærend.
 - **«Siste taxi hjem»:** kunden finner på to omveier. Tipset synker med tid og krasj.
 - **«Havmannen har mistet noe»:** fem ting på ekte steder, funnet ved å lete etter hint og «varmt/kaldt». Funnene lagres. Siste stykke til Havmannen ligger utenfor veinettet og følger `sti` i `data/oppdrag.json`.
