@@ -76,8 +76,19 @@ iPhone laster siden på nytt når den bruker for mye minne. Slik holdes forbruke
 - **Kart og høyder** er utvidet 480 meter østover: `utvid_ost.py`, og deretter `bygg_industri.py`, som finner piper, rør og siloer i laserdataene og OpenStreetMap og legger stabler på åpne tomter.
 - **Ekte:** hallenes plassering, omriss og høyde, veiene, jernbanen og pipene i kart og laserdata.
 - **Tolket:** farger, vinduer, porter, røyk, lys, stabler og containere. Utformingen er tegnet etter arkivfoto av Norsk Jernverk på Wikimedia Commons, så dagens park kan se annerledes ut.
-- **Diktet:** de to portalkranene og firmanavnene Havmannstål, Polarsmelt, Nordlys Legering og Svartisen Valseverk.
+- **Diktet:** portalkranene og firmanavnene Havmannstål, Polarsmelt, Nordlys Legering og Svartisen Valseverk.
 - **To avstander:** store former tegnes alltid, små bare nær deg.
+
+## Lastebilen, stållageret og kaia
+
+Spilleren kan kjøre to biler: sin egen og en lastebil som står i stållageret i industriparken.
+
+- **`js/tungt.js`** holder styr på dem. `fys` er alltid bilen spilleren sitter i, og den andre står parkert i `fys.stille`, der fysikk, trafikk, folk og figuren til fots tar hensyn til den. Lastebilen hentes først når spilleren er nærmere enn 620 meter eller har oppdraget.
+- **`js/lastebil.js`** lager modellen i kode, uten modellfil. Mål, motor og gir ligger i `LASTEBIL` øverst i `js/bil.js`. Tallene er satt etter en vanlig treakslet lastebil, ikke en bestemt modell. Stålet veier 12 tonn og gjør bilen tregere og bremselengden lengre.
+- **`js/kai.js`** lager kaikanten, skipet, skipskrana og løftene. `verktoy/bygg_kai.py` jevner ut og rydder kaia i høydekartet. `KAI` og `LOFT` der må stemme med `lager` og `kai` i `verktoy/bygg_oppdrag.py`.
+- **Oppdraget «Stål til kaia»** (`tung` i `js/oppdrag.js`) har tre trinn: hent lastebilen, last under krana, lever på kaia. Går spilleren ut underveis, peker ruta tilbake til lastebilen. Spillerens egen bil blir flyttet ned til kaia imens.
+- **Andre oppdrag** gjøres med spillerens egen bil. Velges et av dem i lastebilen, bytter spillet bil.
+- **Ekte:** kaias plassering og form fra kartet. **Diktet:** skipet, krana, stållageret og firmaet Havmannstål.
 
 ## Motorlyd
 
@@ -86,6 +97,7 @@ Motoren er et ekte opptak av en Ferrari 458 Italia, ikke syntese. `verktoy/bygg_
 - Kilde: «Ferrari 458 Italia with Fi Exhaust - engine and exhaust sound», FiExhaust (YouTube), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_bGvBhSWv1dw).opus), CC BY 3.0. Bearbeidet.
 - Bygges på nytt slik: `python verktoy/bygg_motor.py opptak.wav ffmpeg ut` (44,1 kHz mono). `motor.mp3` legges i `lyd/` og `motor.json` i `data/`.
 - Over 6 900 o/min strekkes den høyeste sløyfa, fordi opptaket stopper der.
+- **Lastebilen** har egne opptak av dieselmotorer, satt sammen av `verktoy/bygg_lastebil.py` til `lyd/lastebil.mp3` og `data/lastebil.json`. Kildene står under «Kilder og lisenser». Ryggealarmen er en ren tone, slik den er i virkeligheten, og trykkluften er formet sus.
 
 ## Musikk
 
@@ -105,7 +117,7 @@ Låtene med CC BY må krediteres. Det gjøres nederst under Innstillinger i meny
 ## Poeng og oppdrag
 
 - **Poeng** (`Tur` i `js/moro.js`): vises hele tiden og øker med ett poeng per meter, 1 000 per nytt sted, og mer for skrens og oppdrag.
-- **Oppdrag** (`js/oppdrag.js`): 14 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
+- **Oppdrag** (`js/oppdrag.js`): 15 oppdrag med blå rute på kartet. Klokka går først når spilleren har begynt å kjøre eller gå (`igang`). Steder kommer fra OpenStreetMap, Floriss og Helgeland Bakeri fra Overture. Leveringsadressene er gater, ikke hus. Oppdragene er oppdiktet og ikke avtalt med virksomhetene. `data/oppdrag.json` lages av `verktoy/bygg_oppdrag.py`.
 
 - **Menyen** har tre faner: Oppdrag, Steder og Innstillinger, og åpner alltid på Oppdrag. Hvert oppdrag får hake når det er gjort, lagret i `mir.klart` som `id:1` (klart, men for sent) eller `id:2` (i tide). Forklaringen på hvert oppdrag er `om` i `OPPDRAG`.
 - **Meldinger på telefon på tvers** legger seg under oppdraget (`--oB`), så det alltid kan leses. På svært små skjermer vises én av dem om gangen.
@@ -186,10 +198,10 @@ Mengden velges i menyen (Av, Litt, Mye). På «Lav» grafikk er det opptil 14 bi
 
 ## Filer
 
-- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `kjente.js` kjente bygg, `mistet.js` tingene til Havmannen og taxiskiltet, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `industri.js` industriparken, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
+- `js/` – spillet. `hoved.js` starter alt, `terreng.js` bakke og snø, `bygg.js` hus, `ting.js` lys, trær, skilt og vær, `bil.js` fysikk, `post.js` bildebehandling, `beroring.js` berøringsstyring, `havmann.js` skulpturen, `nett.js` formverktøy for skulptur og folk, `trafikk.js` biler, `folk.js` fotgjengere, `detalj.js` husdetaljer, `flyt.js` automatisk grafikktrinn, `lyd.js` motor og omgivelser, `musikk.js` musikken, `kjente.js` kjente bygg, `mistet.js` tingene til Havmannen og taxiskiltet, `moro.js` driftpoeng og steder, `oppdrag.js` oppdrag og ruter, `industri.js` industriparken, `tungt.js` bytte mellom bil og lastebil, `lastebil.js` lastebilen, `kai.js` kaia, skipet og kranløftene, `fots.js` spilleren til fots, `pizzabygg.js`, `pizzarom.js` og `pizzeria.js` Pizzabakeren.
 - `data/`, `tex/`, `modell/`, `musikk/`, `lyd/` – ferdige data som spillet laster.
 - `lib/` – three.js r188 (MIT).
-- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`, `bygg_satellitt.py`, `utvid_ost.py`, `bygg_industri.py`.
+- `verktoy/` – Python-scriptene som lagde dataene. Rekkefølge: `hent_overture.py`, OSM-utsnitt lagret som `osm.xml`, `hent_hoyder.py`, `bygg_veier.py`, `bygg_bygninger.py`, `kirke.py`, `bygg_trafikk.py`, `brutillop.py`, `bygg_detaljer.py`, `bygg_himmel.py`, `bygg_traer.py`, `bygg_materialer.py`, `bygg_biler.py`, `bygg_oppdrag.py`, `bygg_pizzabakeren.py`, `bygg_satellitt.py`, `utvid_ost.py`, `bygg_industri.py`, `bygg_kirkeplass.py`, `bygg_kai.py`. Lydene: `bygg_motor.py`, `bygg_lastebil.py`, `bygg_stal.py` og `bygg_verk.py`.
 
 Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` finnes i GLSL og JavaScript, og de to må være like.
 
@@ -208,6 +220,8 @@ Brøytekanten regnes ut både i shaderen og i fysikken: `snoH` i `js/delt.js` fi
 - **Bryllup og begravelse:** «Wagner Bridal Chorus» (`brudemarsj.mp3`), «Amazing Grace 2011» (`avskjed.mp3`) og «Music for Funeral Home - Part 11» (`stille.mp3`, de første 156 sekundene), alle av Kevin MacLeod, incompetech.com, CC BY 4.0. Styrken er jevnet ut.
 - **Kirkeklokke:** «Church Bell» av Ulrich Metzner, klippet av qubodup, https://opengameart.org/content/church-bell, CC BY-SA 3.0. Forkortet til ett slag; `musikk/klokke.mp3` har derfor samme lisens.
 - **Applaus:** «Applause in a large hall or church» av eXpl0it3r, OpenGameArt, CC0 (`musikk/applaus.mp3`).
+- **Motoren i lastebilen:** «garbage_truck» og «idle truck» av Corsica_S (CC BY), «Diesel Truck Idling Front» av ibirdfilm (CC0), «Diesel-drive» av fastson (CC0) og «Diesel_start_idle2» av phenoxy (CC BY), alle fra Freesound via datasettet [ESC-50](https://github.com/karolpiczak/ESC-50). Klippet, stemt og gjort sømløst med `verktoy/bygg_lastebil.py`.
+- **Stål mot stål:** «Metal Impact Sounds» av Hazmat Harry og «Metal clang sounds» av HaelDB, OpenGameArt, CC0. Blandet med `verktoy/bygg_stal.py`.
 - **Maskindur i industriparken:** `lyd/verk.mp3` er satt sammen av `fan_reso_3` og `motor_2` fra «13 Ambient Machine Sounds» og `ambient_machine2` fra «12 Ambient Machine Sounds», OpenGameArt, av Michael Brigida og studenter, tilrettelagt av Richard Boulanger for OLPC, CC BY 3.0. Klippet, blandet og gjort sømløs med `verktoy/bygg_verk.py`. Det er opptak av vifter og maskiner, ikke av et stålverk.
 - **Mo kirke:** foto av Jiri Havran, Kirkebyggdatabasen (forlegg, ikke kopiert).
 

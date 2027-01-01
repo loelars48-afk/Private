@@ -12,7 +12,8 @@ const PIPER = [[1614.5, 488.5, 62, 2.7, 1.75, BETONG, 1], [1504, 76, 47, 1.9, 1.
 const SILOER = [[1412, 102, 22, 4.6], [1424, 97.5, 22, 4.4], [1415, 111.5, 20, 3.6], [1426, 107, 21, 3.4], [1420, 119, 17, 2.6], [869, 260.5, 18.6, 6.2], [1146, -119.5, 26.5, 3.4], [852, -31, 6.5, 5.6], [849, -18, 6.4, 5.4], [845, -5, 6.2, 5.2]];
 /** Filterhus og tårn på bein: [x, z, vinkel, lengde, bredde, underkant, topp, farge]. */
 const FILTRE = [[1531, 119.5, -.56, 28, 7, 12, 32, STAL], [1529.5, 78, .58, 13.5, 12.5, 0, 30, MORK], [1412, 180.5, 1.27, 23, 6.4, 7, 25, STAL], [1137, -106.5, .28, 14, 7, 8, 25, HVIT], [1149, -95, 1.75, 15, 5.5, 7, 25, STAL], [1156, -110, .28, 12, 10, 0, 17, RUST], [1184, -93, 1.75, 19, 8, 4, 14, HVIT], [1125, -110, 1.75, 11, 5.5, 5, 17, STAL], [1437, 117, .3, 18, 8, 0, 31, MORK], [1484, 446, -.35, 12, 4.6, 5, 16, STAL]];
-const KRANER = [[1330, 322, .28, 34, 46], [839, 349.6, 1.25, 26, 40]];
+/** [x, z, vinkel, spennvidde, skinnelengde, 1 = krana som laster lastebilen: løpekatt og åk ligger i js/kai.js]. */
+export const KRANER = [[1330, 322, .28, 34, 46], [839, 349.6, 1.25, 26, 40], [1285.5, 320, 1.83, 26, 34, 1]];
 export function lagIndustri(d, ter, bygg, skilt) {
   const G = new THREE.Group(), K = new Map(), vegger = [], stolper = [], lys = [], glimt = [], naer = [], C = 200,  Y = (x, z) => ter.bakke(x, z);
   const glod = []; let navn = [], sma = 1;   // 0: store ting som synes fra byen, 1: detaljer som bare tegnes på nært hold
@@ -84,10 +85,10 @@ export function lagIndustri(d, ter, bygg, skilt) {
   }
   // ---- portalkraner over stållageret ----
   sma = 0;
-  for (const [x, z, a, S, L] of KRANER) {
+  for (const [x, z, a, S, L, last] of KRANER) {
     const n = N(x, z), w = ramme(x, z, a), H = 12.5, k = (...q) => boks(n, w, ...q); for (const s of [-1, 1]) { const o = s * S / 2; k(-L / 2, L / 2, -.35, .14, o - .16, o + .16, STAL, 4); for (const e of [-1, 1]) { const P = (u, v, f) => [w.x + w.tx * u + w.nx * f, w.y + v, w.z + w.tz * u + w.nz * f]; n.stav(P(e * 3.4, .9, o), P(e * 1.5, H, o), .30, .36, GUL, 0); k(e * 3.4 - .7, e * 3.4 + .7, .14, .95, o - .35, o + .35, MORK, 4); } k(-4.2, 4.2, .85, 1.25, o - .3, o + .3, GUL, 0); k(-2.3, 2.3, H * .55, H * .55 + .35, o - .2, o + .2, GUL, 0); vegg4(x + w.nx * o, z + w.nz * o, a, 8.4, .8, w.y + 1.5); }
     for (const e of [-1.5, 1.5]) { k(e - .32, e + .32, H, H + 1.7, -S / 2 - 4, S / 2 + 4, GUL, 0); k(e - .3, e + .3, H + 1.7, H + 1.82, -S / 2 - 4, S / 2 + 4, SNO, 1, 15); for (let i = -4; i <= 4; i++) k(e - .36, e + .36, H + .1, H + 1.6, i * S / 9 - .05, i * S / 9 + .05, GUL.map(v => v * .7), 0, 15); }
-    k(-2.2, 2.2, H + 1.75, H + 2.9, -S * .1 - 1.6, -S * .1 + 1.6, MORK, 4); for (const e of [-.5, .5]) n.stav([w.x + w.nx * (-S * .1) + w.tx * e, w.y + H + 1.7, w.z + w.nz * (-S * .1) + w.tz * e], [w.x + w.nx * (-S * .1) + w.tx * e * .3, w.y + 5.2, w.z + w.nz * (-S * .1) + w.tz * e * .3], .025, .025, MORK, 4); k(-.45, .45, 4.3, 5.2, -S * .1 - .35, -S * .1 + .35, GUL, 0); k(-5, 5, 4.05, 4.25, -S * .1 - .2, -S * .1 + .2, MORK, 4); k(1.9, 3.6, H - 2.4, H - .1, S * .36 - 1, S * .36 + 1, HVIT, 0); k(1.88, 3.62, H - 1.8, H - .8, S * .36 - .9, S * .36 + .9, [.30, .24, .14], LYS);
+    if (!last) { k(-2.2, 2.2, H + 1.75, H + 2.9, -S * .1 - 1.6, -S * .1 + 1.6, MORK, 4); for (const e of [-.5, .5]) n.stav([w.x + w.nx * (-S * .1) + w.tx * e, w.y + H + 1.7, w.z + w.nz * (-S * .1) + w.tz * e], [w.x + w.nx * (-S * .1) + w.tx * e * .3, w.y + 5.2, w.z + w.nz * (-S * .1) + w.tz * e * .3], .025, .025, MORK, 4); k(-.45, .45, 4.3, 5.2, -S * .1 - .35, -S * .1 + .35, GUL, 0); k(-5, 5, 4.05, 4.25, -S * .1 - .2, -S * .1 + .2, MORK, 4); } { /* førerhuset på krana: mørke vinduer med svakt lys inni */ const c = S * .41, g = [.10, .13, .15], q = [.055, .060, .058]; k(2.0, 3.7, H - 2.45, H - 1.75, c - 1, c + 1, [.17, .10, .012], 0); k(2.0, 3.7, H - .35, H - .1, c - 1.05, c + 1.05, MORK, 4); k(2.06, 3.64, H - 1.75, H - .35, c - .94, c + .94, [.05, .045, .03], LYS); for (const u of [2.0, 3.62]) for (const e of [c - 1, c - .04, c + .92]) k(u, u + .08, H - 1.76, H - .34, e, e + .08, MORK, 4); }
     for (const e of [-S * .32, 0, S * .32]) { k(-.5, .5, H - .25, H - .05, e - .2, e + .2, KALD.map(v => v * 2.4), LYS); lys.push({ x: x + w.nx * e, y: w.y + H - .3, z: z + w.nz * e, f: KALD, i: 420, r: 30 }); } rodt(n, x + w.nx * S * .5, w.y + H + 1.9, z + w.nz * S * .5);
   }
   // ---- lysmaster ----

@@ -12,9 +12,13 @@ STEDER = {'pizza': ('Pizzabakeren', 767, -542), 'stasjon': ('Mo stasjon', -421, 
           'prix': ('Coop Prix', -313, 297), 'circlek': ('Circle K', 348, 563), 'bibliotek': ('Rana bibliotek', -192, 160), 'narvesen': ('Narvesen', -287, 250)}
 FAST = {'pizza': ['Pizzabakeren', 765.67, -555.43, -1.23, 767.52, -547.6],   # ved den riktige inngangen, satt for hånd etter bilde
         'prix': ['Coop Prix', -297, 327, -1.7, -300, 319.5],                 # ute på plassen, så det er rom til å snu
-        'havmann': ['Havmannen', -640, 284, -1.55, -648, 288]}                # strandpromenaden, utenfor rutekartet. Ruta følger gatene så langt de går
+        'havmann': ['Havmannen', -640, 284, -1.55, -648, 288],
+        # lastebiloppdraget: ringen under krana i stållageret og ringen på kaia. Må stemme med LOFT og KAI i js/kai.js
+        'lager': ['stållageret', 1282.15, 320.93, -0.259, 0, 0], 'kai': ['Toraneskaia', -853.12, -219, 0.381, 0, 0]}                # strandpromenaden, utenfor rutekartet. Ruta følger gatene så langt de går
 # siste stykke utenfor rutekartet {sted: punkter fra veien til stedet}. Funnet ved å lete etter bredeste åpne trasé mellom hus, trær og sjø i spillet
-STI = {'havmann': [(-478, 273), (-611.5, 270), (-640, 283.5)]}
+STI = {'havmann': [(-478, 273), (-611.5, 270), (-640, 283.5)],
+       'lager': [(797.4, 400.5), (817.4, 364.3), (836.6, 295.9), (857.4, 299.4), (893.4, 309.2), (1094.3, 375.3), (1178.2, 404.1), (1193.8, 406.6), (1199.3, 407.0), (1214.7, 403.9), (1226.3, 397.5), (1234.8, 390.5), (1241.1, 383.6), (1247.5, 371.5), (1262.1, 329.6), (1272, 306), (1282, 299)],
+       'kai': [(-734, -233.4), (-846, -237), (-856.5, -231.5), (-853.12, -219)]}
 # tingene Havmannen har mistet: [hva, sted]. Stedene er ekte, tingene er oppdiktet.
 TING = {'votten': (-607, 72), 'skjerfet': (68, 322), 'termosen': (-421, 350), 'badebuksa': (421, 198), 'fiskestanga': (-565, 323)}
 T = json.load(open(f'{UT}/trafikk.json')); V = json.load(open(f'{UT}/veier.json'))
