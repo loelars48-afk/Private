@@ -6,6 +6,7 @@ import { PLASS } from './broyt.js';
 import { enVare } from './varer.js';
 import { HOYTID, baandT } from './hoytid.js';
 import { lagKrans, ringForm } from './blomst.js';
+import { STEDER, TRULS_UTE } from './savnet.js';
 const kl = (v, a, b) => Math.min(b, Math.max(a, v)), v = a => a[Math.floor(Math.random() * a.length)];
 /** Korteste vei i veinettet fra data/trafikk.json. Mot enveiskjøring er lov, men regnes som fire ganger så langt. */
 export class Rute {
@@ -41,9 +42,17 @@ const MISTET = {
 };
 /** Brøytevakta: sekunder til trafikken kommer, og hvor stor del av rutene som må være brøytet. */
 const BROYTID = 330, BROYTKRAV = .92;
-export const NYE = ['butikk', 'bryllup', 'taxi', 'havmann', 'begravelse', 'stal', 'skjor', 'rygg', 'broyt', 'natt', 'malm', 'fest'];
+export const NYE = ['butikk', 'bryllup', 'taxi', 'havmann', 'begravelse', 'stal', 'skjor', 'rygg', 'broyt', 'natt', 'malm', 'fest', 'savnet'];
 /** Malmtoget: huset til lokføreren på Selfors, ringen ved plattformen, og stedet på linja der loket stopper. vent: så langt kan toget rulle før lokføreren er i bilen. */
-const LOKF = ['Selfors', 1341, -983, 1.89, 1346.3, -987.4], HUSDOR = [1346.6, -992.4], PERR = ['Mo stasjon', -431, 318, 0, -440, 320], MALM = { fra: 560, vent: 735, stopp: 4150, fart: 14.5 };
+const MALMKLAER = { J: [.95, .27, .02], B: [.72, .70, .64], L: [.95, .27, .02], S: .6 }, LOKF = ['Selfors', 1341, -983, 1.89, 1346.3, -987.4], HUSDOR = [1346.6, -992.4], PERR = ['Mo stasjon', -431, 318, 0, -440, 320], MALM = { fra: 560, vent: 735, stopp: 4150, fart: 14.5 };
+/** «Truls er borte»: det som skjer når trinnet er gjort, og tittelen på neste trinn. Replikkene i bilen kommer underveis. */
+const LEDETRAAD = [
+  { sted: 'fest', t: 'Kjør til Rana FK-huset', hjelp: 1 },
+  { sted: 'bru', t: 'Ledetråd 1: Brua i Svenskveien', fikk: '«Truls e borte! Han sku bare sjå på elva fra brua i Svenskveien.»' },
+  { sted: 'unox', t: 'Ledetråd 2: Pølse på Uno-X i Ranenget', fikk: 'Skjerfet til Truls! På det henger en kvittering: pølse, Uno-X i Ranenget.', poeng: 500 },
+  { sted: 'rodt', t: 'Ledetråd 3: Rødt hus med snømann', fikk: '«Truls? Han sku te et rødt hus med snømann i Knut Hamsuns vei.»', poeng: 500 },
+  { sted: 'pizza', t: 'Kjør Truls til Pizzabakeren', fikk: '«Kan vi kjøre innom Pizzabakeren? Æ e så svolten!»', hjelp: 1, poeng: 500 }
+], IBILEN = ['«Æ sku bare lukke øyan i to minutta.»', '«Trivelig dame. Æ må sende ho et kort.»'];
 /** Stoppet ved porten på vestsiden av kirkegården, der hoveddøra er. */
 const PORT = ['Mo kirke', 22.5, 321.9, 1.571, 26, 319.5];
 /** Det spilleren må ut av bilen og inn for å gjøre. gir: det som skal med tilbake til bilen. med: det som tas med fra bilen. vil: varen butikken skal finne fram. */
@@ -51,6 +60,7 @@ const INNE = {
   pizza: { dor: 'pizza', gir: 'pizza', park: 'Gå ut og hent pizzaen', parkU: 'Inn døra under skiltet', inn: 'Gå inn på Pizzabakeren', rom: 'Hent pizzaen ved disken', ut: 'Gå ut med pizzaen', bil: 'Ta med pizzaen til bilen' },
   prix: { dor: 'butikk', gir: 'pose', vil: 'helmelk', park: 'Gå ut og kjøp melk', parkU: 'Inn glassdørene under skiltet', inn: 'Gå inn på Coop Prix', rom: 'Finn melka innerst i butikken', betal: 'Betal for melka i kasse 1', ut: 'Gå ut med melka', bil: 'Ta med melka til bilen' },
   fest: { dor: 'fest', vil: 'dans', park: 'Gå ut og inn på festen', parkU: 'Opp trappa på siden av huset', inn: 'Gå inn på festen', rom: 'Gå bort til dansegulvet' },
+  savnet: { dor: 'stue', vil: 'truls', gir: 'truls', park: 'Gå inn i det røde huset', parkU: 'Inn døra ved snømannen', inn: 'Gå inn i det røde huset', rom: 'Vekk Truls på sofaen', ut: 'Gå ut med Truls', bil: 'Ta med Truls til bilen' },
   nb: { dor: 'nb', gir: 'film', vil: 'film', park: 'Gå ut og inn i fjellet', parkU: 'Den lyse døra til høyre for porten', inn: 'Gå inn døra i fjellet', rom: 'Gå til pulten med skjermene', ut: 'Gå ut med filmen', bil: 'Ta med filmen til bilen' },
   bytte: { dor: 'butikk', gir: 'pose', med: 'helmelk', vil: 'lettmelk', park: 'Gå ut og bytt melka', parkU: 'Inn glassdørene under skiltet', inn: 'Gå inn på Coop Prix', rom: 'Bytt til lettmelk innerst i butikken', betal: 'Vis melka i kasse 1', ut: 'Gå ut med lettmelka', bil: 'Ta med lettmelka til bilen' }
 };
@@ -68,6 +78,7 @@ export const OPPDRAG = {
   natt: { navn: 'Nattskift i fjellet', om: 'Styr en robotkran, finn filmen, og rekk kinoen', hent: 'nb', til: 'kino', h: 'Kjør til Nasjonalbiblioteket', fikk: 'Filmen er med. Publikum sitter klare, så skynd deg!', l: 'Kjør filmen til ', frist: 'Filmen starter om', sent: 'Publikum venter', ok: '«Der kom filmen! No kan vi begynne.»', nei: '«Endelig! Folk har spist opp all popcornen.»', last: 'film', inne: 'nb', poeng: 5000, start: 45, intro: 'Rana Kino mangler kveldens film! Den ligger i fjellhallen hos Nasjonalbiblioteket.', film: 1 },
   malm: { navn: 'Malmtoget', om: 'Hent lokføreren, og kjør om kapp med toget', slag: 'malm', intro: 'Lokføreren har forsovet seg! Han skal ta over malmtoget på Mo stasjon.', ok: '«Takk! Æ rakk det, så vidt.»', nei: '«Toget venta på mæ. Det gjør nok ikkje sjefen.»', poeng: 5000 },
   fest: { navn: 'Fest på Rana FK-huset', om: 'Dans twist i takt, og vinn dansekonkurransen', slag: 'fest', inne: 'fest', poeng: 5000, intro: 'Det er fest på Rana FK-huset i Elvegata 3! Der er det dansekonkurranse i kveld.', ok: 'Dere vant dansekonkurransen!', nei: 'Andreplass! Dans gjerne en runde til.' },
+  savnet: { navn: 'Truls er borte', om: 'Finn festdeltakeren med tre ledetråder. Han trenger nattmat', slag: 'savnet', poeng: 5000, intro: 'En festdeltaker er forsvunnet! Kjør til Rana FK-huset i Elvegata 3.', ok: '«Nattmat! Takk for skyssen, no redda du kvelden.»' },
   // oppdrag i flere trinn, der det siste som skjer i kirken styres av hoytid.js
   bryllup: { navn: 'Ringene til bryllupet', om: 'Hent ringene, og rekk vielsen i Mo kirke', slag: 'trinn', hoytid: 'vielse', intro: 'Krise! Brudgommen har glemt ringene på Meyergården.', frist: 'Vielsen starter om', sent: 'Alle venter på deg', ok: 'Du reddet bryllupet!', nei: 'De ble gift likevel. Så vidt!', poeng: 3000, trinn: [
     { sted: 'meyer', t: 'Hent ringene på Meyergården', folk: 1, fikk: '«Her e ringan. Kjør te kirka, fort!»', last: 'ring' },
@@ -87,16 +98,16 @@ export const OPPDRAG = {
 const tall = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), tid = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 export const meter = m => m < 1000 ? Math.max(0, Math.round(m / 10) * 10) + '\u00a0m' : (m / 1000).toFixed(1).replace('.', ',') + '\u00a0km';
 export class Oppdrag {
-  constructor(d, graf, fys, folk) { Object.assign(d.s, { port: PORT, lokf: LOKF, perr: PERR }); Object.assign(this, { s: d.s, g: d.g, fys, folk, r: new Rute(graf, d.x), id: null, vent: 0, ko: [], gamle: [], T: 0, nye: [], ting: d.t, tatt: new Set(), levert: false, holdIntro: false }); for (const L of [d.s, d.t]) for (const k in L) { const s = L[k]; s.pkt = this.r.naermest(s[1], s[2]); } d.s.perr.via = { x: -466.8, z: -100.5, pkt: this.r.naermest(-466.8, -100.5) }; this.stier = []; for (const k in d.sti) { const s = d.s[k], q = s.sti = d.sti[k]; s.pkt = this.stier.find(e => e.sti[0].join() === q[0].join())?.pkt || this.r.naermest(...q[0]); this.stier.push(s); } }
+  constructor(d, graf, fys, folk) { Object.assign(d.s, { port: PORT, lokf: LOKF, perr: PERR, ...STEDER }); Object.assign(this, { s: d.s, g: d.g, fys, folk, r: new Rute(graf, d.x), id: null, vent: 0, ko: [], gamle: [], T: 0, nye: [], ting: d.t, tatt: new Set(), levert: false, holdIntro: false }); for (const L of [d.s, d.t]) for (const k in L) { const s = L[k]; s.pkt = this.r.naermest(s[1], s[2]); } d.s.perr.via = { x: -466.8, z: -100.5, pkt: this.r.naermest(-466.8, -100.5) }; this.stier = []; for (const k in d.sti) { const s = d.s[k], q = s.sti = d.sti[k]; s.pkt = this.stier.find(e => e.sti[0].join() === q[0].join())?.pkt || this.r.naermest(...q[0]); this.stier.push(s); } }
   /** Starter et bestemt oppdrag, eller det neste i en blandet rekke. Nye oppdrag kommer først, så pizza. */
   start(id) {
     if (!id && this.nye.length) id = this.nye.shift(); this.nye = this.nye.filter(k => k !== id);
     if (!id) { if (!this.ko.length) { { const T = this.tungt?.her, naer = T && Math.hypot(T.x - this.fys.x, T.z - this.fys.z) < 900; this.ko = Object.keys(OPPDRAG).filter(k => k !== this.id && !OPPDRAG[k].egen && (OPPDRAG[k].plog ? Math.hypot(PLASS[0] - this.fys.x, PLASS[1] - this.fys.z) < 800 : k === 'malm' ? Math.hypot(LOKF[1] - this.fys.x, LOKF[2] - this.fys.z) < 1500 : naer || OPPDRAG[k].slag !== 'tung') && (this.id || k !== 'pizza')); } for (let i = this.ko.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.ko[i], this.ko[j]] = [this.ko[j], this.ko[i]]; } if (!this.id) this.ko.unshift('pizza'); } id = this.ko.shift(); if (id === 'skrens' && !this.fys.K.drift) id = this.ko.shift() || 'pizza'; } else this.ko = this.ko.filter(k => k !== id);
-    this.stopp(); this.id = id; const o = this.o = OPPDRAG[id]; this.steg = 0; this.sek = 0; this.smell = 0; this.stot = 0; this.beste = 0; this.kjort = 0; this.px = null; this.vent = 0; this.naer = 0; this.intro = null; this.nr = 0; this.venter = 0; this.innom = null; this.igang = false; if (!this.fast) this.nyStart?.(id);
+    this.stopp(); this.id = id; const o = this.o = OPPDRAG[id]; this.steg = 0; this.sek = 0; this.smell = 0; this.stot = 0; this.beste = 0; this.kjort = 0; this.px = null; this.vent = 0; this.naer = 0; this.intro = null; this.nr = 0; this.venter = 0; this.innom = null; this.igang = false; this.gjest = null; if (!this.fast) this.nyStart?.(id);
     if (o.slag) { this[o.slag](); return; }
     if (o.maal) { this.tittel = id === 'skrens' ? 'Få ' + tall(o.maal) + ' poeng i én skrens' : 'Kjør 1 km uten å krasje'; return; }
     const h = this.fast?.fra || this.s[Array.isArray(o.hent) ? v(o.hent.filter(k => Math.hypot(this.s[k][1] - this.fys.x, this.s[k][2] - this.fys.z) > 60)) : o.hent]; this.fra = h; if (this.fast?.til) this.til = this.fast.til; else if (o.til) { const L = (Array.isArray(o.til) ? o.til : [o.til]).filter(k => this.s[k] !== h); this.til = this.s[v(L)]; } else { const L = this.g.filter(q => { const d = Math.hypot(q[1] - h[1], q[2] - h[2]); return d > 280 && d < 900; }); this.til = v(L); this.til.pkt ||= this.r.naermest(this.til[1], this.til[2]); }
-    this.intro = o.intro || null; this.settMaal(h, o.h.endsWith(' ') ? o.h + h[0] : o.h); if (o.folk) this.person = this.nyPerson(h);
+    this.intro = o.intro || null; this.settMaal(h, o.h.endsWith(' ') ? o.h + h[0] : o.h); if (o.folk) this.hentGjest(h);
   }
   /** Tar opp et oppdrag igjen etter at spillet har stoppet: fram til samme trinn, med ny tidsfrist. */
   gjenoppta(id, nr, steg, x) { if (!OPPDRAG[id]) return; const S = k => k?.[0] === 's' ? this.s[k.slice(1)] : k?.[0] === 'g' ? this.g[+k.slice(1)] : null, til = S(x?.til), fra = S(x?.fra); if (til) til.pkt ||= this.r.naermest(til[1], til[2]); this.fast = { til, fra, plan: x?.plan?.every?.(k => INNE[k] || AEREND[k]) ? x.plan : null }; try { this.start(id); } finally { this.fast = null; } if (!this.o.maal && this.o.slag !== 'leit') for (let i = 0; i < 8 && this.o && (this.nr < nr || this.steg < steg); i++) this.framme(); this.intro = null; this.holdIntro = false; if (this.o?.slag === 'malm' && x?.tog > 0) Object.assign(this.tog, { s: Math.min(x.tog, MALM.stopp - .2), v: x.tog > MALM.stopp - 60 ? 0 : MALM.fart }); if (x?.sek > 0 && this.sek > 0) this.sek = x.sek; if (this.o?.plog && typeof x?.sno === 'string') { const s = x.sno; this.iGata = s.includes('1'); this.broyt.klargjor().then(() => { if (this.o?.plog) this.startSno(s); }); } if (this.o?.slag === 'tung' && Number.isFinite(x?.hel)) { this.hel = kl(x.hel, 0, 100); this.brudd = [88, 66, 43, 20].filter(v => this.hel < v).length; } }
@@ -134,6 +145,34 @@ export class Oppdrag {
   get malmTekst() { const d = this.avstand, t = this.tog.igjen(MALM.stopp); if (!this.nr) return d > 26 ? meter(d) : this.fot?.ute ? 'Du må komme med bilen' : this.tutet > 1 ? 'Vent, han er på vei' : this.tutT > 0 ? 'Han sover ennå' : this.kanTute ? 'Tut på han!' : 'Stopp i ringen'; return d < 20 && !this.fot?.ute ? 'Stopp i ringen' : 'Du\u00a0' + meter(d) + ' · ' + (this.sen ? 'Toget venter' : 'Toget\u00a0' + meter(Math.max(0, t))); }
   /** Kappløpet: hvor langt spilleren og toget er kommet, fra 0 til 1. */
   get lop() { if (this.o?.slag !== 'malm' || !this.nr) return null; return [kl(1 - this.avstand / this.lopL[0], 0, 1), kl(1 - this.tog.igjen(MALM.stopp) / this.lopL[1], 0, 1)]; }
+  /** Truls er borte: 0 hent første ledetråd på festen, 1 finn skjerfet på brua, 2 spør på bensinstasjonen, 3 finn huset og vekk ham, 4 kjør ham til Pizzabakeren. */
+  savnet() { this.intro = this.o.intro; this.nesteLed(); }
+  nesteLed() { const q = LEDETRAAD[this.nr], s = this.s[q.sted]; this.leitT = 0; this.dF = null; this.dV = 0; this.prat = 0; this.pratM = 0; this.naer = 0; if (this.nr === 0 || this.nr === 2) this.person = this.nyPerson(s); if (q.hjelp) this.settMaal(s, q.t, this.nr === 4 ? 1 : 0); else { this.maal = this.vei = null; this.tittel = q.t; } }
+  bort(P) { const F = this.folk.folk, i = F.indexOf(P); if (i >= 0) F.splice(i, 1); }
+  savnetSteg(dt) {
+    const f = this.fys, F = this.folk, fot = this.fot, P = this.P, q = LEDETRAAD[this.nr], s = this.s[q.sted], d = Math.hypot(s[1] - P.x, s[2] - P.z), p = this.person; if (fot?.inne) return null;
+    if (p && !p.borte) { const i = F.folk.indexOf(p), n = Math.hypot(p.fast[0] - f.x, p.fast[1] - f.z); if (i < 0 && n < 100) F.folk.unshift(p); else if (i >= 0 && n > 120) F.folk.splice(i, 1); } else if (p) this.person = this.nyPerson(this.pSted);
+    if (!this.maal) { if (this.igang) this.leitT += dt; if (this.dF === null || (this.T += dt) > 1) { this.T = 0; const a = this.r.naermest(P.x, P.z), L = (this.r.finn(a, s.pkt)?.L ?? d) + a.d; this.dV = this.dF === null ? 0 : L - this.dF; this.dF = L; } if (this.dF < 160 || d < 120 && this.dF < 320) this.settMaal(s, q.t, 0); else if (this.leitT > 30) { this.settMaal(s, q.t, 0); return { type: 'beskjed', tekst: 'Litt hjelp: følg den blå streken på kartet.' }; } return null; }
+    if ((this.T += dt) > 1) { this.T = 0; this.finnVei(); }
+    if (this.nr === 1) return d < 9 ? this.framme() : null;
+    if (this.nr === 3) { this.parkert = d < 16 && Math.abs(f.fart) < .8 && !fot?.ute; this.folgTruls(); return null; }   // her må spilleren inn og vekke ham
+    if (this.nr === 4) { this.pratM += Math.abs(f.fart) * dt; if (this.stot === 1.2 && !this.sagtAu) { this.sagtAu = 1; return { type: 'beskjed', tekst: '«Au! Det va tryggere på sofaen!»' }; } const k = [70, 260][this.prat]; if (this.pratM > k && d > 90) return { type: 'beskjed', tekst: IBILEN[this.prat++] }; }
+    const e = Math.hypot(s[1] - f.x, s[2] - f.z); this.naer = e < 9 && Math.abs(f.fart) < 2.6 ? this.naer + dt : 0; return this.naer < .3 ? null : this.framme();
+  }
+  /** Truls går bak spilleren fra huset til bilen. */
+  folgTruls() {
+    const fot = this.fot, T = this.truls, med = fot?.ute && fot.har === 'truls'; if (!med) { if (T) { this.bort(T); this.truls = null; } return; }
+    const q = fot.q; if (!T) { const D = this.dor; this.truls = Object.assign(this.nyPerson([0, 0, 0, D.yaw, D.x + D.nx * .2, D.z + D.nz * .2]), TRULS_UTE, { lop: 3.5, taus: 1, h: .97 }); this.folk.folk.unshift(this.truls); return; }
+    if (this.folk.folk.indexOf(T) < 0) this.folk.folk.unshift(T); T.borte = 0; if (Math.hypot(T.x - q.x, T.z - q.z) > 18) { T.x = q.x - Math.sin(q.yaw) * 1.4; T.z = q.z - Math.cos(q.yaw) * 1.4; } const a = Math.atan2(T.x - q.x, T.z - q.z); T.fast = [q.x + Math.sin(a) * .95, q.z + Math.cos(a) * .95];
+  }
+  savnetFramme() {
+    const o = this.o, n = this.nr, f = this.fys; if (n === 4) { const q = this.nyPerson(this.s.pizza), s = Math.sin(f.yaw), c = Math.cos(f.yaw), D = this.fot.dorer.find(d => d.id === 'pizza'), k = (D.x - f.x) * c - (D.z - f.z) * s >= 0 ? 1 : -1; Object.assign(q, TRULS_UTE, { x: f.x + c * 1.6 * k, z: f.z - s * 1.6 * k, fast: [D.x, D.z], lop: 1.9, taus: 1, inn: 1, h: .97 }); q.y = this.folk.ter.topp(q.x, q.z); this.folk.folk.unshift(q); this.person = q; return { ...this.ferdig(o.ok, o.poeng), dor: 1 }; }
+    if (this.person) { if (n) this.bort(this.person); else this.gamle.push(this.person); this.person = null; } if (this.truls) { this.bort(this.truls); this.truls = null; } this.sagtAu = 0; this.nr++; this.nesteLed(); const q = LEDETRAAD[this.nr]; return { type: n ? 'del' : 'beskjed', tekst: q.fikk, poeng: q.poeng };
+  }
+  /** Hvor langt det er igjen langs veien til neste ledetråd, og om det går riktig vei. */
+  get spor() { const d = this.dF ?? 999; return (d < 250 ? 'Varmt!' : d < 500 ? 'Lunkent' : d < 900 ? 'Kaldt' : 'Iskaldt') + (this.dV < -2 ? ' · Du nærmer deg' : this.dV > 2 ? ' · Feil vei' : ''); }
+  /** Den som sitter på i bilen nå: fargene til figuren, eller null. */
+  get passasjer() { const o = this.o; if (!o) return null; if (o.slag === 'savnet') return this.nr === 4 ? TRULS_UTE : null; if (o.slag === 'malm') return this.nr ? MALMKLAER : null; return o.folk && this.steg && !this.venter ? this.gjest : null; }
   /** En tilfeldig gate å levere i, 280–900 m fra stedet. */
   hjem(h) { const L = this.g.filter(q => { const d = Math.hypot(q[1] - h[1], q[2] - h[2]); return d > 280 && d < 900; }), t = v(L); t.pkt ||= this.r.naermest(t[1], t[2]); return t; }
   /** Fire ærend, men spilleren får bare vite om ett om gangen. De to i midten er tilfeldige, høyst ett av dem langt unna. Den korteste av tre trukne turer velges. */
@@ -142,7 +181,7 @@ export class Oppdrag {
     const [, a, b] = [tur(), tur(), tur()].sort((p, q) => p[0] - q[0])[0]; this.plan = this.fast?.plan || ['prix', a, b, 'bytte']; this.til = this.fast?.til || this.hjem(S('prix')); this.sek = 40; this.intro = AEREND.prix[1]; this.nesteAerend();
   }
   nesteAerend() { const k = this.plan[this.nr]; this.settMaal(k ? this.s[k === 'bytte' ? 'prix' : k] : this.til, k ? AEREND[k][0] : 'Kjør hjem til ' + this.til[0]); this.sek = Math.max(0, this.sek) + 25 + (this.vei?.L ?? 600) / 7 + (INNE[k] ? 75 : 0); }
-  taxi() { const o = this.o, h = this.fast?.fra || this.s[v(o.hent.filter(k => this.avst(this.s[k]) > 60))]; this.fra = h; this.til = this.fast?.til || this.hjem(h); this.omveier = 2; this.brukt = new Set(Object.keys(OMVEI).filter(k => this.s[k] === h)); this.settMaal(h, o.h + h[0]); this.person = this.nyPerson(h); }
+  taxi() { const o = this.o, h = this.fast?.fra || this.s[v(o.hent.filter(k => this.avst(this.s[k]) > 60))]; this.fra = h; this.til = this.fast?.til || this.hjem(h); this.omveier = 2; this.brukt = new Set(Object.keys(OMVEI).filter(k => this.s[k] === h)); this.settMaal(h, o.h + h[0]); this.hentGjest(h); }
   /** Lastebilen: 0 hent den, 1 last under krana, 2 kjør lasten fram og loss. «tungt» er js/tungt.js. klar: bilen er lastet på forhånd hvis den står i lageret. */
   tung() { const o = this.o, T = this.tungt, i = this.iTung; this.nr = 0; this.borte = null; this.hel = 100; this.fare = 0; this.brudd = 0; T.avbryt(); if (o.plog) { T.tilBroyting(); this.intro = o.intro[i ? 1 : 0]; this.varsel = 0; this.iGata = false; this.broyt?.klargjor?.().then(() => { if (this.o === o && !this.broyt.paa) this.startSno(); }); this.nesteTung(); return; } T.til = o.til; T.velg(o.gods); if (o.klar && !T.aktiv && !this.fast) { T.hjem(); T.settLast(true); } this.intro = o.intro[i ? 1 : 0]; this.nesteTung(); }
   get iTung() { return this.tungt.aktiv && !this.fot?.ute; }
@@ -207,7 +246,7 @@ export class Oppdrag {
   /** Døra spilleren må inn for å hente noe til oppdraget, ellers null. */
   get dorId() { return this.inne?.dor || null; }
   /** Beskrivelsen fra INNE av det som skal gjøres til fots i dette steget, ellers null. */
-  get inne() { const o = this.o; if (!o || this.steg) return null; if (o.slag === 'trinn') { const i = this.tr.inne; return i && !this.H.ute ? { ...i, med: this.H.fase ? null : i.med } : null; } return INNE[o.slag === 'aerend' ? this.plan[this.nr] : o.inne] || null; }
+  get inne() { const o = this.o; if (!o || this.steg) return null; if (o.slag === 'trinn') { const i = this.tr.inne; return i && !this.H.ute ? { ...i, med: this.H.fase ? null : i.med } : null; } if (o.slag === 'savnet') return this.nr === 3 && this.maal ? INNE.savnet : null; return INNE[o.slag === 'aerend' ? this.plan[this.nr] : o.inne] || null; }
   get dor() { return this.fot.dorer.find(d => d.id === this.dorId); }
   /** Spilleren har det som skulle hentes, og kan ta det med til bilen. */
   get harMed() { return this.tilFots && !!this.inne.gir && this.fot.har === this.inne.gir; }
@@ -215,9 +254,11 @@ export class Oppdrag {
   get mal() { const m = this.maal, f = this.fot; if (this.iHoytid) { const h = this.H.mal; return h?.skjult ? null : h; } if (!m || !this.tilFots) return m; if (f.inne) return null; return this.harMed ? { x: this.fys.x, z: this.fys.z, lever: 1, liten: 1, bil: 1 } : { x: this.dor.x, z: this.dor.z, lever: 0, liten: 1 }; }
   get overskrift() { const f = this.fot, i = this.inne, h = this.iHoytid; if (h) return h.hud?.[0] ?? this.tittel; if (this.H?.ute && this.H.fase < 11) return 'Gå tilbake til graven'; if (this.o?.slag === 'tung') return this.tungTittel; if (!this.tilFots) return this.parkert ? i.park : this.tittel; return f.inne ? this.harMed ? i.ut : f.har && f.har === i.vil ? i.betal : i.rom : this.harMed ? i.bil : i.inn; }
   settMaal(s, t, lever = this.steg) { this.maal = { x: s[1], z: s[2], pkt: s.pkt, sti: s.sti, via: s.via, lever }; this.tittel = t; this.T = 0; this.finnVei(); }
-  stopp() { if (this.o?.slag === 'malm') { this.kanTute = this.vekker = 0; this.tog.fri(); } if (this.o?.slag === 'tung') this.tungt.avbryt(); if (this.o?.plog) this.stengt?.(null); if (this.H) { this.H.slutt(); this.H = null; if (this.o?.rolig) this.gp?.skjul(); } this.tr = null; this.parkert = false; if (this.fot) this.fot.har = null; if (this.person) this.gamle.push(this.person); this.person = null; this.id = this.o = this.maal = this.vei = null; this.last = this.intro = this.innom = null; this.venter = 0; this.tittel = ''; }
+  stopp() { if (this.o?.slag === 'malm') { this.kanTute = this.vekker = 0; this.tog.fri(); } if (this.o?.slag === 'tung') this.tungt.avbryt(); if (this.o?.plog) this.stengt?.(null); if (this.H) { this.H.slutt(); this.H = null; if (this.o?.rolig) this.gp?.skjul(); } this.tr = null; this.parkert = false; if (this.truls) { this.bort(this.truls); this.truls = null; } if (this.fot) this.fot.har = null; if (this.person) this.gamle.push(this.person); this.person = null; this.id = this.o = this.maal = this.vei = null; this.last = this.intro = this.innom = null; this.venter = 0; this.tittel = ''; }
   /** En som står og venter ved veikanten. Hopper unna bilen som alle andre. */
-  nyPerson(s) { this.pSted = s; const F = this.folk, J = [[.62, .05, .04], [.10, .24, .55], [.62, .42, .05], [.10, .38, .22], [.55, .12, .35]]; return { fast: [s[4], s[5]], x: s[4], z: s[5], y: F.ter.topp(s[4], s[5]), yaw: s[3], v: 0, v0: 1.4, vx: 0, vz: 0, fase: 0, A: 0, vink: 0, pause: 0, vent: 0, flukt: 0, sint: 0, h: .95 + Math.random() * .1, br: 1, J: v(J), B: [.03, .035, .05], L: v(J), S: .5 + Math.random() * .5, re: 0 }; }
+  nyPerson(s) { this.pSted = s; const F = this.folk, J = [[.62, .05, .04], [.10, .24, .55], [.62, .42, .05], [.10, .38, .22], [.55, .12, .35]]; return { fast: [s[4], s[5]], x: s[4], z: s[5], y: F.ter.topp(s[4], s[5]), yaw: s[3], v: 0, v0: 1.4, vx: 0, vz: 0, fase: 0, A: 0, vink: 0, pause: 0, vent: 0, flukt: 0, sint: 0, h: .95 + Math.random() * .1, br: 1, J: v(J), B: [.03, .035, .05], L: v(J), S: .5 + Math.random() * .5, re: 0, ...(this.o?.folk && this.gjest) }; }
+  /** Passasjeren har samme klær ved veikanten, i bilen og når turen er over. */
+  hentGjest(s) { const q = this.person = this.nyPerson(s); this.gjest = { J: q.J, B: q.B, L: q.L, S: q.S, h: q.h }; }
   finnVei() {
     const f = this.P, m = this.maal; if (!m) return; const a = this.r.naermest(f.x, f.z), n = this.nabosti(f.x, f.z), L = p => p.reduce((s, b, i) => i ? s + Math.hypot(b[0] - p[i - 1][0], b[1] - p[i - 1][1]) : 0, 0), paa = n && n.d < a.d ? n : null; this.avvei = paa ? n.d : a.d;
     const post = m.sti || []; if (paa && m.sti && m.pkt === paa.s.pkt) {   // start og mål på stier med felles begynnelse: følg stien, og snu der de skiller lag
@@ -233,14 +274,14 @@ export class Oppdrag {
   /** Vinkel fra bilens nese til neste punkt på ruta, positiv mot høyre. */
   get pil() { const f = this.P, m = this.mal; if (!m) return 0; let t = [m.x, m.z]; if (this.vei && !m.liten && Math.hypot(m.x - f.x, m.z - f.z) > 45) { let r = 38; const p = this.vei.p; for (let i = 1; i < p.length; i++) { const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (L >= r) { const k = r / L; t = [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; break; } r -= L; } } const a = f.yaw - Math.atan2(t[0] - f.x, t[1] - f.z); return Math.atan2(Math.sin(a), Math.cos(a)); }
   get under() {
-    const o = this.o, h = this.iHoytid; if (!o) return ''; if (o.slag === 'tung') return this.tungTekst; if (o.slag === 'malm') return this.malmTekst; if (h) return h.hud?.[1] ?? ''; if (this.id === 'skrens' && !this.fys.K.drift) return 'Dette må du gjøre med bilen din'; if (this.id === 'skrens') return this.beste ? 'Beste forsøk: ' + tall(this.beste) : 'Trykk håndbrekket i svingen, så gass'; if (this.id === 'pent') return tall(this.kjort) + ' av 1\u00a0000 m';
+    const o = this.o, h = this.iHoytid; if (!o) return ''; if (o.slag === 'tung') return this.tungTekst; if (o.slag === 'malm') return this.malmTekst; if (o.slag === 'savnet' && !this.maal) return this.spor; if (h) return h.hud?.[1] ?? ''; if (this.id === 'skrens' && !this.fys.K.drift) return 'Dette må du gjøre med bilen din'; if (this.id === 'skrens') return this.beste ? 'Beste forsøk: ' + tall(this.beste) : 'Trykk håndbrekket i svingen, så gass'; if (this.id === 'pent') return tall(this.kjort) + ' av 1\u00a0000 m';
     const F2 = this.tilFots && this.tr?.frist ? ' · ' + this.fristTekst : this.tilFots && o.slag === 'aerend' ? ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent) : ''; if (this.tilFots) return (this.fot.inne ? this.harMed ? 'Ut samme dør' : 'Gå til ringen på gulvet' : meter(this.avstand).replace(/^0/, '5')) + F2; if (this.parkert) return this.inne.parkU;
     if (o.slag === 'leit' && !this.steg) return (this.maal ? meter(this.avstand) : this.varme) + ' · ' + this.tatt.size + ' av 5 funnet';
-    const d = this.avstand; if (this.innom && this.venter) return d < 14 ? 'Kunden er straks tilbake' : 'Vent på kunden!'; if (d < 26) return this.fot?.ute ? 'Du må komme med bilen' : 'Stopp i ringen'; if (o.slag === 'aerend') return meter(d) + (this.steg ? '' : this.nr ? ' · Ærend ' + (this.nr + 1) : ' · Bare ett ærend') + ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent); if (this.tr?.frist) return meter(d) + ' · ' + this.fristTekst; if (o.slag) return meter(d) + (o.slag === 'taxi' && this.steg ? ' · Tips\u00a0' + tall(this.tips) : ''); return meter(d) + (this.steg ? ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent) : '');
+    const d = this.avstand; if (o.slag === 'savnet' && this.nr === 1) return d < 30 ? 'Se på rekkverket' : meter(d); if (this.innom && this.venter) return d < 14 ? 'Kunden er straks tilbake' : 'Vent på kunden!'; if (d < 26) return this.fot?.ute ? 'Du må komme med bilen' : 'Stopp i ringen'; if (o.slag === 'aerend') return meter(d) + (this.steg ? '' : this.nr ? ' · Ærend ' + (this.nr + 1) : ' · Bare ett ærend') + ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent); if (this.tr?.frist) return meter(d) + ' · ' + this.fristTekst; if (o.slag) return meter(d) + (o.slag === 'taxi' && this.steg ? ' · Tips\u00a0' + tall(this.tips) : ''); return meter(d) + (this.steg ? ' · ' + (this.sek > 0 ? o.frist + '\u00a0' + tid(this.sek) : o.sent) : '');
   }
   /** r er siste skrensresultat. Gir {type: 'nytt'|'hentet'|'ferdig', tekst, poeng} når noe skjer. */
   oppdater(dt, r) {
-    const f = this.fys, F = this.folk; for (let i = this.gamle.length - 1; i >= 0; i--) { const q = this.gamle[i]; if (Math.hypot(q.x - f.x, q.z - f.z) > 55 || q.borte) { const n = F.folk.indexOf(q); if (n >= 0) F.folk.splice(n, 1); this.gamle.splice(i, 1); } }
+    const f = this.fys, F = this.folk; for (let i = this.gamle.length - 1; i >= 0; i--) { const q = this.gamle[i]; if (q.inn && Math.hypot(q.x - q.fast[0], q.z - q.fast[1]) < .7) q.borte = 1; if (Math.hypot(q.x - f.x, q.z - f.z) > 55 || q.borte) { const n = F.folk.indexOf(q); if (n >= 0) F.folk.splice(n, 1); this.gamle.splice(i, 1); } }
     if (this.intro && !this.holdIntro) { const t = this.intro; this.intro = null; return { type: 'beskjed', tekst: t }; }
     if (this.vent > 0) { if (this.fot?.inne) { this.vent = Math.max(this.vent, 3); return null; } if (this.tungt?.aktiv) { this.vent = Math.max(this.vent, 2); return null; } if ((this.vent -= dt) > 0) return null; this.start(); return { type: 'nytt' }; } if (!this.o) return null;
     this.stot -= dt; if (f.stot > .3 && this.stot <= 0 && !(this.tungt?.sone?.gap < 1)) { this.stot = 1.2; this.smell++; if (this.id === 'pent') this.kjort = 0; }
@@ -248,7 +289,7 @@ export class Oppdrag {
     if (this.id === 'pent') { const d = this.px === null ? 0 : Math.hypot(f.x - this.px, f.z - this.pz); this.px = f.x; this.pz = f.z; if (d < 3 + Math.abs(f.fart) * dt * 2 && f.fart > 1) this.kjort += d; return this.kjort >= this.o.maal ? this.ferdig('1 km uten en eneste bulk!', 2000) : null; }
     if (this.o.slag === 'leit' && !this.steg) return this.leitSteg(dt); const g = this.o.slag;
     this.igang ||= !this.holdIntro && (Math.abs(f.fart) > 1.2 || !!this.fot?.ute); const ur = this.igang ? dt : 0;   // klokka går først når du har begynt å kjøre eller gå
-    if (g === 'tung') return this.tungSteg(dt, ur); if (g === 'malm') return this.malmSteg(dt); const m = this.maal, d = Math.hypot(m.x - f.x, m.z - f.z), P = this.person; if ((this.T += dt) > 1) { this.T = 0; this.finnVei(); } if (g === 'aerend' || (this.tr?.frist && !this.H.fase)) this.sek -= ur; else if (g === 'trinn') { if (this.gp && this.H.fase === 11 && Math.hypot(f.x - this.gp.x, f.z - this.gp.z) > 60) this.gp.lukk(); } else if (g === 'taxi') { if (this.steg && !this.venter) this.sek += dt; } else if (this.steg) this.sek -= ur;
+    if (g === 'tung') return this.tungSteg(dt, ur); if (g === 'malm') return this.malmSteg(dt); if (g === 'savnet') return this.savnetSteg(dt); const m = this.maal, d = Math.hypot(m.x - f.x, m.z - f.z), P = this.person; if ((this.T += dt) > 1) { this.T = 0; this.finnVei(); } if (g === 'aerend' || (this.tr?.frist && !this.H.fase)) this.sek -= ur; else if (g === 'trinn') { if (this.gp && this.H.fase === 11 && Math.hypot(f.x - this.gp.x, f.z - this.gp.z) > 60) this.gp.lukk(); } else if (g === 'taxi') { if (this.steg && !this.venter) this.sek += dt; } else if (this.steg) this.sek -= ur;
     if (P && !P.borte) { const i = F.folk.indexOf(P), n = Math.hypot(P.fast[0] - f.x, P.fast[1] - f.z); if (i < 0 && n < 100) F.folk.unshift(P); else if (i >= 0 && n > 120) F.folk.splice(i, 1); } else if (P) this.person = this.nyPerson(this.pSted);
     const o = this.o; this.parkert = !!this.dorId && d < 16 && Math.abs(f.fart) < .8; if (g === 'taxi' && this.steg) {
       if (!this.innom) { this.siden += Math.abs(f.fart) * dt; if (this.omveier && this.siden > this.trigg && d > 60) return this.nyOmvei(); }
@@ -257,7 +298,7 @@ export class Oppdrag {
     if (this.dorId || this.tr?.inne) return null;   // her må spilleren gå inn og hente selv
     this.naer = d < 9 && Math.abs(f.fart) < 2.6 ? this.naer + dt : 0; if (this.naer < .3) return null; this.naer = 0; return this.framme(); }
   /** Lasten eller passasjeren er i bilen (steg 0), eller framme (steg 1). */
-  framme() { const o = this.o, F = this.folk; this.parkert = false; if (o.slag === 'malm') return this.malmFramme(); if (o.slag === 'fest') { const ok = !this.dans || this.dans.ok; return this.ferdig(ok ? o.ok : o.nei, ok ? o.poeng : o.poeng / 2, 0, ok); }
+  framme() { const o = this.o, F = this.folk; this.parkert = false; if (o.slag === 'malm') return this.malmFramme(); if (o.slag === 'savnet') return this.savnetFramme(); if (o.slag === 'fest') { const ok = !this.dans || this.dans.ok; return this.ferdig(ok ? o.ok : o.nei, ok ? o.poeng : o.poeng / 2, 0, ok); }
     if (o.slag === 'tung') {
       if (this.nr === 2) return this.tungFerdig(); this.nr = !this.nr && (o.plog || this.tungt.lastet) ? 2 : this.nr + 1; this.intro = null; this.nesteTung(); return this.nr === 1 ? { type: 'del', tekst: 'Kjør rett fram til ringen under krana.' } : { type: 'hentet', tekst: o.fikk };
     }
