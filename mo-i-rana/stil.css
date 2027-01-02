@@ -240,3 +240,35 @@ body:not(.touch) #melding{max-width:min(60vw,calc(100vw - 480px));width:max-cont
 /* Robotkrana i fjellhallen: meldingene legger seg under oppdraget, så de ikke dekker krana */
 body.kran:is(.touch,:not(.touch)) #melding{bottom:auto;top:calc(var(--oB,120px) + 10px);left:16px;transform:none;text-align:left;max-width:min(330px,calc(100vw - 32px));font-size:17px}
 @media(orientation:landscape) and (max-height:430px){body.kran.touch #melding{top:auto;bottom:14px;left:166px;max-width:calc(100vw - 364px);font-size:16px;line-height:1.3}}
+/* Dansen: notebane nederst, og fire store knapper på telefon */
+#dans{position:absolute;inset:0;pointer-events:none}
+#dans[hidden]{display:none}
+#dansT{position:absolute;left:24px;top:22px;margin:0;padding:9px 20px;border-radius:10px;background:rgba(10,18,32,.72);font-size:24px;font-weight:700;width:max-content;max-width:min(620px,calc(100vw - 230px));line-height:1.2}
+#dansB{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(880px,calc(100vw - 48px));height:112px;border-radius:56px;background:rgba(10,18,32,.62);box-shadow:inset 0 0 0 2px rgba(244,246,248,.16)}
+#dansL{position:absolute;inset:0;width:100%;height:100%;border-radius:56px}
+#dansD{position:absolute;left:18px;bottom:calc(100% + 48px);font-size:34px;font-weight:800;opacity:0;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#dansH{position:absolute;right:22px;left:22px;bottom:calc(100% + 10px);display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+#dansK{flex:1;white-space:nowrap;color:#ffd98a}#dansM{width:150px;height:12px;border-radius:6px;background:linear-gradient(90deg,#7fe0b0 calc(var(--m,.5)*100%),rgba(10,18,32,.7) 0);box-shadow:0 0 0 2px rgba(244,246,248,.35)}#dansH em{font-style:normal}
+#dansP{display:none}
+#dans button{pointer-events:auto;font-family:inherit;color:inherit}
+#dansS{position:absolute;right:24px;top:22px;height:44px;padding:0 18px;border:0;border-radius:10px;background:rgba(10,18,32,.72);font-size:16px;font-weight:600}
+#dansI{display:none;position:absolute;left:50%;bottom:30px;transform:translateX(calc(-100% - 8px));height:56px;padding:0 24px;border:0;border-radius:10px;background:rgba(10,18,32,.82);box-shadow:inset 0 0 0 2px rgba(244,246,248,.4);font-size:19px;font-weight:700;white-space:nowrap}
+#dansR{display:none;position:absolute;left:24px;top:84px;width:max-content;margin:0;padding:14px 22px;border-radius:12px;background:rgba(10,18,32,.78);grid-template-columns:repeat(2,auto);gap:12px 34px}
+#dansR dt{font-size:14px;opacity:.8}#dansR dd{margin:0;font-size:26px;font-weight:800;white-space:nowrap}
+#dans.res #dansR{display:grid}#dans.res #dansI{display:block}#dans.res :is(#dansB,#dansP,#dansS){display:none!important}
+.danser :is(#kart,#skilt,#oppdrag,#styre,#poeng,#fps,#naa){visibility:hidden!important}
+body.danser #handling{left:50%;right:auto;bottom:30px;transform:translateX(8px);height:56px;min-width:0}
+body.danser #melding{display:none}
+body.pause #dans{visibility:hidden}body.pause #dans *{visibility:hidden}
+.touch #dansP{display:grid;position:absolute;left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom));grid-template-columns:repeat(4,1fr);gap:8px}
+#dansP button{height:96px;padding:0;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,var(--f) 82%,#0d1524);color:#0d1524!important;font-size:15px;font-weight:800;touch-action:none;-webkit-user-select:none;user-select:none}
+#dansP svg{width:46px;height:46px;fill:#0d1524}
+#dansP [data-k="0"]{--f:#4aa8ff}#dansP [data-k="1"]{--f:#ff9a3c}#dansP [data-k="2"]{--f:#ff5f9e}#dansP [data-k="3"]{--f:#48d67a}
+#dansP button:active{filter:brightness(1.25)}.slo{animation:slo .22s ease-out}@keyframes slo{0%{transform:scale(.92)}100%{transform:none}}
+.touch #dansB{bottom:132px;width:calc(100vw - 24px);height:88px;border-radius:44px}.touch #dansL{border-radius:44px}
+.touch #dansT{left:12px;top:12px;font-size:18px;padding:9px 14px;max-width:calc(100vw - 172px)}
+.touch #dansS{right:12px;top:12px;height:40px;font-size:15px;padding:0 14px}
+.touch #dansR{left:12px;top:72px;grid-template-columns:repeat(3,auto);gap:8px 22px;padding:12px 16px}.touch #dansR dt{font-size:13px}.touch #dansR dd{font-size:20px}.touch #dans.res #dansT{max-width:calc(100vw - 110px)}
+body.danser.touch #handling{bottom:34px;left:50%;right:auto;height:64px}.touch #dansI{bottom:34px;height:64px}
+@media(orientation:landscape){.touch #dansP{grid-template-columns:repeat(2,84px) 1fr repeat(2,84px)}.touch #dansP button{height:84px}.touch #dansP [data-k="3"]{grid-column:4}.touch #dansP [data-k="1"]{grid-column:5}.touch #dansP svg{width:38px;height:38px}.touch #dansB{width:calc(100vw - 404px);bottom:18px;height:84px}.touch #dansT{max-width:calc(100vw - 340px)}.touch #dansR{top:64px;grid-template-columns:repeat(2,auto);gap:8px 22px}.touch #dansD{font-size:27px;bottom:calc(100% + 34px)}.touch #dansH{font-size:15px;bottom:calc(100% + 6px)}}
+@media(prefers-reduced-motion:reduce){.slo{animation:none}}

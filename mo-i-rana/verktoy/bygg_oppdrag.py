@@ -11,6 +11,7 @@ STEDER = {'pizza': ('Pizzabakeren', 767, -542), 'stasjon': ('Mo stasjon', -421, 
           'obs': ('Obs', 298, 686), 'floriss': ('Floriss', -286, 312), 'bakeri': ('Helgeland Bakeri', -531, 731),
           'prix': ('Coop Prix', -313, 297), 'circlek': ('Circle K', 348, 563), 'bibliotek': ('Rana bibliotek', -192, 160), 'narvesen': ('Narvesen', -287, 250)}
 FAST = {'nb': ['Nasjonalbiblioteket', -923.4, 1094.5, .588, -923.4, 1094.5],   # plassen foran fjellporten, se bygg_fjellport.py
+        'fest': ['Rana FK-huset', 1087.3, -502.6, 2.87, 1083.2, -503.4],      # i gata rett utenfor oppkjørselen
         'pizza': ['Pizzabakeren', 765.67, -555.43, -1.23, 767.52, -547.6],   # ved den riktige inngangen, satt for hånd etter bilde
         'prix': ['Coop Prix', -297, 327, -1.7, -300, 319.5],                 # ute på plassen, så det er rom til å snu
         'havmann': ['Havmannen', -640, 284, -1.55, -648, 288],

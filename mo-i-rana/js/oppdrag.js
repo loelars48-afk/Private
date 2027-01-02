@@ -41,7 +41,7 @@ const MISTET = {
 };
 /** Brøytevakta: sekunder til trafikken kommer, og hvor stor del av rutene som må være brøytet. */
 const BROYTID = 330, BROYTKRAV = .92;
-export const NYE = ['butikk', 'bryllup', 'taxi', 'havmann', 'begravelse', 'stal', 'skjor', 'rygg', 'broyt', 'natt', 'malm'];
+export const NYE = ['butikk', 'bryllup', 'taxi', 'havmann', 'begravelse', 'stal', 'skjor', 'rygg', 'broyt', 'natt', 'malm', 'fest'];
 /** Malmtoget: huset til lokføreren på Selfors, ringen ved plattformen, og stedet på linja der loket stopper. vent: så langt kan toget rulle før lokføreren er i bilen. */
 const LOKF = ['Selfors', 1341, -983, 1.89, 1346.3, -987.4], HUSDOR = [1346.6, -992.4], PERR = ['Mo stasjon', -431, 318, 0, -440, 320], MALM = { fra: 560, vent: 735, stopp: 4150, fart: 14.5 };
 /** Stoppet ved porten på vestsiden av kirkegården, der hoveddøra er. */
@@ -50,6 +50,7 @@ const PORT = ['Mo kirke', 22.5, 321.9, 1.571, 26, 319.5];
 const INNE = {
   pizza: { dor: 'pizza', gir: 'pizza', park: 'Gå ut og hent pizzaen', parkU: 'Inn døra under skiltet', inn: 'Gå inn på Pizzabakeren', rom: 'Hent pizzaen ved disken', ut: 'Gå ut med pizzaen', bil: 'Ta med pizzaen til bilen' },
   prix: { dor: 'butikk', gir: 'pose', vil: 'helmelk', park: 'Gå ut og kjøp melk', parkU: 'Inn glassdørene under skiltet', inn: 'Gå inn på Coop Prix', rom: 'Finn melka innerst i butikken', betal: 'Betal for melka i kasse 1', ut: 'Gå ut med melka', bil: 'Ta med melka til bilen' },
+  fest: { dor: 'fest', vil: 'dans', park: 'Gå ut og inn på festen', parkU: 'Opp trappa på siden av huset', inn: 'Gå inn på festen', rom: 'Gå bort til dansegulvet' },
   nb: { dor: 'nb', gir: 'film', vil: 'film', park: 'Gå ut og inn i fjellet', parkU: 'Den lyse døra til høyre for porten', inn: 'Gå inn døra i fjellet', rom: 'Gå til pulten med skjermene', ut: 'Gå ut med filmen', bil: 'Ta med filmen til bilen' },
   bytte: { dor: 'butikk', gir: 'pose', med: 'helmelk', vil: 'lettmelk', park: 'Gå ut og bytt melka', parkU: 'Inn glassdørene under skiltet', inn: 'Gå inn på Coop Prix', rom: 'Bytt til lettmelk innerst i butikken', betal: 'Vis melka i kasse 1', ut: 'Gå ut med lettmelka', bil: 'Ta med lettmelka til bilen' }
 };
@@ -66,6 +67,7 @@ export const OPPDRAG = {
   broyt: { navn: 'Brøytevakta', om: 'Brøyt sentrum før morgentrafikken kommer', slag: 'tung', plog: 1, intro: ['Det har snødd i hele natt! Brøytebilen står ved Kirkegata.', 'Det har snødd i hele natt! Kjør brøytebilen til sentrum.'], fikk: 'Kjør i gatene med nysnø. Skjæret går ned av seg selv.', frist: 'Trafikk om', sent: 'Trafikken er i gang' },
   natt: { navn: 'Nattskift i fjellet', om: 'Styr en robotkran, finn filmen, og rekk kinoen', hent: 'nb', til: 'kino', h: 'Kjør til Nasjonalbiblioteket', fikk: 'Filmen er med. Publikum sitter klare, så skynd deg!', l: 'Kjør filmen til ', frist: 'Filmen starter om', sent: 'Publikum venter', ok: '«Der kom filmen! No kan vi begynne.»', nei: '«Endelig! Folk har spist opp all popcornen.»', last: 'film', inne: 'nb', poeng: 5000, start: 45, intro: 'Rana Kino mangler kveldens film! Den ligger i fjellhallen hos Nasjonalbiblioteket.', film: 1 },
   malm: { navn: 'Malmtoget', om: 'Hent lokføreren, og kjør om kapp med toget', slag: 'malm', intro: 'Lokføreren har forsovet seg! Han skal ta over malmtoget på Mo stasjon.', ok: '«Takk! Æ rakk det, så vidt.»', nei: '«Toget venta på mæ. Det gjør nok ikkje sjefen.»', poeng: 5000 },
+  fest: { navn: 'Fest på Rana FK-huset', om: 'Dans twist i takt, og vinn dansekonkurransen', slag: 'fest', inne: 'fest', poeng: 5000, intro: 'Det er fest på Rana FK-huset i Elvegata 3! Der er det dansekonkurranse i kveld.', ok: 'Dere vant dansekonkurransen!', nei: 'Andreplass! Dans gjerne en runde til.' },
   // oppdrag i flere trinn, der det siste som skjer i kirken styres av hoytid.js
   bryllup: { navn: 'Ringene til bryllupet', om: 'Hent ringene, og rekk vielsen i Mo kirke', slag: 'trinn', hoytid: 'vielse', intro: 'Krise! Brudgommen har glemt ringene på Meyergården.', frist: 'Vielsen starter om', sent: 'Alle venter på deg', ok: 'Du reddet bryllupet!', nei: 'De ble gift likevel. Så vidt!', poeng: 3000, trinn: [
     { sted: 'meyer', t: 'Hent ringene på Meyergården', folk: 1, fikk: '«Her e ringan. Kjør te kirka, fort!»', last: 'ring' },
@@ -107,6 +109,8 @@ export class Oppdrag {
   get fristTekst() { return this.sek > 0 ? this.o.frist + '\u00a0' + tid(this.sek) : this.o.sent; }
   /** Høytiden bestemmer teksten når spilleren er i kirken eller ved graven. */
   get iHoytid() { const H = this.H, f = this.fot; return H && f?.ute && (f.inne ? !!H.rom && !H.ute : H.ute && H.fase < 11) ? H : null; }
+  /** Festen: kjør til klubbhuset, gå inn og dans. Resultatet (dans) settes av rommet når dansen er over. */
+  fest() { this.intro = this.o.intro; this.dans = null; this.settMaal(this.s.fest, 'Kjør til festen i Elvegata 3', 0); }
   /** Malmtoget: 0 vekk lokføreren med hornet og vent til han sitter i bilen, 1 kjør om kapp til plattformen. */
   malm() { this.intro = this.o.intro; this.tutet = this.kanTute = this.sen = 0; this.tog.regi = 'malm'; this.settMaal(this.s.lokf, 'Hent lokføreren på Selfors', 0); }
   /** Spilleren tuter utenfor huset. Andre gang våkner han, og toget er på vei. */
@@ -238,7 +242,7 @@ export class Oppdrag {
   oppdater(dt, r) {
     const f = this.fys, F = this.folk; for (let i = this.gamle.length - 1; i >= 0; i--) { const q = this.gamle[i]; if (Math.hypot(q.x - f.x, q.z - f.z) > 55 || q.borte) { const n = F.folk.indexOf(q); if (n >= 0) F.folk.splice(n, 1); this.gamle.splice(i, 1); } }
     if (this.intro && !this.holdIntro) { const t = this.intro; this.intro = null; return { type: 'beskjed', tekst: t }; }
-    if (this.vent > 0) { if (this.tungt?.aktiv) { this.vent = Math.max(this.vent, 2); return null; } if ((this.vent -= dt) > 0) return null; this.start(); return { type: 'nytt' }; } if (!this.o) return null;
+    if (this.vent > 0) { if (this.fot?.inne) { this.vent = Math.max(this.vent, 3); return null; } if (this.tungt?.aktiv) { this.vent = Math.max(this.vent, 2); return null; } if ((this.vent -= dt) > 0) return null; this.start(); return { type: 'nytt' }; } if (!this.o) return null;
     this.stot -= dt; if (f.stot > .3 && this.stot <= 0 && !(this.tungt?.sone?.gap < 1)) { this.stot = 1.2; this.smell++; if (this.id === 'pent') this.kjort = 0; }
     if (this.id === 'skrens') { if (r && r.type !== 'pagar') { this.beste = Math.max(this.beste, r.type === 'ferdig' ? r.poeng : 0); if (r.type === 'ferdig' && r.poeng >= this.o.maal) return this.ferdig('Skrensen satt!', 2000); } return null; }
     if (this.id === 'pent') { const d = this.px === null ? 0 : Math.hypot(f.x - this.px, f.z - this.pz); this.px = f.x; this.pz = f.z; if (d < 3 + Math.abs(f.fart) * dt * 2 && f.fart > 1) this.kjort += d; return this.kjort >= this.o.maal ? this.ferdig('1 km uten en eneste bulk!', 2000) : null; }
@@ -253,7 +257,7 @@ export class Oppdrag {
     if (this.dorId || this.tr?.inne) return null;   // her må spilleren gå inn og hente selv
     this.naer = d < 9 && Math.abs(f.fart) < 2.6 ? this.naer + dt : 0; if (this.naer < .3) return null; this.naer = 0; return this.framme(); }
   /** Lasten eller passasjeren er i bilen (steg 0), eller framme (steg 1). */
-  framme() { const o = this.o, F = this.folk; this.parkert = false; if (o.slag === 'malm') return this.malmFramme();
+  framme() { const o = this.o, F = this.folk; this.parkert = false; if (o.slag === 'malm') return this.malmFramme(); if (o.slag === 'fest') { const ok = !this.dans || this.dans.ok; return this.ferdig(ok ? o.ok : o.nei, ok ? o.poeng : o.poeng / 2, 0, ok); }
     if (o.slag === 'tung') {
       if (this.nr === 2) return this.tungFerdig(); this.nr = !this.nr && (o.plog || this.tungt.lastet) ? 2 : this.nr + 1; this.intro = null; this.nesteTung(); return this.nr === 1 ? { type: 'del', tekst: 'Kjør rett fram til ringen under krana.' } : { type: 'hentet', tekst: o.fikk };
     }

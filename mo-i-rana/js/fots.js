@@ -6,10 +6,10 @@ const person = () => ({ spiller: 1, x: 0, z: 0, y: 0, yaw: 0, v: 0, vx: 0, vz: 0
 export class Fots {
   /** ute: til fots. inne: i et rom (da gjelder rq, med rommets egne koordinater). dorer: innganger fra pizzabygg.js og kirkebygg.js. har: det spilleren bærer på. */
   constructor(ter, fys, folk, dorer) { Object.assign(this, { ter, fys, folk, dorer, sitter: null, q: person(), rq: person(), ute: false, inne: false, har: null, kYaw: 0, meter: 0 }); this.sjafor = { ...person(), A: -1 }; }
-  /** Klær etter anledningen: 'fest', 'sorg' eller null for klærne spilleren har valgt i klesskapet. Hår, ansikt og kropp er alltid spillerens egne. */
+  /** Klær etter anledningen: 'fest', 'sorg', 'dans' (uten ytterklær) eller null for klærne spilleren har valgt i klesskapet. Hår, ansikt og kropp er alltid spillerens egne. */
   kle(m) {
     if (m === this.moter) return; this.moter = m; const F = EGEN.fig, v = F?.valg; if (!v) return; const pen = ['dress', 'kaape'].includes(v.topp), sk = v.bunn === 'skjort';
-    const uten = { toppF2: 0, skjerf: 'ingen', haender: 'ingen', sekk: 'ingen' }; F.sett(v, m === 'sorg' ? { ...uten, topp: v.topp === 'dress' ? 'dress' : 'kaape', toppF: 0, bunn: sk ? 'skjort' : 'bukse', bunnF: 0, sko: sk ? 'stovel' : 'pen', skoF: 0, hode: 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : m === 'fest' ? { ...uten, ...(!pen && { topp: 'dress', toppF: 14 }), ...(!pen && !sk && { bunn: 'bukse', bunnF: 14 }), ...(!sk && { sko: 'pen', skoF: 0 }), hode: v.hode === 'krone' ? 'krone' : 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : null);
+    const uten = { toppF2: 0, skjerf: 'ingen', haender: 'ingen', sekk: 'ingen' }; F.sett(v, m === 'dans' ? { skjerf: 'ingen', haender: 'ingen', sekk: 'ingen', ...(['dun', 'kaape', 'refleks', 'parkas'].includes(v.topp) && { topp: 'skjorte' }), ...(v.sko === 'stovel' && { sko: 'pen' }), ...(['dusk', 'lue', 'hjelm'].includes(v.hode) && { hode: 'ingen' }) } : m === 'sorg' ? { ...uten, topp: v.topp === 'dress' ? 'dress' : 'kaape', toppF: 0, bunn: sk ? 'skjort' : 'bukse', bunnF: 0, sko: sk ? 'stovel' : 'pen', skoF: 0, hode: 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : m === 'fest' ? { ...uten, ...(!pen && { topp: 'dress', toppF: 14 }), ...(!pen && !sk && { bunn: 'bukse', bunnF: 14 }), ...(!sk && { sko: 'pen', skoF: 0 }), hode: v.hode === 'krone' ? 'krone' : 'ingen', ...(v.briller === 'sol' && { briller: 'ingen' }) } : null);
   }
   /** Høyden følger valget i klesskapet. */
   klaer(v) { this.q.h = this.rq.h = this.sjafor.h = v.hoyde; }
